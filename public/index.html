@@ -2825,8 +2825,8 @@
           </div>
           <div>
             <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Rata-Rata Frekuensi Servis</p>
-            <h3 id="vin-cpus-stat-avg-frequency" class="text-2xl font-black text-amber-600">0.0x</h3>
-            <p class="text-xs text-slate-500 font-semibold">Kunjungan per unit / periode</p>
+            <h3 id="vin-cpus-stat-avg-frequency" class="text-2xl font-black text-amber-600">0,00x</h3>
+            <p class="text-xs text-slate-500 font-semibold" id="vin-cpus-stat-uio-freq-detail">UIO Aktif: 0,00x | Seluruh Unit: 0,00x</p>
           </div>
         </div>
 
@@ -2839,6 +2839,26 @@
             <h3 id="vin-cpus-stat-total-revenue" class="text-xl font-black text-slate-800">Rp 0</h3>
             <p class="text-xs text-slate-500 font-semibold" id="vin-cpus-stat-rev-per-unit">Rata-rata: Rp 0 / unit</p>
           </div>
+        </div>
+      </div>
+
+      <!-- Rata-Rata Frekuensi Kunjungan per Model Mobil (Desimal Detail) -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-base font-black text-slate-900 flex items-center">
+              <i class="fa-solid fa-car-side text-blue-600 mr-2"></i>
+              <span>Rata-Rata Frekuensi Kedatangan per Model Mobil (Angka Detail Tanpa Pembulatan)</span>
+            </h3>
+            <p class="text-xs text-slate-500 font-medium">Data riil berapa kali rata-rata setiap tipe mobil masuk servis dalam periode terpilih (Standar Toyota: 2,0x - 2,2x / tahun).</p>
+          </div>
+          <span class="text-xs font-black text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
+            Target Standar Toyota: 2,0x - 2,2x
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5" id="vin-cpus-model-averages">
+          <!-- Populated via JS: Avanza 1,78x, Zenix 2,21x, Innova 1,96x, etc. -->
         </div>
       </div>
 
@@ -2948,7 +2968,8 @@
                 <th class="py-2.5 px-3">CUSTOMER / PEMILIK</th>
                 <th class="py-2.5 px-3">KECAMATAN / KAB</th>
                 <th class="py-2.5 px-3 text-center">STATUS UIO</th>
-                <th class="py-2.5 px-3 text-center bg-indigo-900 text-amber-300">FREKUENSI CPUS</th>
+                <th class="py-2.5 px-3 text-center bg-indigo-900 text-amber-300">KUNJUNGAN CPUS</th>
+                <th class="py-2.5 px-3 text-center bg-slate-800 text-emerald-300">FREKUENSI / THN (DETAIL)</th>
                 <th class="py-2.5 px-3 text-center">TGL TERAKHIR SERVIS</th>
                 <th class="py-2.5 px-3 text-right">TOTAL BELANJA (RP)</th>
                 <th class="py-2.5 px-3 text-center">AKSI</th>

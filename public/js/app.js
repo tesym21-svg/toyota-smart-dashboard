@@ -12114,24 +12114,85 @@ function getVinCpusAggregatedData(startDate, endDate) {
   let totalCpusVisits = 0;
   let totalCpusRevenue = 0;
   let uioVisitedCount = 0;
+  let uioTotalVisits = 0;
 
   let f1 = 0, f2 = 0, f3 = 0, f4plus = 0, f0 = 0;
+
+  // Hitung durasi hari periode untuk normalisasi frekuensi tahunan jika rentang bukan 365 hari
+  const dStart = new Date(startDate);
+  const dEnd = new Date(endDate);
+  const diffDays = Math.max(1, Math.round((dEnd - dStart) / (1000 * 60 * 60 * 24)) + 1);
+  const annualFactor = 365 / diffDays;
+
+  // Model statistics map untuk kalkulasi desimal rata-rata per model mobil
+  const modelStatsMap = new Map();
+
+  function getStandardModelName(raw) {
+    if (!raw) return 'LAINNYA';
+    const m = raw.toUpperCase().trim();
+    if (m.includes('ZENIX')) return 'INNOVA ZENIX';
+    if (m.includes('INNOVA') || m.includes('KIJANG INNOVA')) return 'INNOVA';
+    if (m.includes('AVANZA')) return 'AVANZA';
+    if (m.includes('VELOZ')) return 'VELOZ';
+    if (m.includes('RUSH')) return 'RUSH';
+    if (m.includes('AGYA')) return 'AGYA';
+    if (m.includes('CALYA')) return 'CALYA';
+    if (m.includes('RAIZE')) return 'RAIZE';
+    if (m.includes('FORTUNER')) return 'FORTUNER';
+    if (m.includes('YARIS CROSS')) return 'YARIS CROSS';
+    if (m.includes('YARIS')) return 'YARIS';
+    if (m.includes('HILUX')) return 'HILUX';
+    if (m.includes('HIACE')) return 'HIACE';
+    if (m.includes('SIENTA')) return 'SIENTA';
+    if (m.includes('VOXY')) return 'VOXY';
+    if (m.includes('ALPHARD')) return 'ALPHARD';
+    if (m.includes('COROLLA CROSS')) return 'COROLLA CROSS';
+    return m;
+  }
 
   vinMap.forEach(entry => {
     entry.cpusCount = entry.cpusDates.size;
     // Urutkan jobs kronologis terbaru di atas
     entry.jobs.sort((a, b) => (b.invDate || '').localeCompare(a.invDate || ''));
 
+    // Hitung rata-rata frekuensi per tahun (desimal presisi tanpa pembulatan kasar)
+    entry.annualizedRate = entry.cpusCount > 0 ? Number((entry.cpusCount * annualFactor).toFixed(2)) : 0;
+    entry.annualizedRateStr = entry.annualizedRate.toFixed(2).replace('.', ',');
+
+    // Hitung jeda kedatangan rata-rata (cadence) jika mobil datang >= 2 kali
+    if (entry.cpusDates.size >= 2) {
+      const datesAsc = Array.from(entry.cpusDates).sort();
+      const firstD = new Date(datesAsc[0]);
+      const lastD = new Date(datesAsc[datesAsc.length - 1]);
+      const spanDays = Math.max(1, Math.round((lastD - firstD) / (1000 * 60 * 60 * 24)));
+      entry.avgCadenceDays = Math.round(spanDays / (datesAsc.length - 1));
+    } else {
+      entry.avgCadenceDays = null;
+    }
+
     if (entry.cpusCount > 0) {
       totalUniqueVinsWithCpus++;
       totalCpusVisits += entry.cpusCount;
       totalCpusRevenue += entry.totalRevenue;
-      if (entry.isUio) uioVisitedCount++;
+      if (entry.isUio) {
+        uioVisitedCount++;
+        uioTotalVisits += entry.cpusCount;
+      }
 
       if (entry.cpusCount === 1) f1++;
       else if (entry.cpusCount === 2) f2++;
       else if (entry.cpusCount === 3) f3++;
       else f4plus++;
+
+      // Akumulasi model stats
+      const stdModel = getStandardModelName(entry.model);
+      if (!modelStatsMap.has(stdModel)) {
+        modelStatsMap.set(stdModel, { model: stdModel, units: 0, visits: 0, revenue: 0 });
+      }
+      const ms = modelStatsMap.get(stdModel);
+      ms.units++;
+      ms.visits += entry.cpusCount;
+      ms.revenue += entry.totalRevenue;
     } else if (entry.isUio) {
       f0++;
     }
@@ -12145,24 +12206,56 @@ function getVinCpusAggregatedData(startDate, endDate) {
     return b.totalRevenue - a.totalRevenue;
   });
 
-  const avgFrequency = totalUniqueVinsWithCpus > 0 ? (totalCpusVisits / totalUniqueVinsWithCpus).toFixed(1) : '0.0';
+  // Rata-rata desimal presisi 2 angka di belakang koma (Indonesian comma format)
+  const allAvgFrequencyNum = totalUniqueVinsWithCpus > 0 ? (totalCpusVisits / totalUniqueVinsWithCpus) : 0;
+  const allAvgFrequencyStr = allAvgFrequencyNum.toFixed(2).replace('.', ',');
+
+  const uioAvgFrequencyNum = uioVisitedCount > 0 ? (uioTotalVisits / uioVisitedCount) : 0;
+  const uioAvgFrequencyStr = uioAvgFrequencyNum.toFixed(2).replace('.', ',');
+
   const avgRevPerUnit = totalUniqueVinsWithCpus > 0 ? Math.round(totalCpusRevenue / totalUniqueVinsWithCpus) : 0;
+
+  // Olah model stats ranking berdasarkan populasi unit servis
+  const modelStats = Array.from(modelStatsMap.values())
+    .map(m => {
+      const avgReal = m.units > 0 ? (m.visits / m.units) : 0;
+      const avgAnnual = m.units > 0 ? ((m.visits * annualFactor) / m.units) : 0;
+      return {
+        model: m.model,
+        units: m.units,
+        visits: m.visits,
+        revenue: m.revenue,
+        avgReal,
+        avgRealStr: avgReal.toFixed(2).replace('.', ','),
+        avgAnnual,
+        avgAnnualStr: avgAnnual.toFixed(2).replace('.', ',')
+      };
+    })
+    .sort((a, b) => b.units - a.units);
 
   return {
     startDate,
     endDate,
+    diffDays,
+    annualFactor,
     allEntries,
     vinMap,
     summary: {
       totalUniqueVinsWithCpus,
       totalCpusVisits,
-      avgFrequency,
+      allAvgFrequencyNum,
+      allAvgFrequencyStr,
+      uioAvgFrequencyNum,
+      uioAvgFrequencyStr,
+      avgFrequency: allAvgFrequencyStr,
       totalCpusRevenue,
       avgRevPerUnit,
       totalUio: uioList.length,
       uioVisitedCount,
-      uioPenetrationPct: uioList.length > 0 ? ((uioVisitedCount / uioList.length) * 100).toFixed(1) : '0.0',
-      distribution: { f1, f2, f3, f4plus, f0 }
+      uioTotalVisits,
+      uioPenetrationPct: uioList.length > 0 ? ((uioVisitedCount / uioList.length) * 100).toFixed(1) : '0,0',
+      distribution: { f1, f2, f3, f4plus, f0 },
+      modelStats
     }
   };
 }
@@ -12183,24 +12276,88 @@ function renderVinCpusTab() {
   const elUioPct = document.getElementById('vin-cpus-stat-uio-pct');
   const elVisits = document.getElementById('vin-cpus-stat-total-visits');
   const elAvg = document.getElementById('vin-cpus-stat-avg-frequency');
+  const elUioFreqDetail = document.getElementById('vin-cpus-stat-uio-freq-detail');
   const elRev = document.getElementById('vin-cpus-stat-total-revenue');
   const elRevUnit = document.getElementById('vin-cpus-stat-rev-per-unit');
 
   if (elUnique) elUnique.textContent = `${summary.totalUniqueVinsWithCpus.toLocaleString('id-ID')} Unit`;
   if (elUioPct) elUioPct.textContent = `Penetrasi UIO: ${summary.uioVisitedCount.toLocaleString('id-ID')} dari ${summary.totalUio.toLocaleString('id-ID')} Unit (${summary.uioPenetrationPct}%)`;
   if (elVisits) elVisits.textContent = `${summary.totalCpusVisits.toLocaleString('id-ID')} Kunjungan`;
-  if (elAvg) elAvg.textContent = `${summary.avgFrequency}x / Unit`;
+  if (elAvg) elAvg.textContent = `${summary.allAvgFrequencyStr}x / Unit`;
+  if (elUioFreqDetail) elUioFreqDetail.textContent = `UIO Aktif: ${summary.uioAvgFrequencyStr}x | Seluruh Unit: ${summary.allAvgFrequencyStr}x`;
   if (elRev) elRev.textContent = formatKpiRp(summary.totalCpusRevenue);
   if (elRevUnit) elRevUnit.textContent = `Rata-rata: ${formatKpiRp(summary.avgRevPerUnit)} / unit`;
 
-  // 2. Render Sebaran Frekuensi Tiles
+  // 2. Render Rata-Rata Frekuensi per Model Mobil
+  renderVinCpusModelAverages(summary);
+
+  // 3. Render Sebaran Frekuensi Tiles
   renderVinCpusTiles(summary);
 
-  // 3. Populate Filter Dropdowns (Model & Kecamatan)
+  // 4. Populate Filter Dropdowns (Model & Kecamatan)
   populateVinCpusDropdowns();
 
-  // 4. Filter & Render Master Table
+  // 5. Filter & Render Master Table
   filterVinCpusTable(true);
+}
+
+function renderVinCpusModelAverages(summary) {
+  const container = document.getElementById('vin-cpus-model-averages');
+  if (!container) return;
+
+  const list = (summary.modelStats || []).filter(m => m.units >= 10).slice(0, 8);
+  if (list.length === 0) {
+    container.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-3 font-semibold">Tidak ada data model dengan populasi cukup.</div>';
+    return;
+  }
+
+  container.innerHTML = list.map(m => {
+    const isTargetMet = m.avgReal >= 2.0;
+    const badgeCls = isTargetMet
+      ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+      : 'bg-amber-100 text-amber-900 border-amber-300';
+    const numCls = isTargetMet ? 'text-emerald-700' : 'text-amber-600';
+    const targetLabel = isTargetMet ? '✓ Standar 2x+' : 'Perlu Follow-up';
+
+    return `
+      <div onclick="filterVinCpusBySpecificModel('${m.model}')" class="bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 p-2.5 rounded-xl cursor-pointer transition shadow-xs flex flex-col justify-between group">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-black text-slate-800 group-hover:text-indigo-600 truncate" title="${m.model}">${m.model}</span>
+          <span class="text-[9px] font-black px-1.5 py-0.5 rounded border ${badgeCls}">${targetLabel}</span>
+        </div>
+        <div class="my-1.5 flex items-baseline justify-between">
+          <div class="text-xl font-black ${numCls}">${m.avgRealStr}x</div>
+          <div class="text-[10px] font-bold text-slate-400">/ unit</div>
+        </div>
+        <div class="text-[10px] font-bold text-slate-500 flex justify-between border-t border-slate-200/60 pt-1">
+          <span>${m.units.toLocaleString('id-ID')} unit</span>
+          <span>${m.visits.toLocaleString('id-ID')} CPUS</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterVinCpusBySpecificModel(modelName) {
+  const selModel = document.getElementById('vin-filter-model');
+  if (selModel) {
+    let found = false;
+    for (let i = 0; i < selModel.options.length; i++) {
+      if (selModel.options[i].value.includes(modelName) || modelName.includes(selModel.options[i].value)) {
+        selModel.selectedIndex = i;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      selModel.value = 'ALL';
+    }
+  }
+  const searchInput = document.getElementById('vin-table-search');
+  if (searchInput) searchInput.value = modelName;
+  filterVinCpusTable(true);
+  const tableEl = document.getElementById('vin-cpus-table-body');
+  if (tableEl) tableEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function renderVinCpusTiles(summary) {
@@ -12373,7 +12530,7 @@ function renderVinCpusTablePage() {
   if (total === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="11" class="py-8 text-center text-slate-400 font-bold">
+        <td colspan="12" class="py-8 text-center text-slate-400 font-bold">
           Tidak ada data kendaraan yang cocok dengan filter.
         </td>
       </tr>
@@ -12423,6 +12580,12 @@ function renderVinCpusTablePage() {
         <td class="py-2 px-3 font-bold text-slate-600">${item.kecamatan || '-'}${item.kabupaten ? `, ${item.kabupaten}` : ''}</td>
         <td class="py-2 px-3 text-center">${uioBadge}</td>
         <td class="py-2 px-3 text-center">${freqBadge}</td>
+        <td class="py-2 px-3 text-center">
+          ${item.cpusCount > 0
+            ? `<span class="px-2 py-0.5 rounded-lg text-xs font-black bg-slate-100 text-slate-900 font-mono">${item.annualizedRateStr}x</span> <span class="text-[10px] text-slate-500 font-bold">/ thn</span>`
+            : `<span class="text-xs text-slate-400 font-bold">0,00x</span>`
+          }
+        </td>
         <td class="py-2 px-3 text-center font-bold text-slate-700">${lastDate}</td>
         <td class="py-2 px-3 text-right font-black text-emerald-700">${formatKpiRp(item.totalRevenue)}</td>
         <td class="py-2 px-3 text-center">
@@ -12671,8 +12834,8 @@ function renderSingleVinDetail(entry) {
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200">
           <div class="text-[10px] font-black text-indigo-700 uppercase">Frekuensi CPUS</div>
-          <div class="text-2xl font-black text-indigo-950 mt-1">${entry.cpusCount} <span class="text-xs font-bold text-indigo-600">Kali</span></div>
-          <div class="text-[10px] font-bold text-slate-500 mt-0.5">Periode ${startVal} s/d ${endVal}</div>
+          <div class="text-2xl font-black text-indigo-950 mt-1">${entry.cpusCount} <span class="text-xs font-bold text-indigo-600">Kali</span> <span class="text-xs font-black text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-md ml-1">(${entry.annualizedRateStr}x/thn)</span></div>
+          <div class="text-[10px] font-bold text-slate-500 mt-0.5">${entry.avgCadenceDays ? `Jeda servis: ~${entry.avgCadenceDays} hari sekali` : `Periode ${startVal} s/d ${endVal}`}</div>
         </div>
 
         <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
@@ -12730,7 +12893,8 @@ function exportVinCpusToExcel() {
     ['METRIK UTAMA', 'NILAI', 'KETERANGAN'],
     ['Total Unit Unik Servis (CPUS)', summary.totalUniqueVinsWithCpus, 'No. Rangka unik yang melakukan servis CPUS'],
     ['Total Kunjungan Servis CPUS', summary.totalCpusVisits, 'Total akumulasi kedatangan faktur SBE, GRP, OIL'],
-    ['Rata-Rata Kunjungan / Unit', Number(summary.avgFrequency), 'Target standar aftersales Toyota: 2.0x - 2.2x'],
+    ['Rata-Rata Kunjungan / Unit (Seluruh Unit)', `${summary.allAvgFrequencyStr}x`, 'Rata-rata frekuensi riil per unit mobil CPUS'],
+    ['Rata-Rata Kunjungan / Unit (UIO Aktif)', `${summary.uioAvgFrequencyStr}x`, 'Target standar aftersales Toyota: 2.0x - 2.2x'],
     ['Total Omset Servis CPUS', summary.totalCpusRevenue, 'Total nilai belanja servis (Jasa + Part + Oli)'],
     ['Rata-Rata Belanja / Unit', summary.avgRevPerUnit, 'Rupiah belanja per mobil'],
     ['Total Populasi UIO (Ring 1)', summary.totalUio, 'Populasi UIO Gianyar, Bangli, Klungkung'],
@@ -12745,12 +12909,12 @@ function exportVinCpusToExcel() {
   ];
 
   const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoa);
-  wsSummary['!cols'] = [{ wch: 32 }, { wch: 25 }, { wch: 45 }];
+  wsSummary['!cols'] = [{ wch: 36 }, { wch: 25 }, { wch: 45 }];
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan CPUS');
 
   // 2. Sheet Detail Data Seluruh Kendaraan
   const dataAoa = [
-    ['NO', 'NO RANGKA (VIN)', 'NO POLISI', 'MODEL KENDARAAN', 'NAMA CUSTOMER', 'KECAMATAN', 'KABUPATEN', 'STATUS UIO', 'FREKUENSI CPUS', 'TGL TERAKHIR SERVIS', 'TOTAL BELANJA (RP)']
+    ['NO', 'NO RANGKA (VIN)', 'NO POLISI', 'MODEL KENDARAAN', 'NAMA CUSTOMER', 'KECAMATAN', 'KABUPATEN', 'STATUS UIO', 'KUNJUNGAN CPUS (REAL)', 'FREKUENSI / TAHUN (DESIMAL DETAIL)', 'JEDA SERVIS RATA-RATA (HARI)', 'TGL TERAKHIR SERVIS', 'TOTAL BELANJA (RP)']
   ];
 
   vinCpusFilteredList.forEach((item, idx) => {
@@ -12764,6 +12928,8 @@ function exportVinCpusToExcel() {
       item.kabupaten || '-',
       item.isUio ? 'UIO GIANYAR' : 'NON-UIO',
       item.cpusCount,
+      item.annualizedRate || 0,
+      item.avgCadenceDays ? `~${item.avgCadenceDays} hari` : '-',
       item.lastVisitDate ? item.lastVisitDate.split('-').reverse().join('/') : '-',
       item.totalRevenue || 0
     ]);
@@ -12780,10 +12946,41 @@ function exportVinCpusToExcel() {
     { wch: 18 },
     { wch: 14 },
     { wch: 16 },
+    { wch: 22 },
     { wch: 20 },
+    { wch: 18 },
     { wch: 20 }
   ];
   XLSX.utils.book_append_sheet(wb, wsData, 'Daftar Kendaraan & Frekuensi');
+
+  // 3. Sheet Rata-Rata Frekuensi per Model Mobil
+  if (summary.modelStats && summary.modelStats.length > 0) {
+    const modelAoa = [
+      ['NO', 'MODEL KENDARAAN', 'JUMLAH UNIT SERVIS', 'TOTAL KUNJUNGAN CPUS', 'RATA-RATA KUNJUNGAN (DESIMAL DETAIL)', 'STATUS vs STANDAR TOYOTA (2.0x - 2.2x)']
+    ];
+
+    summary.modelStats.forEach((m, idx) => {
+      modelAoa.push([
+        idx + 1,
+        m.model,
+        m.units,
+        m.visits,
+        Number(m.avgReal.toFixed(2)),
+        m.avgReal >= 2.0 ? 'STANDAR TERCAPAI (≥ 2.0x)' : 'BELUM STANDAR (< 2.0x)'
+      ]);
+    });
+
+    const wsModel = XLSX.utils.aoa_to_sheet(modelAoa);
+    wsModel['!cols'] = [
+      { wch: 6 },
+      { wch: 24 },
+      { wch: 18 },
+      { wch: 20 },
+      { wch: 26 },
+      { wch: 30 }
+    ];
+    XLSX.utils.book_append_sheet(wb, wsModel, 'Frekuensi per Model');
+  }
 
   const fileName = `TRACKING_CPUS_PER_VIN_${startDate}_sd_${endDate}.xlsx`;
   XLSX.writeFile(wb, fileName);
