@@ -119,6 +119,12 @@
         <span>Mapping Kecamatan & UIO</span>
       </button>
 
+      <button onclick="switchTab('vin-cpus'); toggleSidebar(false);" id="drawer-tab-vin-cpus" class="drawer-nav-btn">
+        <i class="fa-solid fa-car-tunnel w-6 text-center text-base"></i>
+        <span>Tracking CPUS per VIN</span>
+        <span class="ml-auto bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
+      </button>
+
       <button onclick="switchTab('target-editor'); toggleSidebar(false);" id="drawer-tab-target-editor" class="drawer-nav-btn">
         <i class="fa-solid fa-sliders w-6 text-center text-base"></i>
         <span>Menu Setting Target</span>
@@ -2257,6 +2263,26 @@
         </div>
       </div>
 
+      <!-- Quick Navigation Banner to Tracking VIN & Frekuensi CPUS -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 p-4 rounded-2xl border border-indigo-500/40 shadow-md flex flex-wrap items-center justify-between gap-3 text-white">
+        <div class="flex items-center space-x-3.5">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-lg shadow-inner">
+            <i class="fa-solid fa-car-tunnel"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h4 class="text-sm font-black text-amber-300">Mau Cek 1 VIN Sudah Berapa Kali Servis CPUS?</h4>
+              <span class="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">FITUR BARU</span>
+            </div>
+            <p class="text-xs text-slate-300 font-medium mt-0.5">Lacak frekuensi kedatangan per No Rangka (VIN) lintas tahun (contoh: 1 Okt 2025 s/d 31 Okt 2026), profil UIO, & riwayat pekerjaan.</p>
+          </div>
+        </div>
+        <button onclick="switchTab('vin-cpus')" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-md transition active:scale-95 flex items-center space-x-2 cursor-pointer">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Buka Tracking CPUS per VIN</span>
+        </button>
+      </div>
+
       <!-- 4 Summary KPI Cards -->
       <div id="kecamatan-uio-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Populated via JS -->
@@ -2704,6 +2730,246 @@
       </div>
     </div>
 
+    <!-- TAB 13: TRACKING FREKUENSI CPUS PER VIN (MULTI-TAHUN) -->
+    <div id="view-vin-cpus" class="tab-content hidden space-y-6">
+
+      <!-- Header & Date Range Filter Bar -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 sm:p-6 rounded-3xl border border-indigo-900/60 shadow-xl space-y-4 text-white">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white text-2xl shadow-lg">
+              <i class="fa-solid fa-car-tunnel"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">Tracking Frekuensi CPUS per VIN</h2>
+                <span class="px-2.5 py-0.5 text-[10px] font-black bg-amber-400 text-slate-950 rounded-full shadow-sm">Multi-Tahun (2025 - 2026)</span>
+              </div>
+              <p class="text-xs text-indigo-200 font-medium mt-0.5">
+                Hitung berapa kali 1 No. Rangka (VIN) masuk servis CPUS (SBE, GRP, OIL) dalam 1 tahun / rentang tanggal custom, riwayat WO, dan sebaran loyalitas unit UIO.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button onclick="exportVinCpusToExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2 cursor-pointer active:scale-95">
+              <i class="fa-solid fa-file-excel text-sm"></i>
+              <span>Download Rekap Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Date Range Bar & Quick Presets -->
+        <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            <span class="font-black text-amber-300 uppercase tracking-wider flex items-center">
+              <i class="fa-solid fa-calendar-week mr-1.5 text-amber-400"></i>Rentang Periode:
+            </span>
+            <div class="flex items-center space-x-1.5 bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 rounded-xl">
+              <span class="text-[11px] font-bold text-slate-400">Dari:</span>
+              <input type="date" id="vin-cpus-start-date" value="2025-10-01" class="bg-transparent text-white font-extrabold text-xs focus:outline-none cursor-pointer">
+              <span class="text-[11px] font-bold text-slate-400">s/d</span>
+              <input type="date" id="vin-cpus-end-date" value="2026-10-31" class="bg-transparent text-white font-extrabold text-xs focus:outline-none cursor-pointer">
+            </div>
+            <button onclick="renderVinCpusTab()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black px-3.5 py-1.5 rounded-xl text-xs shadow transition cursor-pointer">
+              <i class="fa-solid fa-arrows-rotate mr-1"></i>Terapkan
+            </button>
+          </div>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400 mr-1">Preset Cepat:</span>
+            <button onclick="setVinCpusDatePreset('oct25-oct26')" id="btn-preset-oct25-oct26" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-400 text-slate-950 shadow-sm transition cursor-pointer">
+              1 Okt 2025 - 31 Okt 2026
+            </button>
+            <button onclick="setVinCpusDatePreset('ytd2026')" id="btn-preset-ytd2026" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+              Tahun 2026 (YTD)
+            </button>
+            <button onclick="setVinCpusDatePreset('full2025')" id="btn-preset-full2025" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+              Tahun 2025
+            </button>
+            <button onclick="setVinCpusDatePreset('trailing12')" id="btn-preset-trailing12" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+              12 Bulan Terakhir
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Executive Summary KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3.5">
+          <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl text-xl shadow-inner">
+            <i class="fa-solid fa-car"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Unit Unik Servis (CPUS)</p>
+            <h3 id="vin-cpus-stat-unique-vins" class="text-2xl font-black text-slate-800">0</h3>
+            <p class="text-xs text-slate-500 font-semibold" id="vin-cpus-stat-uio-pct">Dari total populasi kendaraan</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3.5">
+          <div class="p-3 bg-blue-50 text-blue-600 rounded-xl text-xl shadow-inner">
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Total Kunjungan CPUS</p>
+            <h3 id="vin-cpus-stat-total-visits" class="text-2xl font-black text-blue-700">0</h3>
+            <p class="text-xs text-slate-500 font-semibold">Total transaksi faktur SBE/GRP/OIL</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3.5">
+          <div class="p-3 bg-amber-50 text-amber-600 rounded-xl text-xl shadow-inner">
+            <i class="fa-solid fa-repeat"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Rata-Rata Frekuensi Servis</p>
+            <h3 id="vin-cpus-stat-avg-frequency" class="text-2xl font-black text-amber-600">0.0x</h3>
+            <p class="text-xs text-slate-500 font-semibold">Kunjungan per unit / periode</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4.5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-3.5">
+          <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl text-xl shadow-inner">
+            <i class="fa-solid fa-money-bill-wave"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Total Revenue CPUS</p>
+            <h3 id="vin-cpus-stat-total-revenue" class="text-xl font-black text-slate-800">Rp 0</h3>
+            <p class="text-xs text-slate-500 font-semibold" id="vin-cpus-stat-rev-per-unit">Rata-rata: Rp 0 / unit</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown Sebaran Frekuensi Servis (Clickable Filter Tiles) -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-black text-slate-900 flex items-center">
+              <i class="fa-solid fa-chart-simple text-indigo-600 mr-2"></i>
+              <span>Sebaran Frekuensi Servis per Unit (Loyalitas Kendaraan)</span>
+            </h3>
+            <p class="text-xs text-slate-500 font-medium">Klik pada salah satu kategori frekuensi di bawah untuk langsung memfilter tabel data kendaraan.</p>
+          </div>
+          <button onclick="filterVinCpusTableByFreq('ALL')" id="btn-freq-filter-all" class="text-xs font-black px-3 py-1.5 rounded-xl bg-slate-900 text-white shadow-xs transition cursor-pointer">
+            Tampilkan Semua
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="vin-cpus-freq-tiles">
+          <!-- 1x, 2x, 3x, >=4x, 0x (Populated via JS) -->
+        </div>
+      </div>
+
+      <!-- SECTION PENCARIAN 1 VIN / NOPOL SPESIFIK (DEEP DIVE) -->
+      <div class="bg-gradient-to-b from-white to-slate-50 p-6 rounded-2xl border-2 border-indigo-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-slate-900">Pencarian Khusus 1 VIN / No. Polisi</h3>
+              <p class="text-xs text-slate-500 font-medium">Cari kendaraan untuk melihat berapa kali mobil tersebut sudah servis dalam periode terpilih dan riwayat tiap WO.</p>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 font-semibold" id="vin-search-hint">
+            Ketik No. Rangka lengkap atau sebagian (contoh: MHKM5...)
+          </div>
+        </div>
+
+        <!-- Search Input Bar -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 min-w-[280px]">
+            <input type="text" id="vin-search-input" onkeyup="handleVinSearchKey(event)" placeholder="Ketik No. Rangka (VIN), No. Polisi (contoh: DK 1234 ...), atau Nama Pemilik..." class="w-full pl-10 pr-10 py-3 bg-white border-2 border-indigo-200 focus:border-indigo-500 rounded-xl text-sm font-black text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none shadow-xs uppercase">
+            <i class="fa-solid fa-search absolute left-3.5 top-4 text-slate-400"></i>
+            <button onclick="clearVinSearch()" id="btn-clear-vin-search" class="hidden absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 cursor-pointer">
+              <i class="fa-solid fa-circle-xmark text-base"></i>
+            </button>
+          </div>
+          <button onclick="executeVinSearch()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center space-x-2 cursor-pointer">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Cari Kendaraan</span>
+          </button>
+        </div>
+
+        <!-- Container Hasil Pencarian Single VIN -->
+        <div id="vin-lookup-result" class="transition-all">
+          <!-- Default State: Empty Prompt -->
+          <div class="p-8 text-center bg-white rounded-xl border border-dashed border-slate-300">
+            <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto mb-2 text-xl">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-700">Silakan Masukkan Nomor Rangka (VIN) atau Nopol</h4>
+            <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Sistem akan menampilkan profil lengkap mobil, berapa kali ia melakukan CPUS dalam rentang tanggal terpilih, serta rincian setiap tanggal kedatangannya.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master Table Data Seluruh VIN -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-table-list"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-black text-slate-900">Daftar Seluruh Kendaraan & Frekuensi CPUS</h3>
+              <p class="text-xs text-slate-500 font-medium" id="vin-table-counter-text">Menampilkan 0 dari 0 total unit</p>
+            </div>
+          </div>
+
+          <!-- Table Filters & Search -->
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="vin-table-search" oninput="debounceFilterVinTable()" placeholder="🔍 Saring di tabel..." class="text-xs font-bold px-3 py-1.5 border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500 w-44">
+            <select id="vin-filter-model" onchange="filterVinCpusTable()" class="text-xs font-extrabold px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white cursor-pointer">
+              <option value="ALL">Semua Model</option>
+            </select>
+            <select id="vin-filter-kecamatan" onchange="filterVinCpusTable()" class="text-xs font-extrabold px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white cursor-pointer">
+              <option value="ALL">Semua Kecamatan</option>
+            </select>
+            <select id="vin-filter-uio-source" onchange="filterVinCpusTable()" class="text-xs font-extrabold px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white cursor-pointer">
+              <option value="ALL">Semua Kendaraan</option>
+              <option value="UIO_ONLY">Hanya Populasi UIO</option>
+              <option value="NON_UIO">Non-UIO (Luar Ring 1 / Unit Masuk)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-[550px] overflow-y-auto">
+          <table class="w-full text-left text-xs whitespace-nowrap">
+            <thead class="bg-slate-900 text-white font-black sticky top-0 z-10">
+              <tr>
+                <th class="py-2.5 px-3 text-center w-12">NO</th>
+                <th class="py-2.5 px-3">NO. RANGKA (VIN)</th>
+                <th class="py-2.5 px-3">NO. POLISI</th>
+                <th class="py-2.5 px-3">MODEL</th>
+                <th class="py-2.5 px-3">CUSTOMER / PEMILIK</th>
+                <th class="py-2.5 px-3">KECAMATAN / KAB</th>
+                <th class="py-2.5 px-3 text-center">STATUS UIO</th>
+                <th class="py-2.5 px-3 text-center bg-indigo-900 text-amber-300">FREKUENSI CPUS</th>
+                <th class="py-2.5 px-3 text-center">TGL TERAKHIR SERVIS</th>
+                <th class="py-2.5 px-3 text-right">TOTAL BELANJA (RP)</th>
+                <th class="py-2.5 px-3 text-center">AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="vin-cpus-table-body" class="divide-y divide-slate-100 font-semibold">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 font-bold pt-2">
+          <div id="vin-pagination-info">Menampilkan halaman 1</div>
+          <div class="flex items-center space-x-1" id="vin-pagination-controls">
+            <!-- Pagination buttons -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -2715,6 +2981,6 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261029_best_leaders"></script>
+  <script src="js/app.js?v=20261126_vin_cpus"></script>
 </body>
 </html>

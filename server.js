@@ -749,12 +749,16 @@ function parseJobRows(jobRows) {
       const customerType = (row[15] || '').trim();
       const model = (row[5] || '').toUpperCase().trim();
       const modelType = (row[4] || '').toUpperCase().trim();
+      const nopol = (row[3] || '').toUpperCase().trim();
+      const lastKm = cleanNum(row[20]);
       const tech = (row[22] || 'OTHER').toUpperCase().trim();
       const { kecamatan, kabupaten } = normalizeKecamatanAndKab(row[10], row[11]);
 
       list.push({
         invDate,
         vin,
+        nopol,
+        lastKm,
         orderNo,
         customer,
         customerType,

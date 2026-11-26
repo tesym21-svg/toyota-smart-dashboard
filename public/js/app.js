@@ -370,7 +370,8 @@ const TAB_LABELS = {
   'kpi-teknisi': 'Produktifitas Teknisi',
   'target-editor': 'Menu Setting Target',
   'sto': 'Struktur Organisasi (STO)',
-  'sales-per-model': 'Sales per Model'
+  'sales-per-model': 'Sales per Model',
+  'vin-cpus': 'Tracking Frekuensi CPUS per VIN'
 };
 
 // Helper: CPUS is defined as workshop service jobs (SBE, GRP, OIL only; 1 unique VIN per day = 1 CPUS)
@@ -485,6 +486,8 @@ function updateDashboardView() {
     renderStoView();
   } else if (currentTab === 'sales-per-model') {
     renderSalesPerModelView();
+  } else if (currentTab === 'vin-cpus') {
+    renderVinCpusTab();
   }
 }
 
@@ -11980,4 +11983,810 @@ function downloadSalesModelExcel() {
 
   XLSX.writeFile(wb, fileName);
 }
+
+// ============================================================================
+// TAB 13: TRACKING FREKUENSI CPUS PER VIN (MULTI-TAHUN 2025 - 2026)
+// ============================================================================
+let vinCpusCachedData = null;
+let vinCpusFilteredList = [];
+let vinCpusActiveFreq = 'ALL';
+let vinCpusCurrentPage = 1;
+const VIN_CPUS_PAGE_SIZE = 50;
+let vinTableDebounceTimer = null;
+
+function setVinCpusDatePreset(presetKey) {
+  const startInput = document.getElementById('vin-cpus-start-date');
+  const endInput = document.getElementById('vin-cpus-end-date');
+  if (!startInput || !endInput) return;
+
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+
+  // Reset preset button styling
+  ['oct25-oct26', 'ytd2026', 'full2025', 'trailing12'].forEach(k => {
+    const btn = document.getElementById(`btn-preset-${k}`);
+    if (btn) {
+      if (k === presetKey) {
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-400 text-slate-950 shadow-sm transition cursor-pointer';
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer';
+      }
+    }
+  });
+
+  if (presetKey === 'oct25-oct26') {
+    startInput.value = '2025-10-01';
+    endInput.value = '2026-10-31';
+  } else if (presetKey === 'ytd2026') {
+    startInput.value = '2026-01-01';
+    endInput.value = todayStr > '2026-12-31' ? '2026-12-31' : todayStr;
+  } else if (presetKey === 'full2025') {
+    startInput.value = '2025-01-01';
+    endInput.value = '2025-12-31';
+  } else if (presetKey === 'trailing12') {
+    const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+    const yOld = oneYearAgo.getFullYear();
+    const mOld = String(oneYearAgo.getMonth() + 1).padStart(2, '0');
+    const dOld = String(oneYearAgo.getDate()).padStart(2, '0');
+    startInput.value = `${yOld}-${mOld}-${dOld}`;
+    endInput.value = todayStr;
+  }
+
+  renderVinCpusTab();
+}
+
+function getVinCpusAggregatedData(startDate, endDate) {
+  if (!appData) return null;
+
+  const allJobs = [...(appData.jobHistory2025 || []), ...(appData.jobHistory || [])];
+  const uioList = appData.uio || [];
+
+  const vinMap = new Map();
+
+  // 1. Inisialisasi seluruh unit dari sheet UIO
+  uioList.forEach(u => {
+    if (!u.vin) return;
+    const key = u.vin.toUpperCase().trim();
+    vinMap.set(key, {
+      vin: key,
+      nopol: u.nopol || '',
+      model: u.model || '',
+      customer: u.customer || '',
+      kecamatan: u.kecamatan || '',
+      kabupaten: u.kabupaten || '',
+      tahun: u.tahun || '',
+      isUio: true,
+      cpusDates: new Set(),
+      jobs: [],
+      totalRevenue: 0,
+      lastVisitDate: null
+    });
+  });
+
+  // 2. Akumulasi transaksi servis CPUS dalam rentang tanggal
+  allJobs.forEach(j => {
+    if (!j.invDate || j.invDate < startDate || j.invDate > endDate) return;
+    if (!isCpusJob(j)) return;
+
+    const key = (j.vin || '').toUpperCase().trim();
+    if (!key) return;
+
+    let entry = vinMap.get(key);
+    if (!entry) {
+      entry = {
+        vin: key,
+        nopol: j.nopol || '',
+        model: j.model || '',
+        customer: j.customer || '',
+        kecamatan: j.kecamatan || '',
+        kabupaten: j.kabupaten || '',
+        tahun: '',
+        isUio: false,
+        cpusDates: new Set(),
+        jobs: [],
+        totalRevenue: 0,
+        lastVisitDate: null
+      };
+      vinMap.set(key, entry);
+    }
+
+    entry.cpusDates.add(j.invDate);
+    entry.jobs.push(j);
+    entry.totalRevenue += (j.revenue || 0);
+
+    if (!entry.lastVisitDate || j.invDate > entry.lastVisitDate) {
+      entry.lastVisitDate = j.invDate;
+    }
+    if (!entry.customer && j.customer) entry.customer = j.customer;
+    if (!entry.model && j.model) entry.model = j.model;
+    if (!entry.nopol && j.nopol) entry.nopol = j.nopol;
+    if (!entry.kecamatan && j.kecamatan) entry.kecamatan = j.kecamatan;
+    if (!entry.kabupaten && j.kabupaten) entry.kabupaten = j.kabupaten;
+  });
+
+  // 3. Konversi ke array & hitung properti tiap kendaraan
+  const allEntries = [];
+  let totalUniqueVinsWithCpus = 0;
+  let totalCpusVisits = 0;
+  let totalCpusRevenue = 0;
+  let uioVisitedCount = 0;
+
+  let f1 = 0, f2 = 0, f3 = 0, f4plus = 0, f0 = 0;
+
+  vinMap.forEach(entry => {
+    entry.cpusCount = entry.cpusDates.size;
+    // Urutkan jobs kronologis terbaru di atas
+    entry.jobs.sort((a, b) => (b.invDate || '').localeCompare(a.invDate || ''));
+
+    if (entry.cpusCount > 0) {
+      totalUniqueVinsWithCpus++;
+      totalCpusVisits += entry.cpusCount;
+      totalCpusRevenue += entry.totalRevenue;
+      if (entry.isUio) uioVisitedCount++;
+
+      if (entry.cpusCount === 1) f1++;
+      else if (entry.cpusCount === 2) f2++;
+      else if (entry.cpusCount === 3) f3++;
+      else f4plus++;
+    } else if (entry.isUio) {
+      f0++;
+    }
+
+    allEntries.push(entry);
+  });
+
+  // Urutkan default: frekuensi CPUS tertinggi di atas, lalu revenue terbesar
+  allEntries.sort((a, b) => {
+    if (b.cpusCount !== a.cpusCount) return b.cpusCount - a.cpusCount;
+    return b.totalRevenue - a.totalRevenue;
+  });
+
+  const avgFrequency = totalUniqueVinsWithCpus > 0 ? (totalCpusVisits / totalUniqueVinsWithCpus).toFixed(1) : '0.0';
+  const avgRevPerUnit = totalUniqueVinsWithCpus > 0 ? Math.round(totalCpusRevenue / totalUniqueVinsWithCpus) : 0;
+
+  return {
+    startDate,
+    endDate,
+    allEntries,
+    vinMap,
+    summary: {
+      totalUniqueVinsWithCpus,
+      totalCpusVisits,
+      avgFrequency,
+      totalCpusRevenue,
+      avgRevPerUnit,
+      totalUio: uioList.length,
+      uioVisitedCount,
+      uioPenetrationPct: uioList.length > 0 ? ((uioVisitedCount / uioList.length) * 100).toFixed(1) : '0.0',
+      distribution: { f1, f2, f3, f4plus, f0 }
+    }
+  };
+}
+
+function renderVinCpusTab() {
+  const startInput = document.getElementById('vin-cpus-start-date');
+  const endInput = document.getElementById('vin-cpus-end-date');
+  const startDate = startInput ? (startInput.value || '2025-10-01') : '2025-10-01';
+  const endDate = endInput ? (endInput.value || '2026-10-31') : '2026-10-31';
+
+  vinCpusCachedData = getVinCpusAggregatedData(startDate, endDate);
+  if (!vinCpusCachedData) return;
+
+  const { summary } = vinCpusCachedData;
+
+  // 1. Render Summary Cards
+  const elUnique = document.getElementById('vin-cpus-stat-unique-vins');
+  const elUioPct = document.getElementById('vin-cpus-stat-uio-pct');
+  const elVisits = document.getElementById('vin-cpus-stat-total-visits');
+  const elAvg = document.getElementById('vin-cpus-stat-avg-frequency');
+  const elRev = document.getElementById('vin-cpus-stat-total-revenue');
+  const elRevUnit = document.getElementById('vin-cpus-stat-rev-per-unit');
+
+  if (elUnique) elUnique.textContent = `${summary.totalUniqueVinsWithCpus.toLocaleString('id-ID')} Unit`;
+  if (elUioPct) elUioPct.textContent = `Penetrasi UIO: ${summary.uioVisitedCount.toLocaleString('id-ID')} dari ${summary.totalUio.toLocaleString('id-ID')} Unit (${summary.uioPenetrationPct}%)`;
+  if (elVisits) elVisits.textContent = `${summary.totalCpusVisits.toLocaleString('id-ID')} Kunjungan`;
+  if (elAvg) elAvg.textContent = `${summary.avgFrequency}x / Unit`;
+  if (elRev) elRev.textContent = formatKpiRp(summary.totalCpusRevenue);
+  if (elRevUnit) elRevUnit.textContent = `Rata-rata: ${formatKpiRp(summary.avgRevPerUnit)} / unit`;
+
+  // 2. Render Sebaran Frekuensi Tiles
+  renderVinCpusTiles(summary);
+
+  // 3. Populate Filter Dropdowns (Model & Kecamatan)
+  populateVinCpusDropdowns();
+
+  // 4. Filter & Render Master Table
+  filterVinCpusTable(true);
+}
+
+function renderVinCpusTiles(summary) {
+  const container = document.getElementById('vin-cpus-freq-tiles');
+  if (!container) return;
+
+  const d = summary.distribution;
+  const tot = summary.totalUniqueVinsWithCpus || 1;
+
+  const p1 = ((d.f1 / tot) * 100).toFixed(1);
+  const p2 = ((d.f2 / tot) * 100).toFixed(1);
+  const p3 = ((d.f3 / tot) * 100).toFixed(1);
+  const p4 = ((d.f4plus / tot) * 100).toFixed(1);
+  const p0 = summary.totalUio > 0 ? ((d.f0 / summary.totalUio) * 100).toFixed(1) : '0';
+
+  const tiles = [
+    { key: '1', title: '1x Kunjungan', count: d.f1, pct: `${p1}% dari unit CPUS`, note: 'Baru 1x (Potensi Follow-up SBE 2)', bg: 'from-amber-500/10 to-amber-500/5', border: 'border-amber-300', text: 'text-amber-800', badge: 'bg-amber-100 text-amber-900' },
+    { key: '2', title: '2x Kunjungan', count: d.f2, pct: `${p2}% dari unit CPUS`, note: 'Rutin (Standar Target Toyota)', bg: 'from-blue-500/10 to-blue-500/5', border: 'border-blue-300', text: 'text-blue-800', badge: 'bg-blue-100 text-blue-900' },
+    { key: '3', title: '3x Kunjungan', count: d.f3, pct: `${p3}% dari unit CPUS`, note: 'Aktif & Pelanggan Loyal', bg: 'from-emerald-500/10 to-emerald-500/5', border: 'border-emerald-300', text: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-900' },
+    { key: '4+', title: '≥ 4x Kunjungan', count: d.f4plus, pct: `${p4}% dari unit CPUS`, note: 'Sangat Sering / High Usage / VIP', bg: 'from-purple-500/10 to-purple-500/5', border: 'border-purple-300', text: 'text-purple-800', badge: 'bg-purple-100 text-purple-900' },
+    { key: '0', title: '0x Kunjungan (UIO)', count: d.f0, pct: `${p0}% dari UIO Gianyar`, note: 'Belum Servis di Periode Ini', bg: 'from-rose-500/10 to-rose-500/5', border: 'border-rose-300', text: 'text-rose-800', badge: 'bg-rose-100 text-rose-900' }
+  ];
+
+  container.innerHTML = tiles.map(t => {
+    const isActive = vinCpusActiveFreq === t.key;
+    const ringCls = isActive ? 'ring-4 ring-indigo-500 shadow-md' : 'hover:shadow-md';
+    return `
+      <div onclick="filterVinCpusTableByFreq('${t.key}')" class="bg-gradient-to-br ${t.bg} border-2 ${t.border} p-3.5 rounded-2xl cursor-pointer transition-all active:scale-95 ${ringCls} flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black ${t.text}">${t.title}</span>
+          <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full ${t.badge}">${t.key === '0' ? 'UIO 0x' : t.key + 'x'}</span>
+        </div>
+        <div class="my-2">
+          <div class="text-2xl font-black ${t.text}">${t.count.toLocaleString('id-ID')} <span class="text-xs font-bold text-slate-500">Unit</span></div>
+          <div class="text-[11px] font-extrabold text-slate-600 mt-0.5">${t.pct}</div>
+        </div>
+        <div class="text-[10px] font-bold text-slate-500 truncate" title="${t.note}">${t.note}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterVinCpusTableByFreq(freqKey) {
+  vinCpusActiveFreq = freqKey;
+
+  const btnAll = document.getElementById('btn-freq-filter-all');
+  if (btnAll) {
+    btnAll.className = freqKey === 'ALL'
+      ? 'text-xs font-black px-3 py-1.5 rounded-xl bg-slate-900 text-white shadow-xs transition cursor-pointer'
+      : 'text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 hover:bg-slate-300 transition cursor-pointer';
+  }
+
+  if (vinCpusCachedData) {
+    renderVinCpusTiles(vinCpusCachedData.summary);
+  }
+  filterVinCpusTable(true);
+}
+
+function populateVinCpusDropdowns() {
+  if (!vinCpusCachedData) return;
+
+  const selModel = document.getElementById('vin-filter-model');
+  const selKec = document.getElementById('vin-filter-kecamatan');
+
+  const models = new Set();
+  const kecamatans = new Set();
+
+  vinCpusCachedData.allEntries.forEach(e => {
+    if (e.model && e.model.trim()) models.add(e.model.trim().toUpperCase());
+    if (e.kecamatan && e.kecamatan.trim()) kecamatans.add(e.kecamatan.trim().toUpperCase());
+  });
+
+  if (selModel && selModel.options.length <= 1) {
+    const sortedM = Array.from(models).sort();
+    sortedM.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      selModel.appendChild(opt);
+    });
+  }
+
+  if (selKec && selKec.options.length <= 1) {
+    const sortedK = Array.from(kecamatans).sort();
+    sortedK.forEach(k => {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = k;
+      selKec.appendChild(opt);
+    });
+  }
+}
+
+function debounceFilterVinTable() {
+  clearTimeout(vinTableDebounceTimer);
+  vinTableDebounceTimer = setTimeout(() => {
+    filterVinCpusTable(true);
+  }, 250);
+}
+
+function filterVinCpusTable(resetPage = false) {
+  if (!vinCpusCachedData) return;
+
+  if (resetPage) vinCpusCurrentPage = 1;
+
+  const searchKeyword = (document.getElementById('vin-table-search')?.value || '').toUpperCase().trim();
+  const selectedModel = document.getElementById('vin-filter-model')?.value || 'ALL';
+  const selectedKec = document.getElementById('vin-filter-kecamatan')?.value || 'ALL';
+  const selectedSource = document.getElementById('vin-filter-uio-source')?.value || 'ALL';
+
+  let list = vinCpusCachedData.allEntries;
+
+  // Filter Frekuensi
+  if (vinCpusActiveFreq === '1') {
+    list = list.filter(e => e.cpusCount === 1);
+  } else if (vinCpusActiveFreq === '2') {
+    list = list.filter(e => e.cpusCount === 2);
+  } else if (vinCpusActiveFreq === '3') {
+    list = list.filter(e => e.cpusCount === 3);
+  } else if (vinCpusActiveFreq === '4+') {
+    list = list.filter(e => e.cpusCount >= 4);
+  } else if (vinCpusActiveFreq === '0') {
+    list = list.filter(e => e.cpusCount === 0 && e.isUio);
+  }
+
+  // Filter Model
+  if (selectedModel !== 'ALL') {
+    list = list.filter(e => (e.model || '').toUpperCase().includes(selectedModel));
+  }
+
+  // Filter Kecamatan
+  if (selectedKec !== 'ALL') {
+    list = list.filter(e => (e.kecamatan || '').toUpperCase().includes(selectedKec));
+  }
+
+  // Filter Sumber
+  if (selectedSource === 'UIO_ONLY') {
+    list = list.filter(e => e.isUio);
+  } else if (selectedSource === 'NON_UIO') {
+    list = list.filter(e => !e.isUio);
+  }
+
+  // Search keyword di tabel
+  if (searchKeyword) {
+    list = list.filter(e =>
+      e.vin.includes(searchKeyword) ||
+      (e.nopol || '').toUpperCase().includes(searchKeyword) ||
+      (e.customer || '').toUpperCase().includes(searchKeyword) ||
+      (e.model || '').toUpperCase().includes(searchKeyword) ||
+      (e.kecamatan || '').toUpperCase().includes(searchKeyword)
+    );
+  }
+
+  vinCpusFilteredList = list;
+  renderVinCpusTablePage();
+}
+
+function renderVinCpusTablePage() {
+  const tbody = document.getElementById('vin-cpus-table-body');
+  const counterText = document.getElementById('vin-table-counter-text');
+  const infoText = document.getElementById('vin-pagination-info');
+  const paginationControls = document.getElementById('vin-pagination-controls');
+  if (!tbody) return;
+
+  const total = vinCpusFilteredList.length;
+  if (counterText) {
+    counterText.textContent = `Menampilkan ${total.toLocaleString('id-ID')} unit kendaraan`;
+  }
+
+  if (total === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="11" class="py-8 text-center text-slate-400 font-bold">
+          Tidak ada data kendaraan yang cocok dengan filter.
+        </td>
+      </tr>
+    `;
+    if (infoText) infoText.textContent = 'Menampilkan 0 data';
+    if (paginationControls) paginationControls.innerHTML = '';
+    return;
+  }
+
+  const totalPages = Math.ceil(total / VIN_CPUS_PAGE_SIZE);
+  if (vinCpusCurrentPage > totalPages) vinCpusCurrentPage = totalPages;
+  if (vinCpusCurrentPage < 1) vinCpusCurrentPage = 1;
+
+  const startIdx = (vinCpusCurrentPage - 1) * VIN_CPUS_PAGE_SIZE;
+  const endIdx = Math.min(startIdx + VIN_CPUS_PAGE_SIZE, total);
+  const pageItems = vinCpusFilteredList.slice(startIdx, endIdx);
+
+  tbody.innerHTML = pageItems.map((item, idx) => {
+    const rowNo = startIdx + idx + 1;
+
+    let freqBadge = '';
+    if (item.cpusCount === 0) {
+      freqBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800">0x (Belum Servis)</span>`;
+    } else if (item.cpusCount === 1) {
+      freqBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300">1x CPUS</span>`;
+    } else if (item.cpusCount === 2) {
+      freqBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-blue-900 border border-blue-300">2x CPUS</span>`;
+    } else if (item.cpusCount === 3) {
+      freqBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300">3x CPUS ⭐</span>`;
+    } else {
+      freqBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-purple-100 text-purple-900 border border-purple-300">${item.cpusCount}x CPUS 👑</span>`;
+    }
+
+    const uioBadge = item.isUio
+      ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">UIO GYR</span>`
+      : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500">Non-UIO</span>`;
+
+    const lastDate = item.lastVisitDate ? item.lastVisitDate.split('-').reverse().join('/') : '-';
+
+    return `
+      <tr class="hover:bg-indigo-50/40 transition">
+        <td class="py-2 px-3 text-center text-slate-400 font-bold">${rowNo}</td>
+        <td class="py-2 px-3 font-black text-slate-900 font-mono tracking-tight">${item.vin}</td>
+        <td class="py-2 px-3 font-extrabold text-blue-800">${item.nopol || '-'}</td>
+        <td class="py-2 px-3 font-extrabold text-slate-800">${item.model || '-'}</td>
+        <td class="py-2 px-3 font-bold text-slate-700 truncate max-w-[180px]" title="${item.customer || ''}">${item.customer || '-'}</td>
+        <td class="py-2 px-3 font-bold text-slate-600">${item.kecamatan || '-'}${item.kabupaten ? `, ${item.kabupaten}` : ''}</td>
+        <td class="py-2 px-3 text-center">${uioBadge}</td>
+        <td class="py-2 px-3 text-center">${freqBadge}</td>
+        <td class="py-2 px-3 text-center font-bold text-slate-700">${lastDate}</td>
+        <td class="py-2 px-3 text-right font-black text-emerald-700">${formatKpiRp(item.totalRevenue)}</td>
+        <td class="py-2 px-3 text-center">
+          <button onclick="showVinDetailByVin('${item.vin}')" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-[11px] font-black px-2.5 py-1 rounded-lg shadow-xs transition cursor-pointer">
+            <i class="fa-solid fa-list-check mr-1"></i>Rincian
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  if (infoText) {
+    infoText.textContent = `Menampilkan ${startIdx + 1} - ${endIdx} dari ${total.toLocaleString('id-ID')} unit (Halaman ${vinCpusCurrentPage} dari ${totalPages})`;
+  }
+
+  // Render pagination buttons
+  if (paginationControls) {
+    let btns = '';
+    btns += `<button onclick="goToVinPage(1)" ${vinCpusCurrentPage === 1 ? 'disabled class=\"px-2 py-1 bg-slate-100 text-slate-400 rounded-lg text-xs font-bold cursor-not-allowed\"' : 'class=\"px-2 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 cursor-pointer\"'} title=\"Halaman Pertama\">&laquo;</button>`;
+    btns += `<button onclick="goToVinPage(${vinCpusCurrentPage - 1})" ${vinCpusCurrentPage === 1 ? 'disabled class=\"px-2.5 py-1 bg-slate-100 text-slate-400 rounded-lg text-xs font-bold cursor-not-allowed\"' : 'class=\"px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 cursor-pointer\"'} title=\"Sebelumnya\">&lsaquo;</button>`;
+
+    // Page indicator
+    btns += `<span class="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-black">${vinCpusCurrentPage} / ${totalPages}</span>`;
+
+    btns += `<button onclick="goToVinPage(${vinCpusCurrentPage + 1})" ${vinCpusCurrentPage === totalPages ? 'disabled class=\"px-2.5 py-1 bg-slate-100 text-slate-400 rounded-lg text-xs font-bold cursor-not-allowed\"' : 'class=\"px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 cursor-pointer\"'} title=\"Selanjutnya\">&rsaquo;</button>`;
+    btns += `<button onclick="goToVinPage(${totalPages})" ${vinCpusCurrentPage === totalPages ? 'disabled class=\"px-2 py-1 bg-slate-100 text-slate-400 rounded-lg text-xs font-bold cursor-not-allowed\"' : 'class=\"px-2 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-bold text-slate-700 cursor-pointer\"'} title=\"Halaman Terakhir\">&raquo;</button>`;
+
+    paginationControls.innerHTML = btns;
+  }
+}
+
+function goToVinPage(p) {
+  vinCpusCurrentPage = p;
+  renderVinCpusTablePage();
+  const tableEl = document.getElementById('vin-cpus-table-body');
+  if (tableEl) tableEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ============================================================================
+// SINGLE VIN LOOKUP & DETAIL MODAL
+// ============================================================================
+function handleVinSearchKey(e) {
+  const clearBtn = document.getElementById('btn-clear-vin-search');
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', !e.target.value);
+  }
+  if (e.key === 'Enter') {
+    executeVinSearch();
+  }
+}
+
+function clearVinSearch() {
+  const input = document.getElementById('vin-search-input');
+  const clearBtn = document.getElementById('btn-clear-vin-search');
+  if (input) input.value = '';
+  if (clearBtn) clearBtn.classList.add('hidden');
+
+  const resultContainer = document.getElementById('vin-lookup-result');
+  if (resultContainer) {
+    resultContainer.innerHTML = `
+      <div class="p-8 text-center bg-white rounded-xl border border-dashed border-slate-300">
+        <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto mb-2 text-xl">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+        <h4 class="text-sm font-extrabold text-slate-700">Silakan Masukkan Nomor Rangka (VIN) atau Nopol</h4>
+        <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">Sistem akan menampilkan profil lengkap mobil, berapa kali ia melakukan CPUS dalam rentang tanggal terpilih, serta rincian setiap tanggal kedatangannya.</p>
+      </div>
+    `;
+  }
+}
+
+function executeVinSearch() {
+  const input = document.getElementById('vin-search-input');
+  const query = (input?.value || '').toUpperCase().trim();
+  if (!query) {
+    alert('Silakan ketik Nomor Rangka (VIN), Nomor Polisi, atau Nama Pemilik!');
+    return;
+  }
+
+  if (!vinCpusCachedData) {
+    const start = document.getElementById('vin-cpus-start-date')?.value || '2025-10-01';
+    const end = document.getElementById('vin-cpus-end-date')?.value || '2026-10-31';
+    vinCpusCachedData = getVinCpusAggregatedData(start, end);
+  }
+
+  // 1. Coba pencarian exact VIN
+  let matched = vinCpusCachedData.vinMap.get(query);
+
+  // 2. Jika tidak ada, coba partial match di VIN, Nopol, atau Customer
+  if (!matched) {
+    const list = vinCpusCachedData.allEntries;
+    matched = list.find(e =>
+      e.vin.includes(query) ||
+      (e.nopol && e.nopol.toUpperCase().replace(/\s+/g, '').includes(query.replace(/\s+/g, ''))) ||
+      (e.customer && e.customer.toUpperCase().includes(query))
+    );
+  }
+
+  const resultContainer = document.getElementById('vin-lookup-result');
+  if (!resultContainer) return;
+
+  if (!matched) {
+    resultContainer.innerHTML = `
+      <div class="p-6 bg-rose-50 border-2 border-rose-200 rounded-2xl text-center space-y-2">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-lg font-black">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h4 class="text-sm font-black text-rose-900">Kendaraan Tidak Ditemukan</h4>
+        <p class="text-xs text-rose-700 max-w-md mx-auto">
+          Tidak ditemukan data dengan kata kunci <strong>"${query}"</strong> pada database UIO maupun Job History bengkel. Pastikan format No. Rangka atau Nopol sudah tepat.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  renderSingleVinDetail(matched);
+}
+
+function showVinDetailByVin(vinKey) {
+  if (!vinCpusCachedData) return;
+  const entry = vinCpusCachedData.vinMap.get(vinKey.toUpperCase().trim());
+  if (!entry) return;
+
+  const input = document.getElementById('vin-search-input');
+  if (input) input.value = entry.vin;
+  const clearBtn = document.getElementById('btn-clear-vin-search');
+  if (clearBtn) clearBtn.classList.remove('hidden');
+
+  renderSingleVinDetail(entry);
+
+  const lookupResultEl = document.getElementById('vin-lookup-result');
+  if (lookupResultEl) {
+    lookupResultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderSingleVinDetail(entry) {
+  const resultContainer = document.getElementById('vin-lookup-result');
+  if (!resultContainer) return;
+
+  const startVal = document.getElementById('vin-cpus-start-date')?.value || '2025-10-01';
+  const endVal = document.getElementById('vin-cpus-end-date')?.value || '2026-10-31';
+
+  let statusLoyalBadge = '';
+  if (entry.cpusCount === 0) {
+    statusLoyalBadge = '<span class="px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-900 border border-rose-300">⚠️ Belum Servis di Periode Ini</span>';
+  } else if (entry.cpusCount === 1) {
+    statusLoyalBadge = '<span class="px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300">🟡 Baru 1x Servis (Potensi SBE 2)</span>';
+  } else if (entry.cpusCount === 2) {
+    statusLoyalBadge = '<span class="px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-900 border border-blue-300">🔵 Rutin (Standar 2x/Tahun)</span>';
+  } else if (entry.cpusCount === 3) {
+    statusLoyalBadge = '<span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300">⭐ Pelanggan Loyal (3x CPUS)</span>';
+  } else {
+    statusLoyalBadge = `<span class="px-3 py-1 rounded-full text-xs font-black bg-purple-100 text-purple-900 border border-purple-300">👑 Sangat Loyal (${entry.cpusCount}x CPUS / High Usage)</span>`;
+  }
+
+  // Rincian WO jobs
+  let jobsTableHtml = '';
+  if (entry.jobs && entry.jobs.length > 0) {
+    jobsTableHtml = `
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mt-3">
+        <table class="w-full text-left text-xs whitespace-nowrap">
+          <thead class="bg-indigo-950 text-white font-black">
+            <tr>
+              <th class="py-2.5 px-3 text-center">NO</th>
+              <th class="py-2.5 px-3">TANGGAL FAKTUR</th>
+              <th class="py-2.5 px-3">NO. WO / ORDER</th>
+              <th class="py-2.5 px-3">JENIS SERVIS</th>
+              <th class="py-2.5 px-3">SERVICE ADVISOR</th>
+              <th class="py-2.5 px-3">TEKNISI</th>
+              <th class="py-2.5 px-3 text-right">JASA (RP)</th>
+              <th class="py-2.5 px-3 text-right">PART (RP)</th>
+              <th class="py-2.5 px-3 text-right">OLI (RP)</th>
+              <th class="py-2.5 px-3 text-right bg-emerald-950 text-emerald-300">TOTAL BIAYA (RP)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-semibold bg-white">
+            ${entry.jobs.map((j, idx) => {
+              const dFormatted = j.invDate ? j.invDate.split('-').reverse().join('/') : '-';
+              const rtBadge = j.repairType === 'SBE'
+                ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-900">SBE (Berkala)</span>'
+                : (j.repairType === 'GRP' ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-blue-100 text-blue-900">GRP (Perbaikan)</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-slate-100 text-slate-800">OIL</span>');
+
+              return `
+                <tr class="hover:bg-amber-50/50 transition">
+                  <td class="py-2 px-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+                  <td class="py-2 px-3 font-black text-slate-900">${dFormatted}</td>
+                  <td class="py-2 px-3 font-mono font-bold text-indigo-700">${j.orderNo || '-'}</td>
+                  <td class="py-2 px-3">${rtBadge}</td>
+                  <td class="py-2 px-3 font-extrabold text-slate-800">${j.sa || '-'}</td>
+                  <td class="py-2 px-3 font-bold text-slate-700">${j.tech || '-'}</td>
+                  <td class="py-2 px-3 text-right text-slate-700">${formatKpiRp(j.jasa)}</td>
+                  <td class="py-2 px-3 text-right text-slate-700">${formatKpiRp(j.part)}</td>
+                  <td class="py-2 px-3 text-right text-slate-700">${formatKpiRp(j.oil)}</td>
+                  <td class="py-2 px-3 text-right font-black text-emerald-700">${formatKpiRp(j.revenue)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+          <tfoot class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300">
+            <tr>
+              <td colspan="6" class="py-2.5 px-3 text-right uppercase tracking-wider">Total Akumulasi Transaksi:</td>
+              <td class="py-2.5 px-3 text-right text-slate-800">${formatKpiRp(entry.jobs.reduce((s, j) => s + (j.jasa || 0), 0))}</td>
+              <td class="py-2.5 px-3 text-right text-slate-800">${formatKpiRp(entry.jobs.reduce((s, j) => s + (j.part || 0), 0))}</td>
+              <td class="py-2.5 px-3 text-right text-slate-800">${formatKpiRp(entry.jobs.reduce((s, j) => s + (j.oil || 0), 0))}</td>
+              <td class="py-2.5 px-3 text-right text-emerald-700 font-black text-sm">${formatKpiRp(entry.totalRevenue)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  } else {
+    jobsTableHtml = `
+      <div class="p-6 bg-slate-50 border border-slate-200 rounded-xl text-center text-slate-500 font-bold text-xs mt-3">
+        Belum ada riwayat kedatangan CPUS untuk mobil ini pada rentang ${startVal} s/d ${endVal}.
+      </div>
+    `;
+  }
+
+  resultContainer.innerHTML = `
+    <div class="bg-white rounded-2xl border-2 border-indigo-300 p-5 shadow-lg space-y-4">
+      <!-- Header Hasil -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-md">
+            <i class="fa-solid fa-car"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h3 class="text-lg font-black text-slate-900 font-mono tracking-tight">${entry.vin}</h3>
+              ${entry.isUio ? '<span class=\"px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300\">UIO RESMI</span>' : '<span class=\"px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600\">NON-UIO</span>'}
+            </div>
+            <p class="text-xs text-slate-500 font-extrabold mt-0.5">
+              ${entry.model || 'Model Belum Terdata'} &bull; Nopol: <span class=\"text-blue-700\">${entry.nopol || '-'}</span> &bull; Customer: <span class=\"text-slate-800\">${entry.customer || '-'}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          ${statusLoyalBadge}
+        </div>
+      </div>
+
+      <!-- 4 Mini Cards Profil & Performa CPUS -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200">
+          <div class="text-[10px] font-black text-indigo-700 uppercase">Frekuensi CPUS</div>
+          <div class="text-2xl font-black text-indigo-950 mt-1">${entry.cpusCount} <span class="text-xs font-bold text-indigo-600">Kali</span></div>
+          <div class="text-[10px] font-bold text-slate-500 mt-0.5">Periode ${startVal} s/d ${endVal}</div>
+        </div>
+
+        <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+          <div class="text-[10px] font-black text-emerald-700 uppercase">Total Belanja Servis</div>
+          <div class="text-xl font-black text-emerald-950 mt-1">${formatKpiRp(entry.totalRevenue)}</div>
+          <div class="text-[10px] font-bold text-slate-500 mt-0.5">Jasa + Part + Oli</div>
+        </div>
+
+        <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200">
+          <div class="text-[10px] font-black text-blue-700 uppercase">Servis Terakhir</div>
+          <div class="text-base font-black text-blue-950 mt-1">${entry.lastVisitDate ? entry.lastVisitDate.split('-').reverse().join('/') : '-'}</div>
+          <div class="text-[10px] font-bold text-slate-500 mt-0.5">Tanggal WO faktur</div>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="text-[10px] font-black text-slate-600 uppercase">Wilayah / Domisili</div>
+          <div class="text-sm font-black text-slate-800 mt-1 truncate" title="${entry.kecamatan || '-'}">${entry.kecamatan || '-'}</div>
+          <div class="text-[10px] font-bold text-slate-500 mt-0.5">${entry.kabupaten || 'Wilayah Belum Terdata'}</div>
+        </div>
+      </div>
+
+      <!-- Rincian Kronologis Kunjungan -->
+      <div class="pt-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center">
+            <i class="fa-solid fa-clock-rotate-left mr-1.5 text-indigo-600"></i>
+            Rincian Tanggal & Pekerjaan Kunjungan Mobil Ini:
+          </h4>
+          <span class="text-[11px] font-extrabold text-slate-500">Total ${entry.jobs.length} Transaksi WO</span>
+        </div>
+        ${jobsTableHtml}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// EXPORT EXCEL REKAP VIN & CPUS
+// ============================================================================
+function exportVinCpusToExcel() {
+  if (!vinCpusCachedData || !vinCpusFilteredList) {
+    alert('Data belum siap untuk diekspor!');
+    return;
+  }
+
+  const { startDate, endDate, summary } = vinCpusCachedData;
+  const wb = XLSX.utils.book_new();
+
+  // 1. Sheet Ringkasan
+  const summaryAoa = [
+    ['REKAPITULASI TRACKING FREKUENSI CPUS PER VIN'],
+    ['AGUNG TOYOTA GIANYAR'],
+    [`Periode Analisa: ${startDate} s/d ${endDate}`],
+    [''],
+    ['METRIK UTAMA', 'NILAI', 'KETERANGAN'],
+    ['Total Unit Unik Servis (CPUS)', summary.totalUniqueVinsWithCpus, 'No. Rangka unik yang melakukan servis CPUS'],
+    ['Total Kunjungan Servis CPUS', summary.totalCpusVisits, 'Total akumulasi kedatangan faktur SBE, GRP, OIL'],
+    ['Rata-Rata Kunjungan / Unit', Number(summary.avgFrequency), 'Target standar aftersales Toyota: 2.0x - 2.2x'],
+    ['Total Omset Servis CPUS', summary.totalCpusRevenue, 'Total nilai belanja servis (Jasa + Part + Oli)'],
+    ['Rata-Rata Belanja / Unit', summary.avgRevPerUnit, 'Rupiah belanja per mobil'],
+    ['Total Populasi UIO (Ring 1)', summary.totalUio, 'Populasi UIO Gianyar, Bangli, Klungkung'],
+    ['Penetrasi UIO yang Servis', `${summary.uioVisitedCount} (${summary.uioPenetrationPct}%)`, 'Unit UIO yang masuk servis di periode ini'],
+    [''],
+    ['SEBARAN FREKUENSI KUNJUNGAN', 'JUMLAH UNIT', '% DARI TOTAL UNIT CPUS'],
+    ['1x Kunjungan (Baru 1x)', summary.distribution.f1, `${((summary.distribution.f1 / (summary.totalUniqueVinsWithCpus || 1)) * 100).toFixed(1)}%`],
+    ['2x Kunjungan (Rutin Standar)', summary.distribution.f2, `${((summary.distribution.f2 / (summary.totalUniqueVinsWithCpus || 1)) * 100).toFixed(1)}%`],
+    ['3x Kunjungan (Aktif / Loyal)', summary.distribution.f3, `${((summary.distribution.f3 / (summary.totalUniqueVinsWithCpus || 1)) * 100).toFixed(1)}%`],
+    ['≥ 4x Kunjungan (Sangat Sering)', summary.distribution.f4plus, `${((summary.distribution.f4plus / (summary.totalUniqueVinsWithCpus || 1)) * 100).toFixed(1)}%`],
+    ['0x Kunjungan (UIO Belum Masuk)', summary.distribution.f0, `${summary.totalUio > 0 ? ((summary.distribution.f0 / summary.totalUio) * 100).toFixed(1) : 0}% dari populasi UIO`]
+  ];
+
+  const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoa);
+  wsSummary['!cols'] = [{ wch: 32 }, { wch: 25 }, { wch: 45 }];
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan CPUS');
+
+  // 2. Sheet Detail Data Seluruh Kendaraan
+  const dataAoa = [
+    ['NO', 'NO RANGKA (VIN)', 'NO POLISI', 'MODEL KENDARAAN', 'NAMA CUSTOMER', 'KECAMATAN', 'KABUPATEN', 'STATUS UIO', 'FREKUENSI CPUS', 'TGL TERAKHIR SERVIS', 'TOTAL BELANJA (RP)']
+  ];
+
+  vinCpusFilteredList.forEach((item, idx) => {
+    dataAoa.push([
+      idx + 1,
+      item.vin,
+      item.nopol || '-',
+      item.model || '-',
+      item.customer || '-',
+      item.kecamatan || '-',
+      item.kabupaten || '-',
+      item.isUio ? 'UIO GIANYAR' : 'NON-UIO',
+      item.cpusCount,
+      item.lastVisitDate ? item.lastVisitDate.split('-').reverse().join('/') : '-',
+      item.totalRevenue || 0
+    ]);
+  });
+
+  const wsData = XLSX.utils.aoa_to_sheet(dataAoa);
+  wsData['!cols'] = [
+    { wch: 6 },
+    { wch: 22 },
+    { wch: 14 },
+    { wch: 20 },
+    { wch: 28 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 14 },
+    { wch: 16 },
+    { wch: 20 },
+    { wch: 20 }
+  ];
+  XLSX.utils.book_append_sheet(wb, wsData, 'Daftar Kendaraan & Frekuensi');
+
+  const fileName = `TRACKING_CPUS_PER_VIN_${startDate}_sd_${endDate}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+}
+
 
