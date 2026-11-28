@@ -361,7 +361,7 @@ const TAB_LABELS = {
   'booking': 'Performance Booking',
   'sa-performance': 'Pencapaian SA',
   'daily-report': 'Laporan Harian WA',
-  'wip': 'Monitoring WIP (Status < 40)',
+  'wip': 'WIP',
   'tcare': 'Analisa T-Care',
   'ytm': 'Pencapaian YTM',
   'gso-fleet': 'Performa GSO & FLEET',
