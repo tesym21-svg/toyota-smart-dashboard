@@ -143,8 +143,26 @@
 
       <button onclick="switchTab('sto'); toggleSidebar(false);" id="drawer-tab-sto" class="drawer-nav-btn">
         <i class="fa-solid fa-sitemap w-6 text-center text-base"></i>
-        <span>Struktur Organisasi (STO)</span>
+        <span>STO</span>
       </button>
+
+      <!-- Card Download Analisa PPT di Menu Paling Bawah -->
+      <div class="pt-3 px-1">
+        <button onclick="downloadExecutivePptReport(); toggleSidebar(false);" 
+          class="w-full bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 hover:from-purple-800 hover:to-indigo-800 active:scale-95 text-white font-extrabold text-xs p-3 rounded-2xl shadow-xl flex items-center space-x-3 transition-all cursor-pointer border border-purple-400/50 group text-left"
+          title="Download Analisa Total Kondisi Bengkel (Omset, CPUS, S/U, HOK, W1-W5, SBE/OIL/GRP & Komposisi Revenue) dalam format PowerPoint (.pptx)">
+          <div class="w-9 h-9 rounded-xl bg-purple-900/90 border border-purple-400/40 flex items-center justify-center text-amber-300 group-hover:scale-110 transition-transform shadow-md shrink-0">
+            <i class="fa-solid fa-file-powerpoint text-base"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-white text-xs tracking-wide flex items-center justify-between">
+              <span>Download PPT Analisa</span>
+              <i class="fa-solid fa-cloud-arrow-down text-amber-300 text-xs"></i>
+            </div>
+            <div class="text-[10px] text-purple-200 font-semibold truncate mt-0.5">Laporan Total MoM & W1–W5</div>
+          </div>
+        </button>
+      </div>
     </div>
 
     <!-- Drawer Footer -->
@@ -357,15 +375,6 @@
                   <span>Vs Last Year</span>
                 </button>
               </div>
-
-              <!-- Button Download Analisa PPT (Sesuai Posisi Tanda Ungu) -->
-              <button type="button" id="btn-download-analisa-ppt" onclick="downloadExecutivePptReport()" 
-                class="px-3.5 py-1.5 text-xs font-black rounded-xl transition-all bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 hover:from-purple-800 hover:to-indigo-800 text-white shadow-sm hover:shadow-md cursor-pointer flex items-center space-x-2 border border-purple-400/40 group active:scale-95" 
-                title="Download Analisa Total Kondisi Bengkel (Omset, CPUS, S/U, HOK, W1-W5, SBE/OIL/GRP & Komposisi Revenue) dalam format PowerPoint (.pptx)">
-                <i class="fa-solid fa-file-powerpoint text-amber-300 group-hover:scale-110 transition-transform"></i>
-                <span class="font-black tracking-wide">Download PPT Analisa</span>
-                <span class="bg-white/20 text-[9px] px-1.5 py-0.5 rounded font-black tracking-wider uppercase text-purple-100 hidden sm:inline-block">MoM & W1–W5</span>
-              </button>
             </div>
 
             <div class="flex items-center space-x-2.5 flex-wrap gap-y-2">

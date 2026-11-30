@@ -369,7 +369,7 @@ const TAB_LABELS = {
   'tech-performance': 'Pencapaian Teknisi & FO',
   'kpi-teknisi': 'Produktifitas Teknisi',
   'target-editor': 'Menu Setting Target',
-  'sto': 'Struktur Organisasi (STO)',
+  'sto': 'STO',
   'sales-per-model': 'Sales per Model',
   'vin-cpus': 'Tracking Frekuensi CPUS per VIN'
 };
@@ -6522,6 +6522,24 @@ function downloadExecutivePptReport() {
     return val >= 0 ? '059669' : 'DC2626';
   }
 
+  // Helper Format Rupiah Ringkas dengan 3 Angka di Belakang Koma (e.g. 1,610 M atau 73,185 Jt)
+  function formatRupiahShort3Dec(num) {
+    if (num === null || num === undefined || isNaN(num)) return 'Rp 0';
+    const isNeg = num < 0;
+    const abs = Math.abs(num);
+    let res = '';
+    if (abs >= 1000000000) {
+      res = (abs / 1000000000).toFixed(3).replace('.', ',') + ' M';
+    } else if (abs >= 1000000) {
+      res = (abs / 1000000).toFixed(3).replace('.', ',') + ' Jt';
+    } else if (abs >= 1000) {
+      res = (abs / 1000).toFixed(1).replace('.', ',') + ' Rb';
+    } else {
+      res = Math.round(abs).toLocaleString('id-ID');
+    }
+    return (isNeg ? '-Rp ' : 'Rp ') + res;
+  }
+
   const TOTAL_PAGES = 8;
 
   // -------------------------------------------------------------
@@ -6548,7 +6566,7 @@ function downloadExecutivePptReport() {
 
   s1.addShape(pptx.ShapeType.rect, { x: 3.7, y: 3.1, w: 2.6, h: 1.5, fill: { color: '1E293B' }, line: { color: '334155', width: 1 }, roundRadius: 0.1 });
   s1.addText('TOTAL REALISASI OMSET', { x: 3.9, y: 3.25, fontSize: 8.5, color: '94A3B8', bold: true });
-  s1.addText(formatRupiahShort(rev1), { x: 3.9, y: 3.55, fontSize: 17, color: '38BDF8', bold: true });
+  s1.addText(formatRupiahShort3Dec(rev1), { x: 3.9, y: 3.55, fontSize: 16, color: '38BDF8', bold: true });
   s1.addText(`${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}% MoM Growth`, { x: 3.9, y: 4.05, fontSize: 10, color: pctRevGrowth >= 0 ? '34D399' : 'F87171', bold: true });
 
   s1.addShape(pptx.ShapeType.rect, { x: 6.6, y: 3.1, w: 2.6, h: 1.5, fill: { color: '1E293B' }, line: { color: '334155', width: 1 }, roundRadius: 0.1 });
@@ -6566,12 +6584,12 @@ function downloadExecutivePptReport() {
   const s2 = pptx.addSlide();
   addHeader(s2, 'Executive Summary: 4 Pilar Kinerja Utama Bengkel', 'Ringkasan Eksekutif');
 
-  // Top 4 Mini Cards
+  // Top 4 Mini Cards (Dengan 3 Angka di Belakang Koma untuk Milyar & Juta)
   const kpiCards = [
-    { title: 'OMSET (REVENUE)', val: formatRupiahShort(rev1), sub: `Tgt: ${formatRupiahShort(tgtRev1)} (${achRev1}%)`, mom: `${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}% MoM`, c: diffColor(pctRevGrowth) },
+    { title: 'OMSET (REVENUE)', val: formatRupiahShort3Dec(rev1), sub: `Tgt: ${formatRupiahShort3Dec(tgtRev1)} (${achRev1}%)`, mom: `${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}% MoM`, c: diffColor(pctRevGrowth) },
     { title: 'CPUS (UNIT ENTRY)', val: `${cpus1} Unit`, sub: `Tgt: ${tgtCpus1} (${achCpus1}%)`, mom: `${pctCpusGrowth >= 0 ? '+' : ''}${pctCpusGrowth}% MoM`, c: diffColor(pctCpusGrowth) },
     { title: 'SALES / UNIT (S/U)', val: formatRupiah(su1), sub: `Tgt: ${formatRupiah(tgtSu1)}`, mom: `${pctSuGrowth >= 0 ? '+' : ''}${pctSuGrowth}% MoM`, c: diffColor(pctSuGrowth) },
-    { title: 'PRODUKTIVITAS HOK', val: `${formatRupiahShort(revPerHok1)}/HK`, sub: `${hok1} HK (${cpusPerHok1} Unit/HK)`, mom: `${pctRevPerHok >= 0 ? '+' : ''}${pctRevPerHok}% MoM`, c: diffColor(pctRevPerHok) }
+    { title: 'PRODUKTIVITAS HOK', val: `${formatRupiahShort3Dec(revPerHok1)}/HK`, sub: `${hok1} HK (${cpusPerHok1} Unit/HK)`, mom: `${pctRevPerHok >= 0 ? '+' : ''}${pctRevPerHok}% MoM`, c: diffColor(pctRevPerHok) }
   ];
 
   kpiCards.forEach((c, idx) => {
@@ -6595,11 +6613,11 @@ function downloadExecutivePptReport() {
     ],
     [
       { text: '1. Total Omset (Revenue)', options: { bold: true } },
-      { text: formatRupiah(rev1), options: { align: 'right' } },
-      { text: formatRupiah(rev2), options: { align: 'right' } },
+      { text: `${formatRupiah(rev1)} (${formatRupiahShort3Dec(rev1)})`, options: { align: 'right' } },
+      { text: `${formatRupiah(rev2)} (${formatRupiahShort3Dec(rev2)})`, options: { align: 'right' } },
       { text: `${diffRev >= 0 ? '+' : ''}${formatRupiah(diffRev)}`, options: { align: 'right', color: diffColor(diffRev), bold: true } },
       { text: `${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}%`, options: { align: 'center', color: diffColor(pctRevGrowth), bold: true } },
-      { text: `${formatRupiah(tgtRev1)} (${achRev1}%)`, options: { align: 'center' } }
+      { text: `${formatRupiah(tgtRev1)} (${formatRupiahShort3Dec(tgtRev1)}) [${achRev1}%]`, options: { align: 'center' } }
     ],
     [
       { text: '2. Total Unit CPUS', options: { bold: true } },
