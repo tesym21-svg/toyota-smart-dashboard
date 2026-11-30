@@ -6455,6 +6455,137 @@ function downloadExecutivePptReport() {
     };
   });
 
+  // 6b. Komparasi Mingguan W1–W5 (Bulan Utama vs Bulan Pembanding)
+  const weeks2 = get5CalendarWeeks(m2);
+  const weeklyMoM = weeks1.map((w1, idx) => {
+    const w2 = weeks2[idx] || { start: 0, end: 0, days: 1 };
+    const w1Jobs = jobs1.filter(j => {
+      const d = parseInt(j.invDate.split('-')[2], 10);
+      return d >= w1.start && d <= w1.end;
+    });
+    const w2Jobs = jobs2.filter(j => {
+      const d = parseInt(j.invDate.split('-')[2], 10);
+      return d >= w2.start && d <= w2.end;
+    });
+
+    const c1 = new Set(w1Jobs.filter(isCpusJob).map(j => `${j.vin}_${j.invDate}`)).size;
+    const c2 = new Set(w2Jobs.filter(isCpusJob).map(j => `${j.vin}_${j.invDate}`)).size;
+    const dC = c1 - c2;
+    const pC = c2 > 0 ? (((c1 - c2) / c2) * 100).toFixed(1) : 0;
+
+    const r1 = w1Jobs.reduce((acc, j) => acc + (j.revenue || 0), 0);
+    const r2 = w2Jobs.reduce((acc, j) => acc + (j.revenue || 0), 0);
+    const dR = r1 - r2;
+    const pR = r2 > 0 ? (((r1 - r2) / r2) * 100).toFixed(1) : 0;
+
+    const dailyRev1 = Math.round(r1 / (w1.days || 1));
+    const dailyRev2 = Math.round(r2 / (w2.days || 1));
+
+    const su1 = c1 > 0 ? Math.round(r1 / c1) : 0;
+    const su2 = c2 > 0 ? Math.round(r2 / c2) : 0;
+
+    return {
+      num: idx + 1,
+      name: w1.name,
+      w1: w1,
+      w2: w2,
+      cpus1: c1,
+      cpus2: c2,
+      diffCpus: dC,
+      pctCpus: pC,
+      rev1: r1,
+      rev2: r2,
+      diffRev: dR,
+      pctRev: pR,
+      dailyRev1: dailyRev1,
+      dailyRev2: dailyRev2,
+      su1: su1,
+      su2: su2
+    };
+  });
+
+  // 6c. Performance MRA (Maintenance Reminder Advisor / Booking PIC: PONI & RINI)
+  function calcMraData(monthStr, jobList) {
+    const mBookings = (appData.bookings || []).filter(b => b.arrivalDate && b.arrivalDate.startsWith(monthStr));
+    const pics = ['PONI', 'RINI'];
+    const picStats = {};
+    let totalB = 0;
+    let totalCai = 0;
+    const allMraVins = new Set();
+
+    pics.forEach(picName => {
+      const pBookings = mBookings.filter(b => (b.pic || '').toUpperCase().includes(picName));
+      const pVinSet = new Set(pBookings.map(b => (b.vin || '').toUpperCase()));
+      pVinSet.forEach(v => allMraVins.add(v));
+
+      const bCount = pBookings.length;
+      const caiCount = pBookings.filter(b => b.isCai).length;
+      const caiRate = bCount > 0 ? Number(((caiCount / bCount) * 100).toFixed(1)) : 0;
+
+      const pJobs = jobList.filter(j => pVinSet.has((j.vin || '').toUpperCase()) && isCpusJob(j));
+      const cpusCount = new Set(pJobs.map(j => `${j.vin}_${j.invDate}`)).size;
+      const rev = pJobs.reduce((acc, j) => acc + (j.revenue || 0), 0);
+      const su = cpusCount > 0 ? Math.round(rev / cpusCount) : 0;
+
+      totalB += bCount;
+      totalCai += caiCount;
+
+      const weeks = get5CalendarWeeks(monthStr);
+      const weeklyData = weeks.map(w => {
+        const wB = pBookings.filter(b => {
+          const day = parseInt(b.arrivalDate.split('-')[2], 10);
+          return day >= w.start && day <= w.end;
+        });
+        const wBCount = wB.length;
+        const wCai = wB.filter(b => b.isCai).length;
+        const wJobs = jobList.filter(j => {
+          const day = parseInt(j.invDate.split('-')[2], 10);
+          return day >= w.start && day <= w.end && pVinSet.has((j.vin || '').toUpperCase()) && isCpusJob(j);
+        });
+        const wCpus = new Set(wJobs.map(j => `${j.vin}_${j.invDate}`)).size;
+        const wRev = wJobs.reduce((acc, j) => acc + (j.revenue || 0), 0);
+        return {
+          name: w.name,
+          range: `${String(w.start).padStart(2, '0')}-${String(w.end).padStart(2, '0')}`,
+          bookings: wBCount,
+          cai: wCai,
+          caiRate: wBCount > 0 ? ((wCai / wBCount) * 100).toFixed(1) : 0,
+          cpus: wCpus,
+          rev: wRev
+        };
+      });
+
+      picStats[picName] = {
+        name: picName,
+        bookings: bCount,
+        cai: caiCount,
+        caiRate: caiRate,
+        cpus: cpusCount,
+        rev: rev,
+        su: su,
+        weekly: weeklyData
+      };
+    });
+
+    const allMraJobs = jobList.filter(j => allMraVins.has((j.vin || '').toUpperCase()) && isCpusJob(j));
+    const totMraCpus = new Set(allMraJobs.map(j => `${j.vin}_${j.invDate}`)).size;
+    const totMraRev = allMraJobs.reduce((acc, j) => acc + (j.revenue || 0), 0);
+    const totCaiRate = totalB > 0 ? Number(((totalCai / totalB) * 100).toFixed(1)) : 0;
+
+    return {
+      bookings: totalB,
+      cai: totalCai,
+      caiRate: totCaiRate,
+      cpus: totMraCpus,
+      rev: totMraRev,
+      su: totMraCpus > 0 ? Math.round(totMraRev / totMraCpus) : 0,
+      pics: picStats
+    };
+  }
+
+  const mra1 = calcMraData(m1, jobs1);
+  const mra2 = calcMraData(m2, jobs2);
+
   // 7. SA Performance Data
   const saConfigList = [
     { key: 'AYU', name: 'AYU', sub: 'SA 1' },
@@ -6540,7 +6671,7 @@ function downloadExecutivePptReport() {
     return (isNeg ? '-Rp ' : 'Rp ') + res;
   }
 
-  const TOTAL_PAGES = 8;
+  const TOTAL_PAGES = 10;
 
   // -------------------------------------------------------------
   // SLIDE 1: COVER EKSEKUTIF
@@ -6554,7 +6685,7 @@ function downloadExecutivePptReport() {
   s1.addText('LAPORAN ANALISA TOTAL KINERJA BENGKEL', {
     x: 0.8, y: 1.45, w: 8.4, fontSize: 23, color: 'FFFFFF', bold: true, lineSpacing: 28
   });
-  s1.addText('Evaluasi Finansial & Operasional (MoM), Bedah Layanan SBE/OIL/GRP, Komposisi Revenue & Matriks W1–W5', {
+  s1.addText('Evaluasi Finansial & Operasional (MoM), Bedah Layanan SBE/OIL/GRP, Komparasi Mingguan W1–W5, Performa MRA & SA', {
     x: 0.8, y: 2.25, w: 8.4, fontSize: 11.5, color: '94A3B8'
   });
 
@@ -6812,10 +6943,68 @@ function downloadExecutivePptReport() {
   addFooter(s4, 4, TOTAL_PAGES);
 
   // -------------------------------------------------------------
-  // SLIDE 5: MATRIKS RUNTUT MINGGUAN W1 s/d W-TERAKHIR (W1–W5) - CPUS & REVENUE
+  // SLIDE 5: KOMPARASI MINGGUAN (W1–W5): BULAN UTAMA VS PEMBANDING
   // -------------------------------------------------------------
   const s5 = pptx.addSlide();
-  addHeader(s5, `Matriks Mingguan W1–W5 (${name1}): Bedah CPUS & Omset per Kategori`, 'Weekly Performance Matrix');
+  addHeader(s5, `Komparasi Mingguan (W1–W5): ${name1} vs ${name2}`, 'Weekly Trend & MoM Performance');
+
+  const wMomTable = [
+    [
+      { text: 'Minggu / Periode Kalender', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: `CPUS (${name1})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: `CPUS (${name2})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Selisih Unit (%)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: `Omset (${name1})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: `Omset (${name2})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Selisih Omset (%)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Laju/Hr (Opsi A)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
+    ]
+  ];
+
+  weeklyMoM.forEach(wm => {
+    wMomTable.push([
+      { text: `${wm.name} (Tgl ${String(wm.w1.start).padStart(2, '0')}-${String(wm.w1.end).padStart(2, '0')} • ${wm.w1.days}d)`, options: { bold: true } },
+      { text: `${wm.cpus1} Unit`, options: { align: 'center', bold: true } },
+      { text: `${wm.cpus2} Unit`, options: { align: 'center' } },
+      { text: `${wm.diffCpus >= 0 ? '+' : ''}${wm.diffCpus} (${wm.pctCpus}%)`, options: { align: 'center', color: diffColor(wm.diffCpus), bold: true } },
+      { text: formatRupiah(wm.rev1), options: { align: 'right', bold: true } },
+      { text: formatRupiah(wm.rev2), options: { align: 'right' } },
+      { text: `${wm.diffRev >= 0 ? '+' : ''}${formatRupiah(wm.diffRev)} (${wm.pctRev}%)`, options: { align: 'right', color: diffColor(wm.diffRev), bold: true } },
+      { text: `${formatRupiah(wm.dailyRev1)}/hr`, options: { align: 'right', color: '0284C7', bold: true } }
+    ]);
+  });
+
+  // Total Row Slide 5
+  wMomTable.push([
+    { text: 'TOTAL AKUMULASI SEBULAN', options: { bold: true, fill: 'F1F5F9' } },
+    { text: `${cpus1} Unit`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${cpus2} Unit`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${diffCpus >= 0 ? '+' : ''}${diffCpus} (${pctCpusGrowth}%)`, options: { bold: true, fill: 'F1F5F9', align: 'center', color: diffColor(diffCpus) } },
+    { text: formatRupiah(rev1), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: formatRupiah(rev2), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${diffRev >= 0 ? '+' : ''}${formatRupiah(diffRev)} (${pctRevGrowth}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: diffColor(diffRev) } },
+    { text: `${formatRupiah(Math.round(rev1 / (weeks1.reduce((s,w)=>s+w.days,0)||1)))}/hr`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: '0284C7' } }
+  ]);
+
+  s5.addTable(wMomTable, {
+    x: 0.6, y: 1.0, w: 8.8, colW: [1.8, 0.9, 0.9, 1.1, 1.3, 1.3, 1.2, 1.3],
+    fontSize: 8, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  // Strategic Observation Box
+  s5.addShape(pptx.ShapeType.rect, { x: 0.6, y: 3.95, w: 8.8, h: 1.15, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s5.addText(`ANALISA KOMPARATIF MINGGUAN (W1–W5) ${name1.toUpperCase()} VS ${name2.toUpperCase()}:`, { x: 0.8, y: 4.05, fontSize: 8.5, color: '0F172A', bold: true });
+  s5.addText(`• Komparasi Ritme CPUS: Menampilkan fluktuasi kedatangan kendaraan per minggu kalender, mengidentifikasi minggu akselerasi maupun pelemahan unit entry bengkel.\n• Evaluasi Laju Omset Harian (Opsi A): Rata-rata omset per hari riil menghilangkan bias durasi minggu, sehingga performa W5 (${weeks1[4]?.days || 3} hari) dapat diperbandingkan secara adil dengan W1–W4 (7 hari).\n• Arahan Taktikal: Alokasikan promosi reminder booking pada minggu yang mengalami tren pelambatan agar utilisasi stall servis selalu terjaga optimal.`, {
+    x: 0.8, y: 4.3, w: 8.4, h: 0.75, fontSize: 8, color: '475569', lineSpacing: 13
+  });
+
+  addFooter(s5, 5, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 6: MATRIKS RUNTUT MINGGUAN W1 s/d W-TERAKHIR (W1–W5) - CPUS & REVENUE
+  // -------------------------------------------------------------
+  const s6 = pptx.addSlide();
+  addHeader(s6, `Matriks Mingguan W1–W5 (${name1}): Bedah CPUS & Omset per Kategori`, 'Weekly Performance Matrix');
 
   const wTable = [
     [
@@ -6858,24 +7047,24 @@ function downloadExecutivePptReport() {
     { text: `${formatRupiah(Math.round(rev1 / (weeks1.reduce((s,w)=>s+w.days,0)||1)))}/hr`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: '0284C7' } }
   ]);
 
-  s5.addTable(wTable, {
+  s6.addTable(wTable, {
     x: 0.6, y: 1.0, w: 8.8, colW: [2.1, 0.5, 0.9, 0.9, 0.9, 0.8, 0.8, 1.2, 1.1],
     fontSize: 8, border: { pt: 0.5, color: 'CBD5E1' }
   });
 
-  s5.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 8.8, h: 0.95, fill: { color: 'F0FDF4' }, line: { color: 'BBF7D0', width: 1 }, roundRadius: 0.08 });
-  s5.addText('CATATAN KONSISTENSI PRODUKTIVITAS MINGGUAN (OPSI A):', { x: 0.8, y: 4.25, fontSize: 8.5, color: '166534', bold: true });
-  s5.addText(`• Menggunakan struktur kalender dinamis (Senin–Minggu), durasi W1–W5 dihitung secara proporsional sesuai hari kalender sesungguhnya.\n• Metrik Rata-Rata/Hari (Opsi A) menghapus distorsi minggu pendek (W5) sehingga fluktuasi laju harian antar minggu dapat dimonitor secara objektif.\n• Minggu dengan laju rata-rata tertinggi: ${weeklyMatrix.slice().sort((a,b)=>b.avgRev-a.avgRev)[0]?.name || 'W1'} (${formatRupiah(weeklyMatrix.slice().sort((a,b)=>b.avgRev-a.avgRev)[0]?.avgRev || 0)}/hari).`, {
+  s6.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 8.8, h: 0.95, fill: { color: 'F0FDF4' }, line: { color: 'BBF7D0', width: 1 }, roundRadius: 0.08 });
+  s6.addText('CATATAN KONSISTENSI PRODUKTIVITAS MINGGUAN (OPSI A):', { x: 0.8, y: 4.25, fontSize: 8.5, color: '166534', bold: true });
+  s6.addText(`• Menggunakan struktur kalender dinamis (Senin–Minggu), durasi W1–W5 dihitung secara proporsional sesuai hari kalender sesungguhnya.\n• Metrik Rata-Rata/Hari (Opsi A) menghapus distorsi minggu pendek (W5) sehingga fluktuasi laju harian antar minggu dapat dimonitor secara objektif.\n• Minggu dengan laju rata-rata tertinggi: ${weeklyMatrix.slice().sort((a,b)=>b.avgRev-a.avgRev)[0]?.name || 'W1'} (${formatRupiah(weeklyMatrix.slice().sort((a,b)=>b.avgRev-a.avgRev)[0]?.avgRev || 0)}/hari).`, {
     x: 0.8, y: 4.45, w: 8.4, h: 0.6, fontSize: 8, color: '15803D', lineSpacing: 12
   });
 
-  addFooter(s5, 5, TOTAL_PAGES);
+  addFooter(s6, 6, TOTAL_PAGES);
 
   // -------------------------------------------------------------
-  // SLIDE 6: DETAIL KOMPOSISI REVENUE MINGGUAN (W1–W5)
+  // SLIDE 7: DETAIL KOMPOSISI REVENUE MINGGUAN (W1–W5)
   // -------------------------------------------------------------
-  const s6 = pptx.addSlide();
-  addHeader(s6, `Komposisi Anatomi Revenue Mingguan (W1–W5) - ${name1}`, 'Weekly Revenue Anatomy');
+  const s7 = pptx.addSlide();
+  addHeader(s7, `Komposisi Anatomi Revenue Mingguan (W1–W5) - ${name1}`, 'Weekly Revenue Anatomy');
 
   const wCompTable = [
     [
@@ -6912,24 +7101,172 @@ function downloadExecutivePptReport() {
     { text: `${formatRupiah(comp1.sublet)} (${comp1.sPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } }
   ]);
 
-  s6.addTable(wCompTable, {
+  s7.addTable(wCompTable, {
     x: 0.6, y: 1.0, w: 8.8, colW: [1.8, 1.4, 1.3, 1.3, 1.1, 1.1, 1.1],
     fontSize: 8, border: { pt: 0.5, color: 'CBD5E1' }
   });
 
-  s6.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 8.8, h: 0.95, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
-  s6.addText('EVALUASI SERAPAN SPAREPART & JASA MINGGUAN:', { x: 0.8, y: 4.25, fontSize: 8.5, color: '0F172A', bold: true });
-  s6.addText(`• Komposisi mingguan menunjukkan dominasi belanja sparepart tetap stabil di kisaran ${comp1.pPct}% dari minggu ke minggu.\n• Serapan labor/jasa berkontribusi rata-rata ${comp1.jPct}% dari total revenue mingguan.\n• Tingkat konsistensi penjualan oli dan material aditif stabil, mencerminkan pemakaian rutin pada unit service berkala.`, {
+  s7.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 8.8, h: 0.95, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s7.addText('EVALUASI SERAPAN SPAREPART & JASA MINGGUAN:', { x: 0.8, y: 4.25, fontSize: 8.5, color: '0F172A', bold: true });
+  s7.addText(`• Komposisi mingguan menunjukkan dominasi belanja sparepart tetap stabil di kisaran ${comp1.pPct}% dari minggu ke minggu.\n• Serapan labor/jasa berkontribusi rata-rata ${comp1.jPct}% dari total revenue mingguan.\n• Tingkat konsistensi penjualan oli dan material aditif stabil, mencerminkan pemakaian rutin pada unit service berkala.`, {
     x: 0.8, y: 4.45, w: 8.4, h: 0.6, fontSize: 8, color: '475569', lineSpacing: 12
   });
 
-  addFooter(s6, 6, TOTAL_PAGES);
+  addFooter(s7, 7, TOTAL_PAGES);
 
   // -------------------------------------------------------------
-  // SLIDE 7: EVALUASI KINERJA TIM SERVICE ADVISOR (SA PERFORMANCE BOARD)
+  // SLIDE 8: EVALUASI KINERJA MRA (MAINTENANCE REMINDER ADVISOR / BOOKING PIC: PONI & RINI)
   // -------------------------------------------------------------
-  const s7 = pptx.addSlide();
-  addHeader(s7, `Evaluasi Kinerja Tim Service Advisor (SA Performance) - ${name1}`, 'Service Advisor Board');
+  const s8 = pptx.addSlide();
+  addHeader(s8, `Evaluasi Kinerja MRA (Booking PIC: Poni & Rini) - ${name1}`, 'Maintenance Reminder Advisor Board');
+
+  // Top 4 KPI Cards (y: 1.0, h: 0.88)
+  const diffBooking = mra1.bookings - mra2.bookings;
+  const pctBookingMoM = mra2.bookings > 0 ? (((mra1.bookings - mra2.bookings) / mra2.bookings) * 100).toFixed(1) : 0;
+  const diffCai = mra1.cai - mra2.cai;
+  const diffCaiRate = Number((mra1.caiRate - mra2.caiRate).toFixed(1));
+
+  const mraKpis = [
+    {
+      title: 'TOTAL BOOKING MRA',
+      val: `${mra1.bookings} Booking`,
+      sub: `MoM: ${diffBooking >= 0 ? '+' : ''}${diffBooking} vs ${name2} (${mra2.bookings})`,
+      color: '1E3A8A'
+    },
+    {
+      title: 'CUSTOMER ARRIVAL (CAI)',
+      val: `${mra1.cai} Unit (${mra1.caiRate}%)`,
+      sub: `CAI Rate MoM: ${diffCaiRate >= 0 ? '+' : ''}${diffCaiRate}% (Prev: ${mra2.caiRate}%)`,
+      color: '059669'
+    },
+    {
+      title: 'REALISASI CPUS BOOKING',
+      val: `${mra1.cpus} Unit CPUS`,
+      sub: `Kontribusi: ${cpus1 > 0 ? ((mra1.cpus / cpus1) * 100).toFixed(1) : 0}% Total Workshop`,
+      color: '7C3AED'
+    },
+    {
+      title: 'KONTRIBUSI OMSET MRA',
+      val: formatRupiahShort3Dec(mra1.rev),
+      sub: `S/U Booking: ${formatRupiah(mra1.su)}`,
+      color: 'D97706'
+    }
+  ];
+
+  mraKpis.forEach((kpi, idx) => {
+    const x = 0.6 + idx * 2.25;
+    s8.addShape(pptx.ShapeType.rect, { x: x, y: 1.0, w: 2.15, h: 0.88, fill: { color: 'F8FAFC' }, line: { color: 'CBD5E1', width: 1 }, roundRadius: 0.08 });
+    s8.addShape(pptx.ShapeType.rect, { x: x, y: 1.0, w: 2.15, h: 0.06, fill: { color: kpi.color }, roundRadius: 0.04 });
+    s8.addText(kpi.title, { x: x + 0.1, y: 1.12, fontSize: 7, color: '64748B', bold: true });
+    s8.addText(kpi.val, { x: x + 0.1, y: 1.3, fontSize: 11.5, color: '0F172A', bold: true });
+    s8.addText(kpi.sub, { x: x + 0.1, y: 1.62, fontSize: 7, color: '475569' });
+  });
+
+  // Left Table: Komparasi PIC Poni vs Rini (x: 0.6, y: 2.05, w: 4.8)
+  const picTable = [
+    [
+      { text: 'PIC MRA', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: 'Booking', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'CAI Unit', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'CAI Rate', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'CPUS', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Omset Booking', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
+    ]
+  ];
+
+  const pPoni = mra1.pics['PONI'] || { bookings: 0, cai: 0, caiRate: 0, cpus: 0, rev: 0 };
+  const pRini = mra1.pics['RINI'] || { bookings: 0, cai: 0, caiRate: 0, cpus: 0, rev: 0 };
+
+  picTable.push([
+    { text: 'PONI (PIC MRA 1)', options: { bold: true } },
+    { text: `${pPoni.bookings}`, options: { align: 'center', bold: true } },
+    { text: `${pPoni.cai}`, options: { align: 'center' } },
+    { text: `${pPoni.caiRate}%`, options: { align: 'center', bold: true, color: pPoni.caiRate >= 80 ? '059669' : 'D97706' } },
+    { text: `${pPoni.cpus} Unit`, options: { align: 'center' } },
+    { text: formatRupiahShort3Dec(pPoni.rev), options: { align: 'right', bold: true } }
+  ]);
+
+  picTable.push([
+    { text: 'RINI (PIC MRA 2)', options: { bold: true } },
+    { text: `${pRini.bookings}`, options: { align: 'center', bold: true } },
+    { text: `${pRini.cai}`, options: { align: 'center' } },
+    { text: `${pRini.caiRate}%`, options: { align: 'center', bold: true, color: pRini.caiRate >= 80 ? '059669' : 'D97706' } },
+    { text: `${pRini.cpus} Unit`, options: { align: 'center' } },
+    { text: formatRupiahShort3Dec(pRini.rev), options: { align: 'right', bold: true } }
+  ]);
+
+  picTable.push([
+    { text: 'TOTAL MRA BENGKEL', options: { bold: true, fill: 'F1F5F9' } },
+    { text: `${mra1.bookings}`, options: { align: 'center', bold: true, fill: 'F1F5F9' } },
+    { text: `${mra1.cai}`, options: { align: 'center', bold: true, fill: 'F1F5F9' } },
+    { text: `${mra1.caiRate}%`, options: { align: 'center', bold: true, fill: 'F1F5F9', color: '1E3A8A' } },
+    { text: `${mra1.cpus} Unit`, options: { align: 'center', bold: true, fill: 'F1F5F9' } },
+    { text: formatRupiahShort3Dec(mra1.rev), options: { align: 'right', bold: true, fill: 'F1F5F9' } }
+  ]);
+
+  s8.addTable(picTable, {
+    x: 0.6, y: 2.05, w: 4.8, colW: [1.5, 0.6, 0.6, 0.7, 0.6, 0.8],
+    fontSize: 7.5, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  // Right Table: Matriks Runtut Mingguan MRA (W1–W5) (x: 5.6, y: 2.05, w: 3.8)
+  const wMraTable = [
+    [
+      { text: 'Minggu', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: 'Poni', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Rini', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Tot Bkg', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'CAI', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'CPUS', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } }
+    ]
+  ];
+
+  weeks1.forEach((w, idx) => {
+    const pw = (pPoni.weekly && pPoni.weekly[idx]) || { bookings: 0, cai: 0, cpus: 0 };
+    const rw = (pRini.weekly && pRini.weekly[idx]) || { bookings: 0, cai: 0, cpus: 0 };
+    const totB = pw.bookings + rw.bookings;
+    const totCai = pw.cai + rw.cai;
+    const totCp = pw.cpus + rw.cpus;
+
+    wMraTable.push([
+      { text: `${w.name} (${String(w.start).padStart(2,'0')}-${String(w.end).padStart(2,'0')})`, options: { bold: true } },
+      { text: `${pw.bookings}`, options: { align: 'center' } },
+      { text: `${rw.bookings}`, options: { align: 'center' } },
+      { text: `${totB}`, options: { align: 'center', bold: true } },
+      { text: `${totCai}`, options: { align: 'center', color: '059669', bold: true } },
+      { text: `${totCp}`, options: { align: 'center' } }
+    ]);
+  });
+
+  // Total Row Right Table
+  wMraTable.push([
+    { text: 'TOTAL MRA', options: { bold: true, fill: 'F1F5F9' } },
+    { text: `${pPoni.bookings}`, options: { align: 'center', bold: true, fill: 'F1F5F9' } },
+    { text: `${pRini.bookings}`, options: { align: 'center', bold: true, fill: 'F1F5F9' } },
+    { text: `${mra1.bookings}`, options: { align: 'center', bold: true, fill: 'F1F5F9' } },
+    { text: `${mra1.cai}`, options: { align: 'center', bold: true, fill: 'F1F5F9', color: '059669' } },
+    { text: `${mra1.cpus}`, options: { align: 'center', bold: true, fill: 'F1F5F9' } }
+  ]);
+
+  s8.addTable(wMraTable, {
+    x: 5.6, y: 2.05, w: 3.8, colW: [1.2, 0.5, 0.5, 0.55, 0.5, 0.55],
+    fontSize: 7.5, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  // Bottom Analysis & Action Box (x: 0.6, y: 3.95, w: 8.8, h: 1.15)
+  s8.addShape(pptx.ShapeType.rect, { x: 0.6, y: 3.95, w: 8.8, h: 1.15, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s8.addText(`ANALISA EFEKTIVITAS REMINDER & KONVERSI BOOKING (MRA):`, { x: 0.8, y: 4.05, fontSize: 8.5, color: '0F172A', bold: true });
+  s8.addText(`• Konversi Kedatangan (CAI Rate): Tingkat kedatangan pelanggan booking mencapai ${mra1.caiRate}% (${mra1.cai} unit dari total ${mra1.bookings} janji servis yang dijadwalkan oleh Poni & Rini).\n• Dampak terhadap Revenue & CPUS: Jalur booking menyumbang ${mra1.cpus} unit CPUS (${cpus1 > 0 ? ((mra1.cpus / cpus1) * 100).toFixed(1) : 0}% beban workshop) dan mencetak total omset ${formatRupiahShort3Dec(mra1.rev)} dengan rata-rata S/U sebesar ${formatRupiah(mra1.su)}.\n• Rekomendasi Taktis MRA: 1) Lakukan reminder H-1 melalui WhatsApp konfirmasi interaktif untuk mengamankan slot kedatangan; 2) Prioritaskan database unit T-Care yang mendekati masa jatuh tempo servis berkala agar retensi bengkel resmi tetap optimal.`, {
+    x: 0.8, y: 4.3, w: 8.4, h: 0.75, fontSize: 8, color: '475569', lineSpacing: 13
+  });
+
+  addFooter(s8, 8, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 9: EVALUASI KINERJA TIM SERVICE ADVISOR (SA PERFORMANCE BOARD)
+  // -------------------------------------------------------------
+  const s9 = pptx.addSlide();
+  addHeader(s9, `Evaluasi Kinerja Tim Service Advisor (SA Performance) - ${name1}`, 'Service Advisor Board');
 
   const saTable = [
     [
@@ -6957,28 +7294,28 @@ function downloadExecutivePptReport() {
     ]);
   });
 
-  s7.addTable(saTable, {
+  s9.addTable(saTable, {
     x: 0.6, y: 1.0, w: 8.8, colW: [1.8, 1.0, 1.0, 1.0, 1.4, 1.4, 1.0, 1.2],
     fontSize: 8.5, border: { pt: 0.5, color: 'CBD5E1' }
   });
 
   // SA Highlights Box
-  s7.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.1, w: 8.8, h: 1.0, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
-  s7.addText('ANALISA PRODUKTIVITAS INDIVIDUAL SA:', { x: 0.8, y: 4.2, fontSize: 8.5, color: '0F172A', bold: true });
+  s9.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.1, w: 8.8, h: 1.0, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s9.addText('ANALISA PRODUKTIVITAS INDIVIDUAL SA:', { x: 0.8, y: 4.2, fontSize: 8.5, color: '0F172A', bold: true });
   const topSaRev = saPerformanceData.slice().sort((a,b)=>b.actRev - a.actRev)[0];
   const topSaCpus = saPerformanceData.slice().sort((a,b)=>b.actCpus - a.actCpus)[0];
   const topSaSu = saPerformanceData.slice().sort((a,b)=>b.su - a.su)[0];
-  s7.addText(`• Kontributor Omset Tertinggi: ${topSaRev?.name || '-'} dengan pencapaian omset ${formatRupiah(topSaRev?.actRev || 0)} (${topSaRev?.achRev}% target).\n• Penanganan Unit Terbanyak: ${topSaCpus?.name || '-'} dengan ${topSaCpus?.actCpus} unit diservis (${topSaCpus?.achCpus}% target CPUS).\n• Sales / Unit Tertinggi: ${topSaSu?.name || '-'} dengan nilai rata-rata per invoice ${formatRupiah(topSaSu?.su || 0)}.\n• Rekomendasi: Lakukan sharing session teknik up-selling dan edukasi penggantian part berkala kepada SA dengan rasio S/U di bawah rata-rata.`, {
+  s9.addText(`• Kontributor Omset Tertinggi: ${topSaRev?.name || '-'} dengan pencapaian omset ${formatRupiah(topSaRev?.actRev || 0)} (${topSaRev?.achRev}% target).\n• Penanganan Unit Terbanyak: ${topSaCpus?.name || '-'} dengan ${topSaCpus?.actCpus} unit diservis (${topSaCpus?.achCpus}% target CPUS).\n• Sales / Unit Tertinggi: ${topSaSu?.name || '-'} dengan nilai rata-rata per invoice ${formatRupiah(topSaSu?.su || 0)}.\n• Rekomendasi: Lakukan sharing session teknik up-selling dan edukasi penggantian part berkala kepada SA dengan rasio S/U di bawah rata-rata.`, {
     x: 0.8, y: 4.4, w: 8.4, h: 0.65, fontSize: 8, color: '475569', lineSpacing: 12
   });
 
-  addFooter(s7, 7, TOTAL_PAGES);
+  addFooter(s9, 9, TOTAL_PAGES);
 
   // -------------------------------------------------------------
-  // SLIDE 8: KESIMPULAN EKSEKUTIF & REKOMENDASI TAKTIS (ACTION PLAN)
+  // SLIDE 10: KESIMPULAN EKSEKUTIF & REKOMENDASI TAKTIS (ACTION PLAN)
   // -------------------------------------------------------------
-  const s8 = pptx.addSlide();
-  addHeader(s8, 'Kesimpulan Eksekutif & Rencana Aksi Strategis (Action Plan)', 'Executive Recommendations');
+  const s10 = pptx.addSlide();
+  addHeader(s10, 'Kesimpulan Eksekutif & Rencana Aksi Strategis (Action Plan)', 'Executive Recommendations');
 
   const actionPlans = [
     {
@@ -7009,13 +7346,13 @@ function downloadExecutivePptReport() {
     const x = 0.6 + col * 4.5;
     const y = 1.0 + row * 2.0;
 
-    s8.addShape(pptx.ShapeType.rect, { x: x, y: y, w: 4.3, h: 1.85, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.1 });
-    s8.addShape(pptx.ShapeType.rect, { x: x + 0.15, y: y + 0.18, w: 0.1, h: 0.25, fill: { color: plan.iconBg } });
-    s8.addText(plan.title, { x: x + 0.35, y: y + 0.2, fontSize: 9.5, color: '0F172A', bold: true });
-    s8.addText(plan.desc, { x: x + 0.2, y: y + 0.55, w: 3.9, fontSize: 8.5, color: '475569', lineSpacing: 14 });
+    s10.addShape(pptx.ShapeType.rect, { x: x, y: y, w: 4.3, h: 1.85, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.1 });
+    s10.addShape(pptx.ShapeType.rect, { x: x + 0.15, y: y + 0.18, w: 0.1, h: 0.25, fill: { color: plan.iconBg } });
+    s10.addText(plan.title, { x: x + 0.35, y: y + 0.2, fontSize: 9.5, color: '0F172A', bold: true });
+    s10.addText(plan.desc, { x: x + 0.2, y: y + 0.55, w: 3.9, fontSize: 8.5, color: '475569', lineSpacing: 14 });
   });
 
-  addFooter(s8, 8, TOTAL_PAGES);
+  addFooter(s10, 10, TOTAL_PAGES);
 
   // -------------------------------------------------------------
   // TRIGGER DOWNLOAD PRESENTASI PPT (.pptx)
