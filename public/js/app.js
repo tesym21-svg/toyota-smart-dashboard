@@ -6267,6 +6267,764 @@ async function saveTargetsToServer() {
   }
 }
 
+// =========================================================================
+// EXECUTIVE POWERPOINT (PPT) EXPORT: ANALISA TOTAL KONDISI BENGKEL & MoM
+// =========================================================================
+function downloadExecutivePptReport() {
+  if (typeof PptxGenJS === 'undefined') {
+    alert('Library PowerPoint (PptxGenJS) sedang dimuat. Silakan tunggu 2-3 detik dan klik kembali.');
+    return;
+  }
+
+  // 1. Ambil Bulan Utama dan Bulan Pembanding
+  const m1 = document.getElementById('overview-vs-month1')?.value || document.getElementById('filter-month')?.value;
+  let m2 = document.getElementById('overview-vs-month2')?.value;
+
+  if (!m2 || m2 === m1) {
+    // Hitung otomatis bulan sebelumnya
+    const parts = m1.split('-');
+    let y = parseInt(parts[0], 10);
+    let m = parseInt(parts[1], 10) - 1;
+    if (m === 0) { m = 12; y--; }
+    m2 = `${y}-${String(m).padStart(2, '0')}`;
+  }
+
+  const name1 = formatMonthNameOnly(m1);
+  const name2 = formatMonthNameOnly(m2);
+
+  // 2. Filter data job history
+  const jobs1 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m1));
+  const jobs2 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m2));
+
+  // 3. Hitung Key Metrics MoM
+  const rev1 = jobs1.reduce((acc, j) => acc + (j.revenue || 0), 0);
+  const rev2 = jobs2.reduce((acc, j) => acc + (j.revenue || 0), 0);
+  const diffRev = rev1 - rev2;
+  const pctRevGrowth = rev2 > 0 ? Number((((rev1 - rev2) / rev2) * 100).toFixed(1)) : 0;
+
+  const cpus1 = new Set(jobs1.filter(isCpusJob).map(j => `${j.vin}_${j.invDate}`)).size;
+  const cpus2 = new Set(jobs2.filter(isCpusJob).map(j => `${j.vin}_${j.invDate}`)).size;
+  const diffCpus = cpus1 - cpus2;
+  const pctCpusGrowth = cpus2 > 0 ? Number((((cpus1 - cpus2) / cpus2) * 100).toFixed(1)) : 0;
+
+  const su1 = cpus1 > 0 ? Math.round(rev1 / cpus1) : 0;
+  const su2 = cpus2 > 0 ? Math.round(rev2 / cpus2) : 0;
+  const diffSu = su1 - su2;
+  const pctSuGrowth = su2 > 0 ? Number((((su1 - su2) / su2) * 100).toFixed(1)) : 0;
+
+  const hok1 = getMonthTotalNationalHok(m1) || 22;
+  const hok2 = getMonthTotalNationalHok(m2) || 22;
+  const diffHok = hok1 - hok2;
+
+  const revPerHok1 = Math.round(rev1 / hok1);
+  const revPerHok2 = Math.round(rev2 / hok2);
+  const diffRevPerHok = revPerHok1 - revPerHok2;
+  const pctRevPerHok = revPerHok2 > 0 ? Number((((revPerHok1 - revPerHok2) / revPerHok2) * 100).toFixed(1)) : 0;
+
+  const cpusPerHok1 = Number((cpus1 / hok1).toFixed(1));
+  const cpusPerHok2 = Number((cpus2 / hok2).toFixed(1));
+  const diffCpusPerHok = Number((cpusPerHok1 - cpusPerHok2).toFixed(1));
+  const pctCpusPerHok = cpusPerHok2 > 0 ? Number((((cpusPerHok1 - cpusPerHok2) / cpusPerHok2) * 100).toFixed(1)) : 0;
+
+  // Target OAP
+  const idx1 = parseInt(m1.split('-')[1], 10) - 1;
+  const targetGianyar = appData.targets.gianyarConsul || {};
+  const tgtCpus1 = targetGianyar.cpus ? targetGianyar.cpus[idx1] : 0;
+  const tgtRev1 = targetGianyar.revenue ? targetGianyar.revenue[idx1] : 0;
+  const tgtSu1 = tgtCpus1 > 0 ? Math.round(tgtRev1 / tgtCpus1) : 0;
+  const achCpus1 = tgtCpus1 > 0 ? ((cpus1 / tgtCpus1) * 100).toFixed(1) : 0;
+  const achRev1 = tgtRev1 > 0 ? ((rev1 / tgtRev1) * 100).toFixed(1) : 0;
+
+  // 4. Komposisi Revenue (Jasa, Part, Oil, Material, Sublet, Disc)
+  function calcRevComp(jobList) {
+    let j = 0, p = 0, o = 0, m = 0, s = 0, d = 0;
+    jobList.forEach(item => {
+      j += item.jasa || 0;
+      p += item.part || 0;
+      o += item.oil || 0;
+      m += item.material || 0;
+      s += item.sublet || 0;
+      d += item.disc || 0;
+    });
+    const total = j + p + o + m + s;
+    return {
+      jasa: j, part: p, oil: o, material: m, sublet: s, disc: d, total: total,
+      pPct: total > 0 ? ((p / total) * 100).toFixed(1) : 0,
+      jPct: total > 0 ? ((j / total) * 100).toFixed(1) : 0,
+      oPct: total > 0 ? ((o / total) * 100).toFixed(1) : 0,
+      mPct: total > 0 ? ((m / total) * 100).toFixed(1) : 0,
+      sPct: total > 0 ? ((s / total) * 100).toFixed(1) : 0
+    };
+  }
+  const comp1 = calcRevComp(jobs1);
+  const comp2 = calcRevComp(jobs2);
+
+  // 5. Bedah Layanan CPUS & Revenue (SBE [T-Care vs Non T-Care], OIL, GRP)
+  function calcServiceBreakdown(jobList) {
+    const vinSets = {
+      sbeTot: new Set(),
+      tCare: new Set(),
+      nonTCare: new Set(),
+      oil: new Set(),
+      grp: new Set(),
+      allCpus: new Set()
+    };
+    const revs = {
+      sbeTot: 0,
+      tCare: 0,
+      nonTCare: 0,
+      oil: 0,
+      grp: 0,
+      total: 0
+    };
+
+    jobList.forEach(j => {
+      const vKey = `${j.vin}_${j.invDate}`;
+      const r = j.revenue || 0;
+      revs.total += r;
+
+      const isSbe = j.repairType === 'SBE' || j.isSbe;
+      const isTCare = isSbe && (j.isTCare || (j.tCareCategory && j.tCareCategory.includes('TCARE')) || ['10K','20K','30K','40K','50K','60K'].includes(j.sbeKmCategory));
+      const isNonTCare = isSbe && !isTCare;
+      const isOil = !isSbe && (j.repairType === 'OIL' || (j.repairType && j.repairType.includes('OIL')));
+      const isGrp = !isSbe && !isOil && (j.repairType === 'GRP' || j.repairType === 'GR' || j.repairType === 'CR7');
+
+      if (isCpusJob(j)) {
+        vinSets.allCpus.add(vKey);
+      }
+
+      if (isSbe) {
+        vinSets.sbeTot.add(vKey);
+        revs.sbeTot += r;
+        if (isTCare) {
+          vinSets.tCare.add(vKey);
+          revs.tCare += r;
+        } else {
+          vinSets.nonTCare.add(vKey);
+          revs.nonTCare += r;
+        }
+      } else if (isOil) {
+        vinSets.oil.add(vKey);
+        revs.oil += r;
+      } else if (isGrp) {
+        vinSets.grp.add(vKey);
+        revs.grp += r;
+      }
+    });
+
+    return {
+      cpus: {
+        sbeTot: vinSets.sbeTot.size,
+        tCare: vinSets.tCare.size,
+        nonTCare: vinSets.nonTCare.size,
+        oil: vinSets.oil.size,
+        grp: vinSets.grp.size,
+        total: vinSets.allCpus.size
+      },
+      rev: revs
+    };
+  }
+  const srv1 = calcServiceBreakdown(jobs1);
+  const srv2 = calcServiceBreakdown(jobs2);
+
+  // 6. Matriks Mingguan W1 s/d W-Terakhir (W1–W5) untuk Bulan Utama (m1)
+  const weeks1 = get5CalendarWeeks(m1);
+  const weeklyMatrix = weeks1.map(w => {
+    const wJobs = jobs1.filter(j => {
+      const d = parseInt(j.invDate.split('-')[2], 10);
+      return d >= w.start && d <= w.end;
+    });
+    const wSrv = calcServiceBreakdown(wJobs);
+    const wComp = calcRevComp(wJobs);
+    const wHok = countWorkingDays(m1, w.start, w.end) || 1;
+    const wRev = wJobs.reduce((acc, j) => acc + (j.revenue || 0), 0);
+    const wCpus = new Set(wJobs.filter(isCpusJob).map(j => `${j.vin}_${j.invDate}`)).size;
+    const wAvgRev = Math.round(wRev / (w.days || 1));
+    const wAvgCpus = Number((wCpus / (w.days || 1)).toFixed(1));
+
+    return {
+      ...w,
+      jobs: wJobs,
+      hok: wHok,
+      cpus: wCpus,
+      rev: wRev,
+      avgRev: wAvgRev,
+      avgCpus: wAvgCpus,
+      srv: wSrv,
+      comp: wComp
+    };
+  });
+
+  // 7. SA Performance Data
+  const saConfigList = [
+    { key: 'AYU', name: 'AYU', sub: 'SA 1' },
+    { key: 'AJS', name: 'AJUS', sub: 'SA 2' },
+    { key: 'FIK', name: 'FIK', sub: 'SA 3' },
+    { key: 'WBN', name: 'BUANA', sub: 'SA 4' },
+    { key: 'THS', name: 'THS 1', sub: 'SA 5' },
+    { key: 'THS2', name: 'THS 2', sub: 'SA 6' }
+  ];
+  const saPerformanceData = saConfigList.map(sa => {
+    const saJobs = jobs1.filter(j => (j.sa || '').toUpperCase().includes(sa.key));
+    const saCpus = new Set(saJobs.filter(isCpusJob).map(j => `${j.vin}_${j.invDate}`)).size;
+    const saRev = saJobs.reduce((acc, j) => acc + (j.revenue || 0), 0);
+    const saTgtCpus = getSaTargetCpus(sa.key, idx1) || 0;
+    const saTgtRev = getSaTargetRevenue(sa.key, idx1) || 0;
+    const saAchCpus = saTgtCpus > 0 ? ((saCpus / saTgtCpus) * 100).toFixed(1) : 0;
+    const saAchRev = saTgtRev > 0 ? ((saRev / saTgtRev) * 100).toFixed(1) : 0;
+    const saSu = saCpus > 0 ? Math.round(saRev / saCpus) : 0;
+    return {
+      ...sa,
+      actCpus: saCpus,
+      tgtCpus: saTgtCpus,
+      achCpus: saAchCpus,
+      actRev: saRev,
+      tgtRev: saTgtRev,
+      achRev: saAchRev,
+      su: saSu
+    };
+  });
+
+  // -------------------------------------------------------------
+  // INISIALISASI GENERATOR POWERPOINT (PptxGenJS)
+  // -------------------------------------------------------------
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_16x9'; // 10 x 5.625 inches
+  pptx.title = `Analisa Total Kinerja Bengkel - Agung Toyota Gianyar (${m1})`;
+  pptx.author = 'Toyota Smart Dashboard';
+  pptx.company = 'Agung Toyota Gianyar';
+
+  // Helper Header & Footer Slide
+  function addHeader(slide, title, category) {
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.08, fill: { color: 'DC2626' } });
+    slide.addText('AGUNG TOYOTA GIANYAR' + (category ? ' • ' + category.toUpperCase() : ''), {
+      x: 0.6, y: 0.22, fontSize: 8.5, color: 'D97706', bold: true, letterSpacing: 1.5
+    });
+    slide.addText(title, {
+      x: 0.6, y: 0.44, fontSize: 14.5, color: '0F172A', bold: true
+    });
+    slide.addText(`Periode: ${name1} vs ${name2}`, {
+      x: 5.5, y: 0.35, w: 3.9, fontSize: 8.5, color: '64748B', align: 'right', bold: true
+    });
+  }
+
+  function addFooter(slide, pageNum, totalPages) {
+    slide.addShape(pptx.ShapeType.line, { x: 0.6, y: 5.25, w: 8.8, h: 0, line: { color: 'E2E8F0', width: 0.5 } });
+    slide.addText('Toyota Smart Dashboard — Confidential Management Report', {
+      x: 0.6, y: 5.3, fontSize: 7.5, color: '94A3B8'
+    });
+    slide.addText(`Halaman ${pageNum} dari ${totalPages}`, {
+      x: 7.4, y: 5.3, w: 2.0, fontSize: 7.5, color: '94A3B8', align: 'right'
+    });
+  }
+
+  function diffColor(val) {
+    return val >= 0 ? '059669' : 'DC2626';
+  }
+
+  const TOTAL_PAGES = 8;
+
+  // -------------------------------------------------------------
+  // SLIDE 1: COVER EKSEKUTIF
+  // -------------------------------------------------------------
+  const s1 = pptx.addSlide();
+  s1.background = { color: '0B192C' };
+  s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.15, fill: { color: 'DC2626' } });
+  s1.addShape(pptx.ShapeType.rect, { x: 0.8, y: 0.9, w: 2.6, h: 0.35, fill: { color: 'D97706' }, roundRadius: 0.08 });
+  s1.addText('AGUNG TOYOTA GIANYAR', { x: 0.8, y: 0.9, w: 2.6, h: 0.35, fontSize: 9.5, color: 'FFFFFF', bold: true, align: 'center', letterSpacing: 1.5 });
+
+  s1.addText('LAPORAN ANALISA TOTAL KINERJA BENGKEL', {
+    x: 0.8, y: 1.45, w: 8.4, fontSize: 23, color: 'FFFFFF', bold: true, lineSpacing: 28
+  });
+  s1.addText('Evaluasi Finansial & Operasional (MoM), Bedah Layanan SBE/OIL/GRP, Komposisi Revenue & Matriks W1–W5', {
+    x: 0.8, y: 2.25, w: 8.4, fontSize: 11.5, color: '94A3B8'
+  });
+
+  // 3 Info Cards on Cover
+  s1.addShape(pptx.ShapeType.rect, { x: 0.8, y: 3.1, w: 2.6, h: 1.5, fill: { color: '1E293B' }, line: { color: '334155', width: 1 }, roundRadius: 0.1 });
+  s1.addText('PERIODE EVALUASI', { x: 1.0, y: 3.25, fontSize: 8.5, color: '94A3B8', bold: true });
+  s1.addText(name1, { x: 1.0, y: 3.55, fontSize: 15, color: 'FFFFFF', bold: true });
+  s1.addText(`Vs ${name2}`, { x: 1.0, y: 4.05, fontSize: 10.5, color: 'F59E0B', bold: true });
+
+  s1.addShape(pptx.ShapeType.rect, { x: 3.7, y: 3.1, w: 2.6, h: 1.5, fill: { color: '1E293B' }, line: { color: '334155', width: 1 }, roundRadius: 0.1 });
+  s1.addText('TOTAL REALISASI OMSET', { x: 3.9, y: 3.25, fontSize: 8.5, color: '94A3B8', bold: true });
+  s1.addText(formatRupiahShort(rev1), { x: 3.9, y: 3.55, fontSize: 17, color: '38BDF8', bold: true });
+  s1.addText(`${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}% MoM Growth`, { x: 3.9, y: 4.05, fontSize: 10, color: pctRevGrowth >= 0 ? '34D399' : 'F87171', bold: true });
+
+  s1.addShape(pptx.ShapeType.rect, { x: 6.6, y: 3.1, w: 2.6, h: 1.5, fill: { color: '1E293B' }, line: { color: '334155', width: 1 }, roundRadius: 0.1 });
+  s1.addText('TOTAL UNIT ENTRY (CPUS)', { x: 6.8, y: 3.25, fontSize: 8.5, color: '94A3B8', bold: true });
+  s1.addText(`${cpus1.toLocaleString('id-ID')} Unit`, { x: 6.8, y: 3.55, fontSize: 17, color: 'FBBF24', bold: true });
+  s1.addText(`S/U: ${formatRupiah(su1)}`, { x: 6.8, y: 4.05, fontSize: 10, color: 'E2E8F0', bold: true });
+
+  s1.addText(`Digenerate otomatis pada: ${new Date().toLocaleString('id-ID')} | Toyota Smart Dashboard Gianyar`, {
+    x: 0.8, y: 5.0, fontSize: 8, color: '64748B'
+  });
+
+  // -------------------------------------------------------------
+  // SLIDE 2: EXECUTIVE SUMMARY & 4 PILAR KPI MoM
+  // -------------------------------------------------------------
+  const s2 = pptx.addSlide();
+  addHeader(s2, 'Executive Summary: 4 Pilar Kinerja Utama Bengkel', 'Ringkasan Eksekutif');
+
+  // Top 4 Mini Cards
+  const kpiCards = [
+    { title: 'OMSET (REVENUE)', val: formatRupiahShort(rev1), sub: `Tgt: ${formatRupiahShort(tgtRev1)} (${achRev1}%)`, mom: `${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}% MoM`, c: diffColor(pctRevGrowth) },
+    { title: 'CPUS (UNIT ENTRY)', val: `${cpus1} Unit`, sub: `Tgt: ${tgtCpus1} (${achCpus1}%)`, mom: `${pctCpusGrowth >= 0 ? '+' : ''}${pctCpusGrowth}% MoM`, c: diffColor(pctCpusGrowth) },
+    { title: 'SALES / UNIT (S/U)', val: formatRupiah(su1), sub: `Tgt: ${formatRupiah(tgtSu1)}`, mom: `${pctSuGrowth >= 0 ? '+' : ''}${pctSuGrowth}% MoM`, c: diffColor(pctSuGrowth) },
+    { title: 'PRODUKTIVITAS HOK', val: `${formatRupiahShort(revPerHok1)}/HK`, sub: `${hok1} HK (${cpusPerHok1} Unit/HK)`, mom: `${pctRevPerHok >= 0 ? '+' : ''}${pctRevPerHok}% MoM`, c: diffColor(pctRevPerHok) }
+  ];
+
+  kpiCards.forEach((c, idx) => {
+    const x = 0.6 + idx * 2.25;
+    s2.addShape(pptx.ShapeType.rect, { x: x, y: 0.9, w: 2.15, h: 1.05, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+    s2.addText(c.title, { x: x + 0.1, y: 0.98, fontSize: 7.5, color: '64748B', bold: true });
+    s2.addText(c.val, { x: x + 0.1, y: 1.2, fontSize: 13, color: '0F172A', bold: true });
+    s2.addText(c.sub, { x: x + 0.1, y: 1.55, fontSize: 7.5, color: '475569', bold: true });
+    s2.addText(c.mom, { x: x + 1.1, y: 0.98, w: 0.95, fontSize: 7.5, color: c.c, bold: true, align: 'right' });
+  });
+
+  // Table MoM Details
+  const tableKpiMoM = [
+    [
+      { text: 'Pilar Metrik Kinerja', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: name1, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: name2, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Selisih Nominal', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: '% MoM Growth', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Target OAP & Ach (%)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } }
+    ],
+    [
+      { text: '1. Total Omset (Revenue)', options: { bold: true } },
+      { text: formatRupiah(rev1), options: { align: 'right' } },
+      { text: formatRupiah(rev2), options: { align: 'right' } },
+      { text: `${diffRev >= 0 ? '+' : ''}${formatRupiah(diffRev)}`, options: { align: 'right', color: diffColor(diffRev), bold: true } },
+      { text: `${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}%`, options: { align: 'center', color: diffColor(pctRevGrowth), bold: true } },
+      { text: `${formatRupiah(tgtRev1)} (${achRev1}%)`, options: { align: 'center' } }
+    ],
+    [
+      { text: '2. Total Unit CPUS', options: { bold: true } },
+      { text: `${cpus1.toLocaleString('id-ID')} Unit`, options: { align: 'right' } },
+      { text: `${cpus2.toLocaleString('id-ID')} Unit`, options: { align: 'right' } },
+      { text: `${diffCpus >= 0 ? '+' : ''}${diffCpus} Unit`, options: { align: 'right', color: diffColor(diffCpus), bold: true } },
+      { text: `${pctCpusGrowth >= 0 ? '+' : ''}${pctCpusGrowth}%`, options: { align: 'center', color: diffColor(pctCpusGrowth), bold: true } },
+      { text: `${tgtCpus1} Unit (${achCpus1}%)`, options: { align: 'center' } }
+    ],
+    [
+      { text: '3. Sales Per Unit (S/U)', options: { bold: true } },
+      { text: formatRupiah(su1), options: { align: 'right' } },
+      { text: formatRupiah(su2), options: { align: 'right' } },
+      { text: `${diffSu >= 0 ? '+' : ''}${formatRupiah(diffSu)}`, options: { align: 'right', color: diffColor(diffSu), bold: true } },
+      { text: `${pctSuGrowth >= 0 ? '+' : ''}${pctSuGrowth}%`, options: { align: 'center', color: diffColor(pctSuGrowth), bold: true } },
+      { text: `${formatRupiah(tgtSu1)}`, options: { align: 'center' } }
+    ],
+    [
+      { text: '4. Hari Kerja Efektif (HOK)', options: { bold: true } },
+      { text: `${hok1} Hari`, options: { align: 'right' } },
+      { text: `${hok2} Hari`, options: { align: 'right' } },
+      { text: `${diffHok >= 0 ? '+' : ''}${diffHok} Hari`, options: { align: 'right', bold: true } },
+      { text: '-', options: { align: 'center' } },
+      { text: 'Standar HOK Nasional', options: { align: 'center' } }
+    ],
+    [
+      { text: '5. Rata-Rata Omset / HOK', options: { bold: true } },
+      { text: `${formatRupiah(revPerHok1)} / HK`, options: { align: 'right' } },
+      { text: `${formatRupiah(revPerHok2)} / HK`, options: { align: 'right' } },
+      { text: `${diffRevPerHok >= 0 ? '+' : ''}${formatRupiah(diffRevPerHok)}`, options: { align: 'right', color: diffColor(diffRevPerHok), bold: true } },
+      { text: `${pctRevPerHok >= 0 ? '+' : ''}${pctRevPerHok}%`, options: { align: 'center', color: diffColor(pctRevPerHok), bold: true } },
+      { text: 'Kapasitas Produktivitas Harian', options: { align: 'center' } }
+    ],
+    [
+      { text: '6. Rata-Rata CPUS / HOK', options: { bold: true } },
+      { text: `${cpusPerHok1} Unit / HK`, options: { align: 'right' } },
+      { text: `${cpusPerHok2} Unit / HK`, options: { align: 'right' } },
+      { text: `${diffCpusPerHok >= 0 ? '+' : ''}${diffCpusPerHok} Unit`, options: { align: 'right', color: diffColor(diffCpusPerHok), bold: true } },
+      { text: `${pctCpusPerHok >= 0 ? '+' : ''}${pctCpusPerHok}%`, options: { align: 'center', color: diffColor(pctCpusPerHok), bold: true } },
+      { text: 'Kecepatan Stall Servis', options: { align: 'center' } }
+    ]
+  ];
+
+  s2.addTable(tableKpiMoM, {
+    x: 0.6, y: 2.15, w: 8.8, colW: [2.2, 1.4, 1.4, 1.3, 1.1, 1.4],
+    fontSize: 8.5, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  // Highlight Notes at bottom
+  s2.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.45, w: 8.8, h: 0.65, fill: { color: 'EFF6FF' }, line: { color: 'BFDBFE', width: 1 }, roundRadius: 0.08 });
+  s2.addText(`▸ Diagnosa MoM: Omset ${name1} tercatat ${pctRevGrowth >= 0 ? 'naik +' : 'turun '}${Math.abs(pctRevGrowth)}% dibanding ${name2}, dengan volume unit CPUS ${pctCpusGrowth >= 0 ? 'meningkat +' : 'turun '}${Math.abs(pctCpusGrowth)}%. Nilai belanja rata-rata per mobil (Sales/Unit) ${pctSuGrowth >= 0 ? 'naik menjadi ' : 'terkoreksi ke '}${formatRupiah(su1)}. Rata-rata laju omset per hari kerja adalah ${formatRupiah(revPerHok1)}/HK.`, {
+    x: 0.75, y: 4.5, w: 8.5, h: 0.55, fontSize: 8, color: '1E40AF', bold: true
+  });
+
+  addFooter(s2, 2, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 3: KOMPOSISI ANATOMI REVENUE (Jasa, Part, Oil, Material, Sublet)
+  // -------------------------------------------------------------
+  const s3 = pptx.addSlide();
+  addHeader(s3, 'Komposisi Anatomi Revenue: Jasa, Part, Oil, Material & Sublet', 'Revenue Breakdown');
+
+  const compTable = [
+    [
+      { text: 'Komponen Pendapatan', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: `${name1} (Nominal)`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Porsi (%)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: `${name2} (Nominal)`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Porsi (%)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Selisih MoM (Rp)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: '% Growth', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } }
+    ]
+  ];
+
+  const compsList = [
+    { name: '1. Part (Suku Cadang)', v1: comp1.part, p1: comp1.pPct, v2: comp2.part, p2: comp2.pPct },
+    { name: '2. Jasa (Labor)', v1: comp1.jasa, p1: comp1.jPct, v2: comp2.jasa, p2: comp2.jPct },
+    { name: '3. Oil (Minyak Pelumas)', v1: comp1.oil, p1: comp1.oPct, v2: comp2.oil, p2: comp2.oPct },
+    { name: '4. Material (Bahan/Kimia)', v1: comp1.material, p1: comp1.mPct, v2: comp2.material, p2: comp2.mPct },
+    { name: '5. Sublet (Pekerjaan Luar)', v1: comp1.sublet, p1: comp1.sPct, v2: comp2.sublet, p2: comp2.sPct }
+  ];
+
+  compsList.forEach(item => {
+    const diff = item.v1 - item.v2;
+    const growth = item.v2 > 0 ? (((item.v1 - item.v2) / item.v2) * 100).toFixed(1) : 0;
+    compTable.push([
+      { text: item.name, options: { bold: true } },
+      { text: formatRupiah(item.v1), options: { align: 'right' } },
+      { text: `${item.p1}%`, options: { align: 'center', bold: true } },
+      { text: formatRupiah(item.v2), options: { align: 'right' } },
+      { text: `${item.p2}%`, options: { align: 'center', bold: true } },
+      { text: `${diff >= 0 ? '+' : ''}${formatRupiah(diff)}`, options: { align: 'right', color: diffColor(diff), bold: true } },
+      { text: `${growth >= 0 ? '+' : ''}${growth}%`, options: { align: 'center', color: diffColor(growth), bold: true } }
+    ]);
+  });
+
+  // Total Row
+  compTable.push([
+    { text: 'TOTAL REVENUE (KOTOR)', options: { bold: true, fill: 'F1F5F9' } },
+    { text: formatRupiah(comp1.total), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: '100.0%', options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: formatRupiah(comp2.total), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: '100.0%', options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${comp1.total - comp2.total >= 0 ? '+' : ''}${formatRupiah(comp1.total - comp2.total)}`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: diffColor(comp1.total - comp2.total) } },
+    { text: `${pctRevGrowth >= 0 ? '+' : ''}${pctRevGrowth}%`, options: { bold: true, fill: 'F1F5F9', align: 'center', color: diffColor(pctRevGrowth) } }
+  ]);
+
+  // Discount Row
+  compTable.push([
+    { text: 'Potongan Discount', options: { color: 'DC2626' } },
+    { text: `-${formatRupiah(comp1.disc)}`, options: { align: 'right', color: 'DC2626' } },
+    { text: '-', options: { align: 'center' } },
+    { text: `-${formatRupiah(comp2.disc)}`, options: { align: 'right', color: 'DC2626' } },
+    { text: '-', options: { align: 'center' } },
+    { text: `${formatRupiah(comp1.disc - comp2.disc)}`, options: { align: 'right' } },
+    { text: '-', options: { align: 'center' } }
+  ]);
+
+  s3.addTable(compTable, {
+    x: 0.6, y: 1.0, w: 8.8, colW: [2.2, 1.4, 0.9, 1.4, 0.9, 1.1, 0.9],
+    fontSize: 8.5, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  // Strategic Revenue Box
+  s3.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 8.8, h: 0.95, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s3.addText('STRUKTUR KONTRIBUSI REVENUE:', { x: 0.8, y: 4.25, fontSize: 8.5, color: '0F172A', bold: true });
+  s3.addText(`• Komponen terbesar pendapatan dikontribusikan oleh Part (${comp1.pPct}%) sebesar ${formatRupiah(comp1.part)}, diikuti Jasa (${comp1.jPct}%) senilai ${formatRupiah(comp1.jasa)}, dan Oil (${comp1.oPct}%) senilai ${formatRupiah(comp1.oil)}.\n• Porsi serapan Material tercatat ${comp1.mPct}% (${formatRupiah(comp1.material)}) dan Sublet rekanan sebesar ${comp1.sPct}% (${formatRupiah(comp1.sublet)}).\n• Rekomendasi: Optimalkan rekomendasi penggantian part berkala dan cairan pendukung (material aditif) pada service berkala untuk mendongkrak margin.`, {
+    x: 0.8, y: 4.45, w: 8.4, h: 0.6, fontSize: 8, color: '475569', lineSpacing: 12
+  });
+
+  addFooter(s3, 3, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 4: BEDAH LAYANAN CPUS & REVENUE (SBE [T-Care vs Non], OIL, GRP)
+  // -------------------------------------------------------------
+  const s4 = pptx.addSlide();
+  addHeader(s4, 'Bedah Layanan: SBE (T-Care vs Non T-Care), OIL & GRP', 'Service Category Breakdown');
+
+  const srvTable = [
+    [
+      { text: 'Kategori / Segmen Layanan', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: `CPUS (${name1})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: `CPUS (${name2})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Selisih Unit', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: `Revenue (${name1})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: `Revenue (${name2})`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Selisih Omset', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'S/U (Rata-rata)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
+    ]
+  ];
+
+  const srvRows = [
+    { name: '1. SERVICE BERKALA (SBE TOTAL)', c1: srv1.cpus.sbeTot, c2: srv2.cpus.sbeTot, r1: srv1.rev.sbeTot, r2: srv2.rev.sbeTot, bold: true, fill: 'F1F5F9' },
+    { name: '   ↳ 1.1 SBE Program T-Care', c1: srv1.cpus.tCare, c2: srv2.cpus.tCare, r1: srv1.rev.tCare, r2: srv2.rev.tCare, bold: false },
+    { name: '   ↳ 1.2 SBE Non T-Care (Reguler / Berbayar)', c1: srv1.cpus.nonTCare, c2: srv2.cpus.nonTCare, r1: srv1.rev.nonTCare, r2: srv2.rev.nonTCare, bold: false },
+    { name: '2. OIL (Ganti Oli Saja / Quick Service)', c1: srv1.cpus.oil, c2: srv2.cpus.oil, r1: srv1.rev.oil, r2: srv2.rev.oil, bold: true },
+    { name: '3. GRP (General Repair / Perbaikan Umum)', c1: srv1.cpus.grp, c2: srv2.cpus.grp, r1: srv1.rev.grp, r2: srv2.rev.grp, bold: true },
+    { name: 'TOTAL BENGKEL (WORKSHOP)', c1: srv1.cpus.total, c2: srv2.cpus.total, r1: srv1.rev.total, r2: srv2.rev.total, bold: true, fill: 'E2E8F0' }
+  ];
+
+  srvRows.forEach(row => {
+    const dC = row.c1 - row.c2;
+    const dR = row.r1 - row.r2;
+    const su = row.c1 > 0 ? Math.round(row.r1 / row.c1) : 0;
+    const pC = row.c2 > 0 ? (((row.c1 - row.c2) / row.c2) * 100).toFixed(1) : 0;
+    const pR = row.r2 > 0 ? (((row.r1 - row.r2) / row.r2) * 100).toFixed(1) : 0;
+
+    srvTable.push([
+      { text: row.name, options: { bold: row.bold, fill: row.fill } },
+      { text: `${row.c1.toLocaleString('id-ID')}`, options: { align: 'center', bold: row.bold, fill: row.fill } },
+      { text: `${row.c2.toLocaleString('id-ID')}`, options: { align: 'center', fill: row.fill } },
+      { text: `${dC >= 0 ? '+' : ''}${dC} (${pC}%)`, options: { align: 'center', color: diffColor(dC), bold: true, fill: row.fill } },
+      { text: formatRupiah(row.r1), options: { align: 'right', bold: row.bold, fill: row.fill } },
+      { text: formatRupiah(row.r2), options: { align: 'right', fill: row.fill } },
+      { text: `${dR >= 0 ? '+' : ''}${formatRupiah(dR)} (${pR}%)`, options: { align: 'right', color: diffColor(dR), bold: true, fill: row.fill } },
+      { text: formatRupiah(su), options: { align: 'right', fill: row.fill } }
+    ]);
+  });
+
+  s4.addTable(srvTable, {
+    x: 0.6, y: 1.0, w: 8.8, colW: [2.5, 0.8, 0.8, 1.0, 1.1, 1.1, 1.1, 1.0],
+    fontSize: 8, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  // Observations
+  s4.addShape(pptx.ShapeType.rect, { x: 0.6, y: 3.9, w: 8.8, h: 1.2, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s4.addText('ANALISA PENETRASI PROGRAM & JENIS PEKERJAAN:', { x: 0.8, y: 4.0, fontSize: 8.5, color: '0F172A', bold: true });
+  s4.addText(`• Penetrasi T-Care: Total unit T-Care mencapai ${srv1.cpus.tCare} unit (${srv1.cpus.sbeTot > 0 ? ((srv1.cpus.tCare / srv1.cpus.sbeTot) * 100).toFixed(1) : 0}% dari seluruh Service Berkala), dengan kontribusi omset ${formatRupiah(srv1.rev.tCare)}.\n• SBE Non T-Care (Reguler berbayar): Menyumbang ${srv1.cpus.nonTCare} unit dengan omset ${formatRupiah(srv1.rev.nonTCare)}, menghasilkan S/U rata-rata sebesar ${srv1.cpus.nonTCare > 0 ? formatRupiah(Math.round(srv1.rev.nonTCare / srv1.cpus.nonTCare)) : '-'}.\n• Layanan OIL (Ganti Oli saja): Tercatat ${srv1.cpus.oil} unit dengan nilai omset ${formatRupiah(srv1.rev.oil)}.\n• Layanan GRP (General Repair): Menyumbang ${srv1.cpus.grp} unit dengan total revenue ${formatRupiah(srv1.rev.grp)} (S/U rata-rata: ${srv1.cpus.grp > 0 ? formatRupiah(Math.round(srv1.rev.grp / srv1.cpus.grp)) : '-'}).`, {
+    x: 0.8, y: 4.25, w: 8.4, h: 0.8, fontSize: 8, color: '475569', lineSpacing: 13
+  });
+
+  addFooter(s4, 4, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 5: MATRIKS RUNTUT MINGGUAN W1 s/d W-TERAKHIR (W1–W5) - CPUS & REVENUE
+  // -------------------------------------------------------------
+  const s5 = pptx.addSlide();
+  addHeader(s5, `Matriks Mingguan W1–W5 (${name1}): Bedah CPUS & Omset per Kategori`, 'Weekly Performance Matrix');
+
+  const wTable = [
+    [
+      { text: 'Minggu (Struktur Kalender)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: 'HK', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Total CPUS', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'T-Care (CPUS)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Non T-Care', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'OIL (CPUS)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'GRP (CPUS)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Total Omset (Rp)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Rata-Rata/Hr (Opsi A)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
+    ]
+  ];
+
+  weeklyMatrix.forEach(wm => {
+    wTable.push([
+      { text: `${wm.name} (${String(wm.start).padStart(2,'0')}-${String(wm.end).padStart(2,'0')} • ${wm.days}d)`, options: { bold: true } },
+      { text: `${wm.hok}`, options: { align: 'center' } },
+      { text: `${wm.cpus} Unit`, options: { align: 'center', bold: true } },
+      { text: `${wm.srv.cpus.tCare}`, options: { align: 'center' } },
+      { text: `${wm.srv.cpus.nonTCare}`, options: { align: 'center' } },
+      { text: `${wm.srv.cpus.oil}`, options: { align: 'center' } },
+      { text: `${wm.srv.cpus.grp}`, options: { align: 'center' } },
+      { text: formatRupiah(wm.rev), options: { align: 'right', bold: true } },
+      { text: `${formatRupiah(wm.avgRev)}/hr`, options: { align: 'right', color: '0284C7', bold: true } }
+    ]);
+  });
+
+  // Total accumulation row
+  wTable.push([
+    { text: 'TOTAL AKUMULASI SEBULAN', options: { bold: true, fill: 'F1F5F9' } },
+    { text: `${hok1}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${cpus1} Unit`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${srv1.cpus.tCare}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${srv1.cpus.nonTCare}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${srv1.cpus.oil}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${srv1.cpus.grp}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: formatRupiah(rev1), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiah(Math.round(rev1 / (weeks1.reduce((s,w)=>s+w.days,0)||1)))}/hr`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: '0284C7' } }
+  ]);
+
+  s5.addTable(wTable, {
+    x: 0.6, y: 1.0, w: 8.8, colW: [2.1, 0.5, 0.9, 0.9, 0.9, 0.8, 0.8, 1.2, 1.1],
+    fontSize: 8, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  s5.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 8.8, h: 0.95, fill: { color: 'F0FDF4' }, line: { color: 'BBF7D0', width: 1 }, roundRadius: 0.08 });
+  s5.addText('CATATAN KONSISTENSI PRODUKTIVITAS MINGGUAN (OPSI A):', { x: 0.8, y: 4.25, fontSize: 8.5, color: '166534', bold: true });
+  s5.addText(`• Menggunakan struktur kalender dinamis (Senin–Minggu), durasi W1–W5 dihitung secara proporsional sesuai hari kalender sesungguhnya.\n• Metrik Rata-Rata/Hari (Opsi A) menghapus distorsi minggu pendek (W5) sehingga fluktuasi laju harian antar minggu dapat dimonitor secara objektif.\n• Minggu dengan laju rata-rata tertinggi: ${weeklyMatrix.slice().sort((a,b)=>b.avgRev-a.avgRev)[0]?.name || 'W1'} (${formatRupiah(weeklyMatrix.slice().sort((a,b)=>b.avgRev-a.avgRev)[0]?.avgRev || 0)}/hari).`, {
+    x: 0.8, y: 4.45, w: 8.4, h: 0.6, fontSize: 8, color: '15803D', lineSpacing: 12
+  });
+
+  addFooter(s5, 5, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 6: DETAIL KOMPOSISI REVENUE MINGGUAN (W1–W5)
+  // -------------------------------------------------------------
+  const s6 = pptx.addSlide();
+  addHeader(s6, `Komposisi Anatomi Revenue Mingguan (W1–W5) - ${name1}`, 'Weekly Revenue Anatomy');
+
+  const wCompTable = [
+    [
+      { text: 'Minggu (Periode)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: 'Total Omset (Rp)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Jasa (Labor)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Part (Suku Cadang)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Oil (Pelumas)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Material (Bahan)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Sublet (Rekanan)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
+    ]
+  ];
+
+  weeklyMatrix.forEach(wm => {
+    wCompTable.push([
+      { text: `${wm.name} (${String(wm.start).padStart(2,'0')}-${String(wm.end).padStart(2,'0')})`, options: { bold: true } },
+      { text: formatRupiah(wm.rev), options: { align: 'right', bold: true } },
+      { text: `${formatRupiah(wm.comp.jasa)} (${wm.comp.jPct}%)`, options: { align: 'right' } },
+      { text: `${formatRupiah(wm.comp.part)} (${wm.comp.pPct}%)`, options: { align: 'right' } },
+      { text: `${formatRupiah(wm.comp.oil)} (${wm.comp.oPct}%)`, options: { align: 'right' } },
+      { text: `${formatRupiah(wm.comp.material)} (${wm.comp.mPct}%)`, options: { align: 'right' } },
+      { text: `${formatRupiah(wm.comp.sublet)} (${wm.comp.sPct}%)`, options: { align: 'right' } }
+    ]);
+  });
+
+  // Total
+  wCompTable.push([
+    { text: 'TOTAL BULAN INI', options: { bold: true, fill: 'F1F5F9' } },
+    { text: formatRupiah(comp1.total), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiah(comp1.jasa)} (${comp1.jPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiah(comp1.part)} (${comp1.pPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiah(comp1.oil)} (${comp1.oPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiah(comp1.material)} (${comp1.mPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiah(comp1.sublet)} (${comp1.sPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } }
+  ]);
+
+  s6.addTable(wCompTable, {
+    x: 0.6, y: 1.0, w: 8.8, colW: [1.8, 1.4, 1.3, 1.3, 1.1, 1.1, 1.1],
+    fontSize: 8, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  s6.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.15, w: 8.8, h: 0.95, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s6.addText('EVALUASI SERAPAN SPAREPART & JASA MINGGUAN:', { x: 0.8, y: 4.25, fontSize: 8.5, color: '0F172A', bold: true });
+  s6.addText(`• Komposisi mingguan menunjukkan dominasi belanja sparepart tetap stabil di kisaran ${comp1.pPct}% dari minggu ke minggu.\n• Serapan labor/jasa berkontribusi rata-rata ${comp1.jPct}% dari total revenue mingguan.\n• Tingkat konsistensi penjualan oli dan material aditif stabil, mencerminkan pemakaian rutin pada unit service berkala.`, {
+    x: 0.8, y: 4.45, w: 8.4, h: 0.6, fontSize: 8, color: '475569', lineSpacing: 12
+  });
+
+  addFooter(s6, 6, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 7: EVALUASI KINERJA TIM SERVICE ADVISOR (SA PERFORMANCE BOARD)
+  // -------------------------------------------------------------
+  const s7 = pptx.addSlide();
+  addHeader(s7, `Evaluasi Kinerja Tim Service Advisor (SA Performance) - ${name1}`, 'Service Advisor Board');
+
+  const saTable = [
+    [
+      { text: 'Service Advisor', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
+      { text: 'Actual CPUS', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Target CPUS', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: '% Ach CPUS', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Actual Omset (Rp)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Target Omset (Rp)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: '% Ach Omset', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: 'Actual S/U (Rp)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
+    ]
+  ];
+
+  saPerformanceData.forEach(sa => {
+    saTable.push([
+      { text: `${sa.name} (${sa.sub})`, options: { bold: true } },
+      { text: `${sa.actCpus} Unit`, options: { align: 'center', bold: true } },
+      { text: `${sa.tgtCpus} Unit`, options: { align: 'center' } },
+      { text: `${sa.achCpus}%`, options: { align: 'center', color: sa.achCpus >= 100 ? '059669' : (sa.achCpus >= 85 ? 'D97706' : 'DC2626'), bold: true } },
+      { text: formatRupiah(sa.actRev), options: { align: 'right', bold: true } },
+      { text: formatRupiah(sa.tgtRev), options: { align: 'right' } },
+      { text: `${sa.achRev}%`, options: { align: 'center', color: sa.achRev >= 100 ? '059669' : (sa.achRev >= 85 ? 'D97706' : 'DC2626'), bold: true } },
+      { text: formatRupiah(sa.su), options: { align: 'right' } }
+    ]);
+  });
+
+  s7.addTable(saTable, {
+    x: 0.6, y: 1.0, w: 8.8, colW: [1.8, 1.0, 1.0, 1.0, 1.4, 1.4, 1.0, 1.2],
+    fontSize: 8.5, border: { pt: 0.5, color: 'CBD5E1' }
+  });
+
+  // SA Highlights Box
+  s7.addShape(pptx.ShapeType.rect, { x: 0.6, y: 4.1, w: 8.8, h: 1.0, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.08 });
+  s7.addText('ANALISA PRODUKTIVITAS INDIVIDUAL SA:', { x: 0.8, y: 4.2, fontSize: 8.5, color: '0F172A', bold: true });
+  const topSaRev = saPerformanceData.slice().sort((a,b)=>b.actRev - a.actRev)[0];
+  const topSaCpus = saPerformanceData.slice().sort((a,b)=>b.actCpus - a.actCpus)[0];
+  const topSaSu = saPerformanceData.slice().sort((a,b)=>b.su - a.su)[0];
+  s7.addText(`• Kontributor Omset Tertinggi: ${topSaRev?.name || '-'} dengan pencapaian omset ${formatRupiah(topSaRev?.actRev || 0)} (${topSaRev?.achRev}% target).\n• Penanganan Unit Terbanyak: ${topSaCpus?.name || '-'} dengan ${topSaCpus?.actCpus} unit diservis (${topSaCpus?.achCpus}% target CPUS).\n• Sales / Unit Tertinggi: ${topSaSu?.name || '-'} dengan nilai rata-rata per invoice ${formatRupiah(topSaSu?.su || 0)}.\n• Rekomendasi: Lakukan sharing session teknik up-selling dan edukasi penggantian part berkala kepada SA dengan rasio S/U di bawah rata-rata.`, {
+    x: 0.8, y: 4.4, w: 8.4, h: 0.65, fontSize: 8, color: '475569', lineSpacing: 12
+  });
+
+  addFooter(s7, 7, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // SLIDE 8: KESIMPULAN EKSEKUTIF & REKOMENDASI TAKTIS (ACTION PLAN)
+  // -------------------------------------------------------------
+  const s8 = pptx.addSlide();
+  addHeader(s8, 'Kesimpulan Eksekutif & Rencana Aksi Strategis (Action Plan)', 'Executive Recommendations');
+
+  const actionPlans = [
+    {
+      title: '1. EVALUASI FINANSIAL & KAPASITAS HOK',
+      desc: `Total omset mencapai ${formatRupiah(rev1)} (${achRev1}% target OAP) dengan rata-rata omset per hari kerja sebesar ${formatRupiah(revPerHok1)}/HK. Diperlukan pengawalan ritme kerja harian di awal minggu (W1–W2) agar tidak terjadi penumpukan beban di akhir bulan.`,
+      iconBg: '1E3A8A'
+    },
+    {
+      title: '2. PENGAWALAN CPUS & PROGRAM T-CARE',
+      desc: `Realisasi unit entry berada di angka ${cpus1} unit (${achCpus1}% target). Dengan ${srv1.cpus.tCare} unit program T-Care, tim SA wajib memaksimalkan reminder servis berkala berkala berikutnya sebelum masa gratis/paket berakhir untuk menjaga retensi nasabah.`,
+      iconBg: 'D97706'
+    },
+    {
+      title: '3. OPTIMALISASI SALES / UNIT (S/U) & PART UP-SELLING',
+      desc: `Rata-rata belanja per kendaraan adalah ${formatRupiah(su1)}. Dorong penawaran part preventif (brake pad, wiper, baterai/aki) dan material perawatan berkala (injector cleaner, engine flush) saat kendaraan masuk stall.`,
+      iconBg: '059669'
+    },
+    {
+      title: '4. OPTIMALISASI SLOT BOOKING & PRODUCTIVITY SA',
+      desc: `Maksimalkan tingkat konversi booking agar unit masuk terjadwal merata sepanjang minggu kerja, mengurangi idle time teknisi, serta memberikan waktu cukup bagi SA dalam melakukan cross-selling.`,
+      iconBg: 'DC2626'
+    }
+  ];
+
+  actionPlans.forEach((plan, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const x = 0.6 + col * 4.5;
+    const y = 1.0 + row * 2.0;
+
+    s8.addShape(pptx.ShapeType.rect, { x: x, y: y, w: 4.3, h: 1.85, fill: { color: 'F8FAFC' }, line: { color: 'E2E8F0', width: 1 }, roundRadius: 0.1 });
+    s8.addShape(pptx.ShapeType.rect, { x: x + 0.15, y: y + 0.18, w: 0.1, h: 0.25, fill: { color: plan.iconBg } });
+    s8.addText(plan.title, { x: x + 0.35, y: y + 0.2, fontSize: 9.5, color: '0F172A', bold: true });
+    s8.addText(plan.desc, { x: x + 0.2, y: y + 0.55, w: 3.9, fontSize: 8.5, color: '475569', lineSpacing: 14 });
+  });
+
+  addFooter(s8, 8, TOTAL_PAGES);
+
+  // -------------------------------------------------------------
+  // TRIGGER DOWNLOAD PRESENTASI PPT (.pptx)
+  // -------------------------------------------------------------
+  const fileName = `Analisa_Kinerja_Bengkel_AgungToyota_${m1}_vs_${m2}.pptx`;
+  pptx.writeFile({ fileName: fileName }).then(() => {
+    // Tampilkan notifikasi toast sukses
+    const toast = document.createElement('div');
+    toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3 border border-purple-500/40 animate-bounce';
+    toast.innerHTML = `
+      <i class="fa-solid fa-file-powerpoint text-amber-400 text-xl"></i>
+      <div>
+        <div class="font-black text-sm">Download PPT Sukses!</div>
+        <div class="text-xs text-slate-300 font-semibold">${fileName}</div>
+      </div>
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.remove('animate-bounce');
+      setTimeout(() => toast.remove(), 4000);
+    }, 2000);
+  }).catch(err => {
+    console.error('Error exporting PPT:', err);
+    alert('Terjadi kesalahan saat membuat file PowerPoint: ' + err.message);
+  });
+}
+
 // -------------------------------------------------------------
 // EXCEL EXPORT FUNCTION
 // -------------------------------------------------------------

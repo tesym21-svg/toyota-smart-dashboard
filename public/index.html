@@ -18,6 +18,16 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- PptxGenJS for PowerPoint (PPT) Export -->
+  <script src="vendor/pptxgen.bundle.js"></script>
+  <script>
+    // Fallback CDN if vendor script fails to load
+    if (typeof PptxGenJS === 'undefined') {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+      document.head.appendChild(script);
+    }
+  </script>
   <!-- FontAwesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Leaflet Interactive Map CDN -->
@@ -347,6 +357,15 @@
                   <span>Vs Last Year</span>
                 </button>
               </div>
+
+              <!-- Button Download Analisa PPT (Sesuai Posisi Tanda Ungu) -->
+              <button type="button" id="btn-download-analisa-ppt" onclick="downloadExecutivePptReport()" 
+                class="px-3.5 py-1.5 text-xs font-black rounded-xl transition-all bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 hover:from-purple-800 hover:to-indigo-800 text-white shadow-sm hover:shadow-md cursor-pointer flex items-center space-x-2 border border-purple-400/40 group active:scale-95" 
+                title="Download Analisa Total Kondisi Bengkel (Omset, CPUS, S/U, HOK, W1-W5, SBE/OIL/GRP & Komposisi Revenue) dalam format PowerPoint (.pptx)">
+                <i class="fa-solid fa-file-powerpoint text-amber-300 group-hover:scale-110 transition-transform"></i>
+                <span class="font-black tracking-wide">Download PPT Analisa</span>
+                <span class="bg-white/20 text-[9px] px-1.5 py-0.5 rounded font-black tracking-wider uppercase text-purple-100 hidden sm:inline-block">MoM & W1–W5</span>
+              </button>
             </div>
 
             <div class="flex items-center space-x-2.5 flex-wrap gap-y-2">
