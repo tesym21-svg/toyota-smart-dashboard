@@ -544,6 +544,88 @@ function getMonthTotalNationalHok(ym) {
   return countWorkingDays(ym, 1, maxDays);
 }
 
+// Pembagian 5 Minggu Berdasarkan Struktur Kalender Nyata (Senin s/d Minggu):
+// - W1 = Tanggal 1 s/d Hari Minggu pertama di bulan tersebut
+// - W2, W3, W4 = Hari Senin s/d Hari Minggu berikutnya (7 hari kalender penuh)
+// - W5 = Hari Senin s/d Hari terakhir di bulan tersebut (sisa hari kalender)
+function get5CalendarWeeks(monthStr) {
+  if (!monthStr || monthStr.length < 7) {
+    return [
+      { num: 1, name: 'W1', short: 'W1', label: 'W1 (01-07)', fullName: 'Minggu 1 (01-07)', start: 1, end: 7, days: 7 },
+      { num: 2, name: 'W2', short: 'W2', label: 'W2 (08-14)', fullName: 'Minggu 2 (08-14)', start: 8, end: 14, days: 7 },
+      { num: 3, name: 'W3', short: 'W3', label: 'W3 (15-21)', fullName: 'Minggu 3 (15-21)', start: 15, end: 21, days: 7 },
+      { num: 4, name: 'W4', short: 'W4', label: 'W4 (22-28)', fullName: 'Minggu 4 (22-28)', start: 22, end: 28, days: 7 },
+      { num: 5, name: 'W5', short: 'W5', label: 'W5 (29-31)', fullName: 'Minggu 5 (29-31)', start: 29, end: 31, days: 3 }
+    ];
+  }
+
+  const parts = monthStr.split('-');
+  const yyyy = parseInt(parts[0], 10);
+  const mm = parseInt(parts[1], 10);
+  const totalDays = new Date(yyyy, mm, 0).getDate();
+
+  const weeks = [];
+  let currentStart = 1;
+
+  for (let w = 1; w <= 4; w++) {
+    let d = currentStart;
+    while (d <= totalDays) {
+      const dt = new Date(yyyy, mm - 1, d);
+      if (dt.getDay() === 0) break; // Minggu / Sunday
+      d++;
+    }
+    const currentEnd = Math.min(d, totalDays);
+    const dayCount = Math.max(1, currentEnd - currentStart + 1);
+    const sStr = String(currentStart).padStart(2, '0');
+    const eStr = String(currentEnd).padStart(2, '0');
+
+    weeks.push({
+      num: w,
+      name: `W${w}`,
+      short: `W${w}`,
+      label: `W${w} (${sStr}-${eStr})`,
+      fullName: `Minggu ${w} (${sStr}-${eStr})`,
+      start: currentStart,
+      end: currentEnd,
+      days: dayCount
+    });
+
+    currentStart = currentEnd + 1;
+  }
+
+  // W5 adalah sisa hari dari hari setelah W4 sampai akhir bulan
+  if (currentStart <= totalDays) {
+    const currentEnd = totalDays;
+    const dayCount = Math.max(1, currentEnd - currentStart + 1);
+    const sStr = String(currentStart).padStart(2, '0');
+    const eStr = String(currentEnd).padStart(2, '0');
+
+    weeks.push({
+      num: 5,
+      name: `W5`,
+      short: `W5`,
+      label: `W5 (${sStr}-${eStr})`,
+      fullName: `Minggu 5 (${sStr}-${eStr})`,
+      start: currentStart,
+      end: currentEnd,
+      days: dayCount
+    });
+  } else {
+    weeks.push({
+      num: 5,
+      name: `W5`,
+      short: `W5`,
+      label: `W5 (${totalDays}-${totalDays})`,
+      fullName: `Minggu 5 (${totalDays}-${totalDays})`,
+      start: totalDays,
+      end: totalDays,
+      days: 1
+    });
+  }
+
+  return weeks;
+}
+
 // Helper Tanggal Merah untuk Line Chart (Bulan 1 vs Bulan 2)
 function getDayColor(day, m1, m2) {
   const s1 = isRedDate(m1, day);
@@ -1878,13 +1960,7 @@ function renderWeeklyCards(containerId, jobs, monthTargetCpus, monthTargetRev, m
   const totalWorkingDays = getMonthTotalNationalHok(selectedMonth) || 22;
   const monthShortLabel = getMonthShortIndo(selectedMonth);
 
-  const weekRanges = [
-    { num: 1, name: 'W1', start: 1, end: 7 },
-    { num: 2, name: 'W2', start: 8, end: 14 },
-    { num: 3, name: 'W3', start: 15, end: 21 },
-    { num: 4, name: 'W4', start: 22, end: 28 },
-    { num: 5, name: 'W5', start: 29, end: totalDaysInMonth }
-  ];
+  const weekRanges = get5CalendarWeeks(selectedMonth);
 
   let html = '';
 
@@ -2010,13 +2086,7 @@ function renderSaWeeklyPerformanceBoard(containerId, monthJobs1, m1, monthIdx1) 
   const totalWorkingDays = getMonthTotalNationalHok(m1) || 22;
   const monthShortLabel = getMonthShortIndo(m1);
 
-  const weekRanges = [
-    { name: 'W1', start: 1, end: 7 },
-    { name: 'W2', start: 8, end: 14 },
-    { name: 'W3', start: 15, end: 21 },
-    { name: 'W4', start: 22, end: 28 },
-    { name: 'W5', start: 29, end: totalDaysInMonth }
-  ];
+  const weekRanges = get5CalendarWeeks(m1);
 
   const activeWeek = weekRanges.find(w => w.name === activeSaWeeklyBoardWeek) || weekRanges[0];
   const wWorkingDays = countWorkingDays(m1, activeWeek.start, activeWeek.end) || 1;
@@ -2563,7 +2633,7 @@ function setOverviewChartPeriod(period) {
     if (period === 'daily') {
       titleElem.innerText = 'Grafik Daily AT GYR (Versus Bulan)';
     } else if (period === 'weekly') {
-      titleElem.innerText = 'Grafik Mingguan AT GYR (Versus W1 – W5)';
+      titleElem.innerText = 'Grafik Rata-Rata Mingguan AT GYR (Versus W1 – W5)';
     } else if (period === 'monthly') {
       titleElem.innerText = 'Grafik Bulanan AT GYR (Tiap Bulan / Jan – Des)';
     } else if (period === 'vs-last-year') {
@@ -2607,63 +2677,73 @@ function renderOverviewChart() {
   if (chartOverviewDaily) chartOverviewDaily.destroy();
 
   // ---------------------------------------------------------
-  // 1. WEEKLY MODE (W1 - W5 Semuanya Sekaligus & Versus Bulan)
+  // 1. WEEKLY MODE (W1 - W5 Semuanya Sekaligus & Versus Bulan - RATA-RATA HARIAN KALENDER OPSI A)
   // ---------------------------------------------------------
   if (currentOverviewChartPeriod === 'weekly') {
-    const days1 = getDaysInMonthString(m1);
-    const days2 = getDaysInMonthString(m2);
-    const maxEnd = Math.max(days1, days2, 31);
+    const weeks1 = get5CalendarWeeks(m1);
+    const weeks2 = get5CalendarWeeks(m2);
 
-    const weekDefs = [
-      { name: 'Minggu 1 (01-07)', short: 'W1', start: 1, end: 7 },
-      { name: 'Minggu 2 (08-14)', short: 'W2', start: 8, end: 14 },
-      { name: 'Minggu 3 (15-21)', short: 'W3', start: 15, end: 21 },
-      { name: 'Minggu 4 (22-28)', short: 'W4', start: 22, end: 28 },
-      { name: `Minggu 5 (29-${maxEnd})`, short: 'W5', start: 29, end: maxEnd }
-    ];
-
-    const weeklyData1 = [0, 0, 0, 0, 0];
-    const weeklyData2 = [0, 0, 0, 0, 0];
+    const totWeekly1 = [0, 0, 0, 0, 0];
+    const totWeekly2 = [0, 0, 0, 0, 0];
     const weeklyVinSet1 = [new Set(), new Set(), new Set(), new Set(), new Set()];
     const weeklyVinSet2 = [new Set(), new Set(), new Set(), new Set(), new Set()];
 
     jobs1.forEach(j => {
       const day = parseInt(j.invDate.split('-')[2], 10);
-      weekDefs.forEach((w, idx) => {
+      weeks1.forEach((w, idx) => {
         if (day >= w.start && day <= w.end) {
-          if (metric === 'revenue') weeklyData1[idx] += j.revenue;
+          if (metric === 'revenue') totWeekly1[idx] += j.revenue;
           else if (metric === 'cpus' && isCpusJob(j)) weeklyVinSet1[idx].add(j.vin);
-          else if (metric === 'sbe' && (j.repairType === 'SBE' || j.isSbe)) weeklyData1[idx]++;
-          else if (metric === 'grp' && j.repairType === 'GRP') weeklyData1[idx]++;
+          else if (metric === 'sbe' && (j.repairType === 'SBE' || j.isSbe)) totWeekly1[idx]++;
+          else if (metric === 'grp' && j.repairType === 'GRP') totWeekly1[idx]++;
         }
       });
     });
 
     jobs2.forEach(j => {
       const day = parseInt(j.invDate.split('-')[2], 10);
-      weekDefs.forEach((w, idx) => {
+      weeks2.forEach((w, idx) => {
         if (day >= w.start && day <= w.end) {
-          if (metric === 'revenue') weeklyData2[idx] += j.revenue;
+          if (metric === 'revenue') totWeekly2[idx] += j.revenue;
           else if (metric === 'cpus' && isCpusJob(j)) weeklyVinSet2[idx].add(j.vin);
-          else if (metric === 'sbe' && (j.repairType === 'SBE' || j.isSbe)) weeklyData2[idx]++;
-          else if (metric === 'grp' && j.repairType === 'GRP') weeklyData2[idx]++;
+          else if (metric === 'sbe' && (j.repairType === 'SBE' || j.isSbe)) totWeekly2[idx]++;
+          else if (metric === 'grp' && j.repairType === 'GRP') totWeekly2[idx]++;
         }
       });
     });
 
     if (metric === 'cpus') {
-      weeklyVinSet1.forEach((set, idx) => weeklyData1[idx] = set.size);
-      weeklyVinSet2.forEach((set, idx) => weeklyData2[idx] = set.size);
+      weeklyVinSet1.forEach((set, idx) => totWeekly1[idx] = set.size);
+      weeklyVinSet2.forEach((set, idx) => totWeekly2[idx] = set.size);
     }
+
+    // Opsi A: Menampilkan RATA-RATA HARIAN di minggu tersebut (Total dibagi Jumlah Hari Kalender)
+    const avgWeekly1 = [0, 0, 0, 0, 0];
+    const avgWeekly2 = [0, 0, 0, 0, 0];
+
+    for (let i = 0; i < 5; i++) {
+      const d1 = weeks1[i] ? weeks1[i].days : 7;
+      const d2 = weeks2[i] ? weeks2[i].days : 7;
+      if (metric === 'revenue') {
+        avgWeekly1[i] = Math.round(totWeekly1[i] / d1);
+        avgWeekly2[i] = Math.round(totWeekly2[i] / d2);
+      } else {
+        avgWeekly1[i] = Number((totWeekly1[i] / d1).toFixed(1));
+        avgWeekly2[i] = Number((totWeekly2[i] / d2).toFixed(1));
+      }
+    }
+
+    // Label sumbu X menampilkan struktur tanggal kalender riil Bulan Utama
+    const chartLabels = weeks1.map(w => w.fullName);
 
     chartOverviewDaily = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: weekDefs.map(w => w.name),
+        labels: chartLabels,
         datasets: [
           {
             label: `${name1} (Utama)`,
-            data: weeklyData1,
+            data: avgWeekly1,
             borderColor: '#0284c7',
             backgroundColor: 'rgba(2, 132, 199, 0.15)',
             fill: true,
@@ -2677,7 +2757,7 @@ function renderOverviewChart() {
           },
           {
             label: `${name2} (Pembanding)`,
-            data: weeklyData2,
+            data: avgWeekly2,
             borderColor: '#d97706',
             backgroundColor: 'rgba(217, 119, 6, 0.08)',
             borderDash: [5, 5],
@@ -2707,10 +2787,16 @@ function renderOverviewChart() {
             position: 'bottomLocked',
             callbacks: {
               label: (c) => {
-                const val = c.raw;
+                const idx = c.dataIndex;
+                const isMain = c.datasetIndex === 0;
+                const w = isMain ? weeks1[idx] : weeks2[idx];
+                const avgVal = c.raw;
+                const totVal = isMain ? totWeekly1[idx] : totWeekly2[idx];
                 const unitSuffix = metric === 'revenue' ? '' : (metric === 'cpus' ? ' Unit' : ' Job');
-                const formatted = metric === 'revenue' ? formatRupiah(val) : `${val.toLocaleString('id-ID')}${unitSuffix}`;
-                return ` ${c.dataset.label}: ${formatted}`;
+                const avgFormatted = metric === 'revenue' ? `${formatRupiah(avgVal)} / hari` : `${avgVal.toLocaleString('id-ID')}${unitSuffix} / hari`;
+                const totFormatted = metric === 'revenue' ? formatRupiah(totVal) : `${totVal.toLocaleString('id-ID')}${unitSuffix}`;
+                const dateRangeStr = `${String(w.start).padStart(2,'0')}-${String(w.end).padStart(2,'0')} (${w.days} hr)`;
+                return ` ${c.dataset.label} [${dateRangeStr}]: Rata-rata ${avgFormatted} (Total: ${totFormatted})`;
               },
               afterBody: (items) => {
                 if (items.length < 2) return [];
@@ -2718,10 +2804,10 @@ function renderOverviewChart() {
                 const v2 = items[0].datasetIndex === 1 ? items[0].raw : items[1].raw;
                 const diff = v1 - v2;
                 const pct = v2 > 0 ? (((v1 - v2) / v2) * 100).toFixed(1) : 0;
-                const unitSuffix = metric === 'revenue' ? '' : (metric === 'cpus' ? ' Unit' : ' Job');
-                const diffStr = metric === 'revenue' ? formatRupiah(diff) : (diff > 0 ? `+${diff.toLocaleString('id-ID')}${unitSuffix}` : `${diff.toLocaleString('id-ID')}${unitSuffix}`);
+                const unitSuffix = metric === 'revenue' ? ' / hari' : (metric === 'cpus' ? ' Unit/hari' : ' Job/hari');
+                const diffStr = metric === 'revenue' ? formatRupiah(diff) : (diff > 0 ? `+${diff.toLocaleString('id-ID')}` : `${diff.toLocaleString('id-ID')}`);
                 return [
-                  `▸ Selisih: ${diffStr} (${pct > 0 ? '+' : ''}${pct}%)`
+                  `▸ Selisih Rata-Rata: ${diffStr}${unitSuffix} (${pct > 0 ? '+' : ''}${pct}%)`
                 ];
               }
             }
@@ -2734,19 +2820,29 @@ function renderOverviewChart() {
           },
           y: {
             beginAtZero: true,
-            ticks: { callback: (val) => metric === 'revenue' ? formatRupiahShort(val) : val }
+            ticks: {
+              callback: (val) => metric === 'revenue' ? `${formatRupiahShort(val)}/hr` : `${val}/hr`
+            }
           }
         }
       }
     });
 
-    const tot1 = weeklyData1.reduce((a, b) => a + b, 0);
-    const tot2 = weeklyData2.reduce((a, b) => a + b, 0);
-    const diffTot = tot1 - tot2;
-    const pctTot = tot2 > 0 ? (((tot1 - tot2) / tot2) * 100).toFixed(1) : 0;
+    const tot1 = totWeekly1.reduce((a, b) => a + b, 0);
+    const tot2 = totWeekly2.reduce((a, b) => a + b, 0);
+    const totalDays1 = weeks1.reduce((s, w) => s + w.days, 0) || 1;
+    const totalDays2 = weeks2.reduce((s, w) => s + w.days, 0) || 1;
+    const avgTot1 = metric === 'revenue' ? Math.round(tot1 / totalDays1) : Number((tot1 / totalDays1).toFixed(1));
+    const avgTot2 = metric === 'revenue' ? Math.round(tot2 / totalDays2) : Number((tot2 / totalDays2).toFixed(1));
+
+    const diffAvg = avgTot1 - avgTot2;
+    const pctAvg = avgTot2 > 0 ? (((avgTot1 - avgTot2) / avgTot2) * 100).toFixed(1) : 0;
+
+    const avgTot1Str = metric === 'revenue' ? `${formatRupiah(avgTot1)} / hari` : `${avgTot1.toLocaleString('id-ID')} / hari`;
+    const avgTot2Str = metric === 'revenue' ? `${formatRupiah(avgTot2)} / hari` : `${avgTot2.toLocaleString('id-ID')} / hari`;
     const tot1Str = metric === 'revenue' ? formatRupiah(tot1) : tot1.toLocaleString('id-ID');
     const tot2Str = metric === 'revenue' ? formatRupiah(tot2) : tot2.toLocaleString('id-ID');
-    const diffStr = metric === 'revenue' ? formatRupiah(diffTot) : (diffTot > 0 ? `+${diffTot}` : `${diffTot}`);
+    const diffAvgStr = metric === 'revenue' ? formatRupiah(diffAvg) : (diffAvg > 0 ? `+${diffAvg}` : `${diffAvg}`);
 
     const overviewLegend = document.getElementById('overview-chart-legend');
     if (overviewLegend) {
@@ -2754,16 +2850,16 @@ function renderOverviewChart() {
         <div class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between text-xs font-bold gap-3">
           <div class="flex items-center space-x-2">
             <span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span>
-            <span class="text-slate-700">Total Akumulasi ${name1}: <span class="text-blue-900 font-black">${tot1Str}</span></span>
+            <span class="text-slate-700">Rata-Rata ${name1}: <span class="text-blue-900 font-black">${avgTot1Str}</span> <span class="text-slate-400 font-medium">(Total: ${tot1Str})</span></span>
           </div>
           <div class="flex items-center space-x-2">
             <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-            <span class="text-slate-700">Total Akumulasi ${name2}: <span class="text-amber-900 font-black">${tot2Str}</span></span>
+            <span class="text-slate-700">Rata-Rata ${name2}: <span class="text-amber-900 font-black">${avgTot2Str}</span> <span class="text-slate-400 font-medium">(Total: ${tot2Str})</span></span>
           </div>
           <div class="flex items-center space-x-2">
-            <span class="text-slate-500">Selisih W1-W5:</span>
-            <span class="px-2 py-0.5 rounded-full ${diffTot >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'} font-black">
-              ${diffStr} (${pctTot > 0 ? '+' : ''}${pctTot}%)
+            <span class="text-slate-500">Selisih Rata-Rata:</span>
+            <span class="px-2 py-0.5 rounded-full ${diffAvg >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'} font-black">
+              ${diffAvgStr} / hari (${pctAvg > 0 ? '+' : ''}${pctAvg}%)
             </span>
           </div>
         </div>
@@ -3349,13 +3445,7 @@ function renderBookingPicWeekly() {
   const totalDaysInMonth = getDaysInMonthString(selectedMonth);
 
   const targetPics = ['PONI', 'RINI'];
-  const weekRanges = [
-    { name: 'W1', label: '01-07', start: 1, end: 7 },
-    { name: 'W2', label: '08-14', start: 8, end: 14 },
-    { name: 'W3', label: '15-21', start: 15, end: 21 },
-    { name: 'W4', label: '22-28', start: 22, end: 28 },
-    { name: 'W5', label: `29-${totalDaysInMonth}`, start: 29, end: totalDaysInMonth }
-  ];
+  const weekRanges = get5CalendarWeeks(selectedMonth);
 
   let cardsHtml = '';
 
@@ -3393,7 +3483,7 @@ function renderBookingPicWeekly() {
 
       rowsHtml += `
         <tr class="hover:bg-slate-50">
-          <td class="py-2 px-2.5 font-black text-slate-800">${w.name} <span class="text-[10px] text-slate-400 font-semibold">(${w.label})</span></td>
+          <td class="py-2 px-2.5 font-black text-slate-800">${w.name} <span class="text-[10px] text-slate-400 font-semibold">(${String(w.start).padStart(2, '0')}-${String(w.end).padStart(2, '0')})</span></td>
           <td class="py-2 px-2.5 text-center font-bold text-slate-800">${wBCount}</td>
           <td class="py-2 px-2.5 text-center font-extrabold text-blue-900">${wCpus}</td>
           <td class="py-2 px-2.5 text-center font-bold text-emerald-600">${wCaiCount} <span class="text-[10px] text-slate-500">(${wCaiRate}%)</span></td>
@@ -3497,8 +3587,8 @@ function setBookingChartPeriod(period) {
       titleElem.innerText = 'Performance Booking (Versus Bulan)';
       if (subtitleElem) subtitleElem.innerText = 'Bandingkan tren kedatangan booking harian antar bulan.';
     } else if (period === 'weekly') {
-      titleElem.innerText = 'Performance Booking Mingguan (Versus W1 – W5)';
-      if (subtitleElem) subtitleElem.innerText = 'Bandingkan akumulasi kedatangan booking mingguan antar bulan.';
+      titleElem.innerText = 'Grafik Rata-Rata Booking Mingguan (Versus W1 – W5)';
+      if (subtitleElem) subtitleElem.innerText = 'Bandingkan rata-rata kedatangan booking harian per minggu (W1–W5) antar bulan.';
     } else if (period === 'monthly') {
       titleElem.innerText = 'Tren Booking Bulanan (Target 74% CPUS vs Realisasi)';
       if (subtitleElem) subtitleElem.innerText = 'Pencapaian booking bulanan sepanjang tahun dibandingkan target (74% CPUS).';
@@ -3532,43 +3622,38 @@ function renderBookingVsChart() {
   // 1. WEEKLY BOOKING MODE (W1 - W5 Semuanya Sekaligus & Dual Line)
   // ---------------------------------------------------------
   if (currentBookingChartPeriod === 'weekly') {
-    const days1 = getDaysInMonthString(m1);
-    const days2 = getDaysInMonthString(m2);
-    const maxEnd = Math.max(days1, days2, 31);
+    const weeks1 = get5CalendarWeeks(m1);
+    const weeks2 = get5CalendarWeeks(m2);
 
-    const weekDefs = [
-      { name: 'Minggu 1 (01-07)', start: 1, end: 7 },
-      { name: 'Minggu 2 (08-14)', start: 8, end: 14 },
-      { name: 'Minggu 3 (15-21)', start: 15, end: 21 },
-      { name: 'Minggu 4 (22-28)', start: 22, end: 28 },
-      { name: `Minggu 5 (29-${maxEnd})`, start: 29, end: maxEnd }
-    ];
-
-    const weeklyData1 = [0, 0, 0, 0, 0];
-    const weeklyData2 = [0, 0, 0, 0, 0];
+    const totWeekly1 = [0, 0, 0, 0, 0];
+    const totWeekly2 = [0, 0, 0, 0, 0];
 
     b1.forEach(b => {
       const day = parseInt(b.arrivalDate.split('-')[2], 10);
-      weekDefs.forEach((w, idx) => {
-        if (day >= w.start && day <= w.end) weeklyData1[idx]++;
+      weeks1.forEach((w, idx) => {
+        if (day >= w.start && day <= w.end) totWeekly1[idx]++;
       });
     });
 
     b2.forEach(b => {
       const day = parseInt(b.arrivalDate.split('-')[2], 10);
-      weekDefs.forEach((w, idx) => {
-        if (day >= w.start && day <= w.end) weeklyData2[idx]++;
+      weeks2.forEach((w, idx) => {
+        if (day >= w.start && day <= w.end) totWeekly2[idx]++;
       });
     });
+
+    // Opsi A: Rata-rata booking per hari kalender di minggu tersebut
+    const avgWeekly1 = totWeekly1.map((tot, idx) => Number((tot / (weeks1[idx] ? weeks1[idx].days : 7)).toFixed(1)));
+    const avgWeekly2 = totWeekly2.map((tot, idx) => Number((tot / (weeks2[idx] ? weeks2[idx].days : 7)).toFixed(1)));
 
     chartBookingVs = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: weekDefs.map(w => w.name),
+        labels: weeks1.map(w => w.fullName),
         datasets: [
           {
             label: `Booking ${name1} (Utama)`,
-            data: weeklyData1,
+            data: avgWeekly1,
             borderColor: '#2563eb',
             backgroundColor: 'rgba(37, 99, 235, 0.15)',
             fill: true,
@@ -3582,7 +3667,7 @@ function renderBookingVsChart() {
           },
           {
             label: `Booking ${name2} (Pembanding)`,
-            data: weeklyData2,
+            data: avgWeekly2,
             borderColor: '#d97706',
             backgroundColor: 'rgba(217, 119, 6, 0.08)',
             borderDash: [5, 5],
@@ -3611,16 +3696,24 @@ function renderBookingVsChart() {
             intersect: false,
             position: 'bottomLocked',
             callbacks: {
-              label: (c) => ` ${c.dataset.label}: ${c.raw} Booking`,
+              label: (c) => {
+                const idx = c.dataIndex;
+                const isMain = c.datasetIndex === 0;
+                const w = isMain ? weeks1[idx] : weeks2[idx];
+                const avgVal = c.raw;
+                const totVal = isMain ? totWeekly1[idx] : totWeekly2[idx];
+                const dateRangeStr = `${String(w.start).padStart(2,'0')}-${String(w.end).padStart(2,'0')} (${w.days} hr)`;
+                return ` ${c.dataset.label} [${dateRangeStr}]: Rata-rata ${avgVal} Booking/hari (Total: ${totVal} Booking)`;
+              },
               afterBody: (items) => {
                 if (items.length < 2) return [];
                 const v1 = items[0].datasetIndex === 0 ? items[0].raw : items[1].raw;
                 const v2 = items[0].datasetIndex === 1 ? items[0].raw : items[1].raw;
-                const diff = v1 - v2;
+                const diff = (v1 - v2).toFixed(1);
                 const pct = v2 > 0 ? (((v1 - v2) / v2) * 100).toFixed(1) : 0;
                 const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
                 return [
-                  `▸ Selisih: ${diffStr} Booking (${pct > 0 ? '+' : ''}${pct}%)`
+                  `▸ Selisih Rata-Rata: ${diffStr} Booking/hari (${pct > 0 ? '+' : ''}${pct}%)`
                 ];
               }
             }
@@ -3631,16 +3724,26 @@ function renderBookingVsChart() {
             grid: { display: true, color: 'rgba(226, 232, 240, 0.6)' },
             ticks: { font: { weight: 'bold' } }
           },
-          y: { beginAtZero: true, ticks: { precision: 0 } }
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: (val) => `${val}/hr`
+            }
+          }
         }
       }
     });
 
-    const tot1 = weeklyData1.reduce((a, b) => a + b, 0);
-    const tot2 = weeklyData2.reduce((a, b) => a + b, 0);
-    const diffTot = tot1 - tot2;
-    const pctTot = tot2 > 0 ? (((tot1 - tot2) / tot2) * 100).toFixed(1) : 0;
-    const diffStr = diffTot > 0 ? `+${diffTot}` : `${diffTot}`;
+    const tot1 = totWeekly1.reduce((a, b) => a + b, 0);
+    const tot2 = totWeekly2.reduce((a, b) => a + b, 0);
+    const totalDays1 = weeks1.reduce((s, w) => s + w.days, 0) || 1;
+    const totalDays2 = weeks2.reduce((s, w) => s + w.days, 0) || 1;
+    const avgTot1 = Number((tot1 / totalDays1).toFixed(1));
+    const avgTot2 = Number((tot2 / totalDays2).toFixed(1));
+
+    const diffAvg = Number((avgTot1 - avgTot2).toFixed(1));
+    const pctAvg = avgTot2 > 0 ? (((avgTot1 - avgTot2) / avgTot2) * 100).toFixed(1) : 0;
+    const diffAvgStr = diffAvg > 0 ? `+${diffAvg}` : `${diffAvg}`;
 
     const bookingLegend = document.getElementById('booking-chart-legend');
     if (bookingLegend) {
@@ -3648,16 +3751,16 @@ function renderBookingVsChart() {
         <div class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between text-xs font-bold gap-3">
           <div class="flex items-center space-x-2">
             <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
-            <span class="text-slate-700">Total Akumulasi Booking ${name1}: <span class="text-blue-900 font-black">${tot1} Unit</span></span>
+            <span class="text-slate-700">Rata-Rata Booking ${name1}: <span class="text-blue-900 font-black">${avgTot1} Booking/hari</span> <span class="text-slate-400 font-medium">(Total: ${tot1} Unit)</span></span>
           </div>
           <div class="flex items-center space-x-2">
             <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-            <span class="text-slate-700">Total Akumulasi Booking ${name2}: <span class="text-amber-900 font-black">${tot2} Unit</span></span>
+            <span class="text-slate-700">Rata-Rata Booking ${name2}: <span class="text-amber-900 font-black">${avgTot2} Booking/hari</span> <span class="text-slate-400 font-medium">(Total: ${tot2} Unit)</span></span>
           </div>
           <div class="flex items-center space-x-2">
-            <span class="text-slate-500">Selisih W1-W5:</span>
-            <span class="px-2 py-0.5 rounded-full ${diffTot >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'} font-black">
-              ${diffStr} Unit (${pctTot > 0 ? '+' : ''}${pctTot}%)
+            <span class="text-slate-500">Selisih Rata-Rata:</span>
+            <span class="px-2 py-0.5 rounded-full ${diffAvg >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'} font-black">
+              ${diffAvgStr} Booking/hari (${pctAvg > 0 ? '+' : ''}${pctAvg}%)
             </span>
           </div>
         </div>
@@ -4256,14 +4359,7 @@ function renderTCareTab(monthJobs, monthIdx) {
   // 3. WEEKLY ACHIEVEMENT CARDS (W1 - W5) matching Image 3
   const weeklyContainer = document.getElementById('tcare-weekly-cards-container');
   if (weeklyContainer) {
-    const totalDaysInMonth = getDaysInMonthString(selectedMonth);
-    const weekRanges = [
-      { name: 'W1', label: '01-07', start: 1, end: 7 },
-      { name: 'W2', label: '08-14', start: 8, end: 14 },
-      { name: 'W3', label: '15-21', start: 15, end: 21 },
-      { name: 'W4', label: '22-28', start: 22, end: 28 },
-      { name: 'W5', label: `29-${totalDaysInMonth}`, start: 29, end: totalDaysInMonth }
-    ];
+    const weekRanges = get5CalendarWeeks(selectedMonth);
 
     let weeklyHtml = '';
     weekRanges.forEach(w => {
@@ -4296,7 +4392,7 @@ function renderTCareTab(monthJobs, monthIdx) {
           <div class="flex justify-between items-center mb-3">
             <div>
               <span class="font-black text-lg text-slate-900 mr-1.5">${w.name}</span>
-              <span class="text-xs text-slate-400 font-semibold">${w.label}</span>
+              <span class="text-xs text-slate-400 font-semibold">(${String(w.start).padStart(2, '0')}-${String(w.end).padStart(2, '0')})</span>
             </div>
             <span class="text-[10px] font-extrabold px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-full">ACTUAL</span>
           </div>
