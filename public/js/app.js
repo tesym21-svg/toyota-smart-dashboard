@@ -6360,15 +6360,9 @@ function downloadExecutivePptReport() {
   const comp2 = calcRevComp(jobs2);
 
   // 5. Bedah Layanan CPUS & Revenue (SBE [T-Care vs Non T-Care], OIL, GRP)
+  // Mengikuti logika resmi Hierarki CPUS & Revenue Dashboard (j.isTCare & primaryType SBE > GRP > OIL)
   function calcServiceBreakdown(jobList) {
-    const vinSets = {
-      sbeTot: new Set(),
-      tCare: new Set(),
-      nonTCare: new Set(),
-      oil: new Set(),
-      grp: new Set(),
-      allCpus: new Set()
-    };
+    const unitMap = new Map();
     const revs = {
       sbeTot: 0,
       tCare: 0,
@@ -6379,47 +6373,58 @@ function downloadExecutivePptReport() {
     };
 
     jobList.forEach(j => {
-      const vKey = `${j.vin}_${j.invDate}`;
       const r = j.revenue || 0;
       revs.total += r;
 
-      const isSbe = j.repairType === 'SBE' || j.isSbe;
-      const isTCare = isSbe && (j.isTCare || (j.tCareCategory && j.tCareCategory.includes('TCARE')) || ['10K','20K','30K','40K','50K','60K'].includes(j.sbeKmCategory));
-      const isNonTCare = isSbe && !isTCare;
-      const isOil = !isSbe && (j.repairType === 'OIL' || (j.repairType && j.repairType.includes('OIL')));
-      const isGrp = !isSbe && !isOil && (j.repairType === 'GRP' || j.repairType === 'GR' || j.repairType === 'CR7');
+      const rt = (j.repairType || '').toUpperCase().trim();
+      const isTCareJob = Boolean(j.isTCare);
 
-      if (isCpusJob(j)) {
-        vinSets.allCpus.add(vKey);
+      if (rt === 'SBE') {
+        revs.sbeTot += r;
+        if (isTCareJob) revs.tCare += r;
+        else revs.nonTCare += r;
+      } else if (rt === 'GRP') {
+        revs.grp += r;
+      } else if (rt === 'OIL') {
+        revs.oil += r;
       }
 
-      if (isSbe) {
-        vinSets.sbeTot.add(vKey);
-        revs.sbeTot += r;
-        if (isTCare) {
-          vinSets.tCare.add(vKey);
-          revs.tCare += r;
-        } else {
-          vinSets.nonTCare.add(vKey);
-          revs.nonTCare += r;
+      if (isCpusJob(j)) {
+        const key = `${(j.vin || '').toUpperCase()}_${j.invDate}`;
+        if (!unitMap.has(key)) {
+          unitMap.set(key, {
+            types: new Set(),
+            isTCare: false
+          });
         }
-      } else if (isOil) {
-        vinSets.oil.add(vKey);
-        revs.oil += r;
-      } else if (isGrp) {
-        vinSets.grp.add(vKey);
-        revs.grp += r;
+        const u = unitMap.get(key);
+        u.types.add(rt);
+        if (isTCareJob) u.isTCare = true;
+      }
+    });
+
+    let sbeTot = 0, tCare = 0, nonTCare = 0, oil = 0, grp = 0;
+    unitMap.forEach(u => {
+      const primaryType = u.types.has('SBE') ? 'SBE' : (u.types.has('GRP') ? 'GRP' : 'OIL');
+      if (primaryType === 'SBE') {
+        sbeTot++;
+        if (u.isTCare) tCare++;
+        else nonTCare++;
+      } else if (primaryType === 'GRP') {
+        grp++;
+      } else {
+        oil++;
       }
     });
 
     return {
       cpus: {
-        sbeTot: vinSets.sbeTot.size,
-        tCare: vinSets.tCare.size,
-        nonTCare: vinSets.nonTCare.size,
-        oil: vinSets.oil.size,
-        grp: vinSets.grp.size,
-        total: vinSets.allCpus.size
+        sbeTot,
+        tCare,
+        nonTCare,
+        oil,
+        grp,
+        total: unitMap.size
       },
       rev: revs
     };
