@@ -6485,6 +6485,8 @@ function downloadExecutivePptReport() {
 
     const dailyRev1 = Math.round(r1 / (w1.days || 1));
     const dailyRev2 = Math.round(r2 / (w2.days || 1));
+    const dailyCpus1 = Number((c1 / (w1.days || 1)).toFixed(1));
+    const dailyCpus2 = Number((c2 / (w2.days || 1)).toFixed(1));
 
     const su1 = c1 > 0 ? Math.round(r1 / c1) : 0;
     const su2 = c2 > 0 ? Math.round(r2 / c2) : 0;
@@ -6492,6 +6494,7 @@ function downloadExecutivePptReport() {
     return {
       num: idx + 1,
       name: w1.name,
+      fullName: w1.fullName || `${w1.name} (${String(w1.start).padStart(2, '0')}-${String(w1.end).padStart(2, '0')})`,
       w1: w1,
       w2: w2,
       cpus1: c1,
@@ -6504,10 +6507,25 @@ function downloadExecutivePptReport() {
       pctRev: pR,
       dailyRev1: dailyRev1,
       dailyRev2: dailyRev2,
+      dailyCpus1: dailyCpus1,
+      dailyCpus2: dailyCpus2,
       su1: su1,
       su2: su2
     };
   });
+
+  // Ringkasan rata-rata harian kalender bulanan (persis footer grafik mingguan Overview)
+  const totCalDays1 = weeks1.reduce((s, w) => s + (w.days || 0), 0) || 30;
+  const totCalDays2 = weeks2.reduce((s, w) => s + (w.days || 0), 0) || 30;
+  const avgRevCal1 = Math.round(rev1 / totCalDays1);
+  const avgRevCal2 = Math.round(rev2 / totCalDays2);
+  const diffAvgRevCal = avgRevCal1 - avgRevCal2;
+  const pctAvgRevCal = avgRevCal2 > 0 ? Number(((diffAvgRevCal / avgRevCal2) * 100).toFixed(1)) : 0;
+
+  const avgCpusCal1 = Number((cpus1 / totCalDays1).toFixed(1));
+  const avgCpusCal2 = Number((cpus2 / totCalDays2).toFixed(1));
+  const diffAvgCpusCal = Number((avgCpusCal1 - avgCpusCal2).toFixed(1));
+  const pctAvgCpusCal = avgCpusCal2 > 0 ? Number(((diffAvgCpusCal / avgCpusCal2) * 100).toFixed(1)) : 0;
 
   // 6c. Performance MRA (Maintenance Reminder Advisor / Booking PIC: PONI & RINI)
   function calcMraData(monthStr, jobList) {
@@ -7098,107 +7116,93 @@ function downloadExecutivePptReport() {
   addFooter(s4, 4, TOTAL_PAGES);
 
   // -------------------------------------------------------------
-  // SLIDE 5: KOMPARASI MINGGUAN (W1–W5): GRAFIK GARIS + GRAFIK BAR + TABEL MoM
+  // SLIDE 5: GRAFIK RATA-RATA MINGGUAN (VERSUS W1–W5) — GAYA OVERVIEW (REVENUE & CPUS)
   // -------------------------------------------------------------
   const s5 = pptx.addSlide();
-  addHeader(s5, `Komparasi Mingguan (W1–W5): ${name1} vs ${name2}`, 'Weekly Trend & MoM Performance');
+  addHeader(s5, `Grafik Rata-Rata Mingguan (Versus W1–W5): ${name1} vs ${name2}`, 'Overview Weekly Trend • Opsi A');
 
-  const weekLabels = weeklyMoM.map(wm => wm.name);
+  const weekFullLabels = weeklyMoM.map(wm => wm.fullName);
 
-  // Top Left Chart: Line Chart Laju Omset Harian (Opsi A - Jt/Hr) W1-W5
-  addChartFrame(s5, 0.55, 0.88, 4.35, 2.15);
+  // Grafik 1 (Atas — Full Width): Kurva Rata-Rata Mingguan REVENUE (Jt Rp / hari)
+  addChartFrame(s5, 0.55, 0.84, 8.90, 1.84);
   s5.addChart(pptx.ChartType.line, [
-    { name: `${name1} (Jt/Hr)`, labels: weekLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev1)) },
-    { name: `${name2} (Jt/Hr)`, labels: weekLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev2)) }
+    { name: `${name1} (Utama)`, labels: weekFullLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev1)) },
+    { name: `${name2} (Pembanding)`, labels: weekFullLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev2)) }
   ], {
     ...BASE_CHART_OPTS,
-    x: 0.60, y: 0.92, w: 4.25, h: 2.07,
-    chartColors: ['1E3A8A', 'F59E0B'],
-    lineSize: 2.5,
-    lineSmooth: false,
+    x: 0.62, y: 0.87, w: 8.76, h: 1.78,
+    chartColors: ['0284C7', 'D97706'],
+    lineSize: 2.8,
+    lineSmooth: true,
     lineDataSymbol: 'circle',
-    lineDataSymbolSize: 5,
+    lineDataSymbolSize: 6,
     showTitle: true,
-    title: 'Tren Laju Omset Harian Opsi A (Jt Rp/Hr)',
-    titleFontSize: 8.2,
+    title: `Grafik Rata-Rata Mingguan REVENUE (Juta Rp / Hari) — ${name1} vs ${name2}`,
+    titleFontSize: 8.5,
     showLegend: true,
     legendPos: 't',
+    legendFontSize: 7.5,
     showValue: true,
     dataLabelPosition: 't',
-    dataLabelFontSize: 6.8
+    dataLabelFontSize: 7.2,
+    catAxisLabelFontSize: 7.5
   });
 
-  // Top Right Chart: Clustered Column Volume CPUS Mingguan W1-W5
-  addChartFrame(s5, 5.10, 0.88, 4.35, 2.15);
-  s5.addChart(pptx.ChartType.bar, [
-    { name: `${name1} (Unit)`, labels: weekLabels, values: weeklyMoM.map(wm => wm.cpus1) },
-    { name: `${name2} (Unit)`, labels: weekLabels, values: weeklyMoM.map(wm => wm.cpus2) }
+  // Grafik 2 (Tengah — Full Width): Kurva Rata-Rata Mingguan CPUS (Unit / hari)
+  addChartFrame(s5, 0.55, 2.74, 8.90, 1.84);
+  s5.addChart(pptx.ChartType.line, [
+    { name: `${name1} (Utama)`, labels: weekFullLabels, values: weeklyMoM.map(wm => wm.dailyCpus1) },
+    { name: `${name2} (Pembanding)`, labels: weekFullLabels, values: weeklyMoM.map(wm => wm.dailyCpus2) }
   ], {
     ...BASE_CHART_OPTS,
-    x: 5.15, y: 0.92, w: 4.25, h: 2.07,
-    barDir: 'col',
-    barGrouping: 'clustered',
-    chartColors: ['0284C7', 'F59E0B'],
+    x: 0.62, y: 2.77, w: 8.76, h: 1.78,
+    chartColors: ['0284C7', 'D97706'],
+    lineSize: 2.8,
+    lineSmooth: true,
+    lineDataSymbol: 'circle',
+    lineDataSymbolSize: 6,
     showTitle: true,
-    title: 'Komparasi Volume CPUS Mingguan (Unit)',
-    titleFontSize: 8.2,
+    title: `Grafik Rata-Rata Mingguan CPUS (Unit / Hari) — ${name1} vs ${name2}`,
+    titleFontSize: 8.5,
     showLegend: true,
     legendPos: 't',
+    legendFontSize: 7.5,
     showValue: true,
-    dataLabelPosition: 'outEnd',
-    dataLabelFontSize: 7
+    dataLabelPosition: 't',
+    dataLabelFontSize: 7.2,
+    catAxisLabelFontSize: 7.5
   });
 
-  // Bottom Table Komparasi Mingguan W1–W5
-  const wMomTable = [
-    [
-      { text: 'Minggu (Kalender)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
-      { text: `CPUS ${name1}`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
-      { text: `CPUS ${name2}`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
-      { text: 'Selisih Unit', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
-      { text: `Omset ${name1}`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
-      { text: `Omset ${name2}`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
-      { text: 'Selisih Omset (%)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
-      { text: 'Laju/Hr (Opsi A)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
-    ]
-  ];
+  // Strip Ringkasan Bawah (Persis gaya kartu ringkasan di bawah grafik Overview)
+  // Kiri: Ringkasan Revenue/hari
+  s5.addShape(pptx.ShapeType.rect, { x: 0.55, y: 4.64, w: 4.38, h: 0.54, fill: { color: 'F8FAFC' }, line: { color: 'CBD5E1', width: 0.8 }, roundRadius: 0.08 });
+  s5.addText([
+    { text: `● Rata-Rata Revenue ${name1}: `, options: { color: '0284C7', bold: true } },
+    { text: `${formatRupiahShort3Dec(avgRevCal1)}/hr `, options: { color: '0F172A', bold: true } },
+    { text: `(Tot: ${formatRupiahShort3Dec(rev1)})\n`, options: { color: '64748B' } },
+    { text: `● ${name2}: `, options: { color: 'D97706', bold: true } },
+    { text: `${formatRupiahShort3Dec(avgRevCal2)}/hr  |  Selisih: `, options: { color: '334155', bold: true } },
+    { text: `${diffAvgRevCal >= 0 ? '+' : ''}${formatRupiahShort3Dec(diffAvgRevCal)}/hr (${pctAvgRevCal >= 0 ? '+' : ''}${pctAvgRevCal}%)`, options: { color: diffColor(diffAvgRevCal), bold: true } }
+  ], { x: 0.65, y: 4.68, w: 4.18, h: 0.46, fontSize: 7.2, lineSpacing: 12, valign: 'middle' });
 
-  weeklyMoM.forEach(wm => {
-    wMomTable.push([
-      { text: `${wm.name} (${String(wm.w1.start).padStart(2, '0')}-${String(wm.w1.end).padStart(2, '0')} • ${wm.w1.days}d)`, options: { bold: true } },
-      { text: `${wm.cpus1}`, options: { align: 'center', bold: true } },
-      { text: `${wm.cpus2}`, options: { align: 'center' } },
-      { text: `${wm.diffCpus >= 0 ? '+' : ''}${wm.diffCpus} (${wm.pctCpus}%)`, options: { align: 'center', color: diffColor(wm.diffCpus), bold: true } },
-      { text: formatRupiahShort3Dec(wm.rev1), options: { align: 'right', bold: true } },
-      { text: formatRupiahShort3Dec(wm.rev2), options: { align: 'right' } },
-      { text: `${wm.diffRev >= 0 ? '+' : ''}${formatRupiahShort3Dec(wm.diffRev)} (${wm.pctRev}%)`, options: { align: 'right', color: diffColor(wm.diffRev), bold: true } },
-      { text: `${formatRupiahShort3Dec(wm.dailyRev1)}/hr`, options: { align: 'right', color: '0284C7', bold: true } }
-    ]);
-  });
-
-  wMomTable.push([
-    { text: 'TOTAL SEBULAN', options: { bold: true, fill: 'F1F5F9' } },
-    { text: `${cpus1}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
-    { text: `${cpus2}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
-    { text: `${diffCpus >= 0 ? '+' : ''}${diffCpus} (${pctCpusGrowth}%)`, options: { bold: true, fill: 'F1F5F9', align: 'center', color: diffColor(diffCpus) } },
-    { text: formatRupiahShort3Dec(rev1), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
-    { text: formatRupiahShort3Dec(rev2), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
-    { text: `${diffRev >= 0 ? '+' : ''}${formatRupiahShort3Dec(diffRev)} (${pctRevGrowth}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: diffColor(diffRev) } },
-    { text: `${formatRupiahShort3Dec(Math.round(rev1 / (weeks1.reduce((s,w)=>s+w.days,0)||1)))}/hr`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: '0284C7' } }
-  ]);
-
-  s5.addTable(wMomTable, {
-    x: 0.55, y: 3.13, w: 8.90, colW: [1.55, 0.72, 0.72, 0.96, 1.15, 1.15, 1.50, 1.15],
-    fontSize: 7.3, rowH: 0.27, border: { pt: 0.5, color: 'CBD5E1' }, valign: 'middle'
-  });
+  // Kanan: Ringkasan CPUS/hari
+  s5.addShape(pptx.ShapeType.rect, { x: 5.07, y: 4.64, w: 4.38, h: 0.54, fill: { color: 'F8FAFC' }, line: { color: 'CBD5E1', width: 0.8 }, roundRadius: 0.08 });
+  s5.addText([
+    { text: `● Rata-Rata CPUS ${name1}: `, options: { color: '0284C7', bold: true } },
+    { text: `${avgCpusCal1} Unit/hr `, options: { color: '0F172A', bold: true } },
+    { text: `(Tot: ${cpus1} Unit)\n`, options: { color: '64748B' } },
+    { text: `● ${name2}: `, options: { color: 'D97706', bold: true } },
+    { text: `${avgCpusCal2} Unit/hr  |  Selisih: `, options: { color: '334155', bold: true } },
+    { text: `${diffAvgCpusCal >= 0 ? '+' : ''}${diffAvgCpusCal} Unit/hr (${pctAvgCpusCal >= 0 ? '+' : ''}${pctAvgCpusCal}%)`, options: { color: diffColor(diffAvgCpusCal), bold: true } }
+  ], { x: 5.17, y: 4.68, w: 4.18, h: 0.46, fontSize: 7.2, lineSpacing: 12, valign: 'middle' });
 
   addFooter(s5, 5, TOTAL_PAGES);
 
   // -------------------------------------------------------------
-  // SLIDE 6: MATRIKS RUNTUT MINGGUAN W1–W5 (STACKED BAR + BAR OMSET + TABEL)
+  // SLIDE 6: MATRIKS KOMPARASI & BEDAH LAYANAN MINGGUAN W1–W5
   // -------------------------------------------------------------
   const s6 = pptx.addSlide();
-  addHeader(s6, `Matriks Mingguan W1–W5 (${name1}): Bedah CPUS & Omset per Kategori`, 'Weekly Performance Matrix');
+  addHeader(s6, `Matriks Mingguan W1–W5 (${name1} vs ${name2}): Bedah Layanan & Omset`, 'Weekly Performance Matrix');
 
   const w1Labels = weeklyMatrix.map(wm => wm.name);
 
@@ -7226,87 +7230,91 @@ function downloadExecutivePptReport() {
     dataLabelFontSize: 6.5
   });
 
-  // Top Right Chart: Total Omset per Minggu (Jt Rp)
+  // Top Right Chart: Komparasi Total Omset per Minggu (Jt Rp) — Utama vs Pembanding
   addChartFrame(s6, 5.45, 0.88, 4.00, 2.15);
   s6.addChart(pptx.ChartType.bar, [
-    { name: 'Total Omset (Jt)', labels: w1Labels, values: weeklyMatrix.map(wm => toJuta(wm.rev)) }
+    { name: name1, labels: w1Labels, values: weeklyMoM.map(wm => toJuta(wm.rev1)) },
+    { name: name2, labels: w1Labels, values: weeklyMoM.map(wm => toJuta(wm.rev2)) }
   ], {
     ...BASE_CHART_OPTS,
     x: 5.50, y: 0.92, w: 3.90, h: 2.07,
     barDir: 'col',
     barGrouping: 'clustered',
-    chartColors: ['1E3A8A'],
+    chartColors: ['0284C7', 'D97706'],
     showTitle: true,
-    title: `Total Omset per Minggu (Juta Rp)`,
+    title: `Komparasi Total Omset Mingguan (Jt Rp)`,
     titleFontSize: 8.2,
-    showLegend: false,
+    showLegend: true,
+    legendPos: 't',
+    legendFontSize: 7,
     showValue: true,
     dataLabelPosition: 'outEnd',
-    dataLabelFontSize: 7.2
+    dataLabelFontSize: 6.5
   });
 
-  // Bottom Table Matriks Mingguan W1–W5
+  // Bottom Table Matriks Mingguan W1–W5 (Komparasi CPUS/Omset + Bedah Layanan)
   const wTable = [
     [
       { text: 'Minggu (Kalender)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
-      { text: 'HK', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
-      { text: 'Tot CPUS', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: `CPUS ${name1}`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
+      { text: `CPUS ${name2}`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
       { text: 'T-Care', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
       { text: 'Non T-Care', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
       { text: 'OIL', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
       { text: 'GRP', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'center' } },
-      { text: 'Total Omset (Rp)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
-      { text: 'Rata-Rata/Hr (Opsi A)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
+      { text: `Omset ${name1}`, options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Laju/Hr (Opsi A)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } }
     ]
   ];
 
-  weeklyMatrix.forEach(wm => {
+  weeklyMatrix.forEach((wm, idx) => {
+    const mom = weeklyMoM[idx] || {};
     wTable.push([
       { text: `${wm.name} (${String(wm.start).padStart(2,'0')}-${String(wm.end).padStart(2,'0')} • ${wm.days}d)`, options: { bold: true } },
-      { text: `${wm.hok}`, options: { align: 'center' } },
-      { text: `${wm.cpus} Unit`, options: { align: 'center', bold: true } },
+      { text: `${wm.cpus}`, options: { align: 'center', bold: true } },
+      { text: `${mom.cpus2 || 0}`, options: { align: 'center', color: '64748B' } },
       { text: `${wm.srv.cpus.tCare}`, options: { align: 'center' } },
       { text: `${wm.srv.cpus.nonTCare}`, options: { align: 'center' } },
       { text: `${wm.srv.cpus.oil}`, options: { align: 'center' } },
       { text: `${wm.srv.cpus.grp}`, options: { align: 'center' } },
-      { text: formatRupiah(wm.rev), options: { align: 'right', bold: true } },
+      { text: formatRupiahShort3Dec(wm.rev), options: { align: 'right', bold: true } },
       { text: `${formatRupiahShort3Dec(wm.avgRev)}/hr`, options: { align: 'right', color: '0284C7', bold: true } }
     ]);
   });
 
   wTable.push([
     { text: 'TOTAL AKUMULASI', options: { bold: true, fill: 'F1F5F9' } },
-    { text: `${hok1}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
-    { text: `${cpus1} Unit`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${cpus1}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
+    { text: `${cpus2}`, options: { bold: true, fill: 'F1F5F9', align: 'center', color: '64748B' } },
     { text: `${srv1.cpus.tCare}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
     { text: `${srv1.cpus.nonTCare}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
     { text: `${srv1.cpus.oil}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
     { text: `${srv1.cpus.grp}`, options: { bold: true, fill: 'F1F5F9', align: 'center' } },
-    { text: formatRupiah(rev1), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
-    { text: `${formatRupiahShort3Dec(Math.round(rev1 / (weeks1.reduce((s,w)=>s+w.days,0)||1)))}/hr`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: '0284C7' } }
+    { text: formatRupiahShort3Dec(rev1), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiahShort3Dec(avgRevCal1)}/hr`, options: { bold: true, fill: 'F1F5F9', align: 'right', color: '0284C7' } }
   ]);
 
   s6.addTable(wTable, {
-    x: 0.55, y: 3.13, w: 8.90, colW: [1.75, 0.45, 0.85, 0.72, 0.83, 0.65, 0.65, 1.55, 1.45],
+    x: 0.55, y: 3.13, w: 8.90, colW: [1.65, 0.72, 0.72, 0.68, 0.80, 0.60, 0.60, 1.58, 1.55],
     fontSize: 7.3, rowH: 0.27, border: { pt: 0.5, color: 'CBD5E1' }, valign: 'middle'
   });
 
   addFooter(s6, 6, TOTAL_PAGES);
 
   // -------------------------------------------------------------
-  // SLIDE 7: KOMPOSISI REVENUE MINGGUAN W1–W5 (STACKED BAR + TABEL)
+  // SLIDE 7: KOMPOSISI REVENUE MINGGUAN W1–W5 (RATA-RATA HARIAN OPSI A + TABEL)
   // -------------------------------------------------------------
   const s7 = pptx.addSlide();
-  addHeader(s7, `Komposisi Anatomi Revenue Mingguan (W1–W5) - ${name1}`, 'Weekly Revenue Anatomy');
+  addHeader(s7, `Komposisi Anatomi Revenue Mingguan (W1–W5) - ${name1}`, 'Weekly Revenue Anatomy • Opsi A');
 
-  // Top Full-Width Stacked Column Chart: Komposisi Revenue Mingguan (Jt Rp)
+  // Top Full-Width Stacked Column Chart: Rata-Rata Harian Komposisi Revenue Mingguan (Jt Rp/hari)
   addChartFrame(s7, 0.55, 0.88, 8.90, 2.15);
   s7.addChart(pptx.ChartType.bar, [
-    { name: 'Part', labels: w1Labels, values: weeklyMatrix.map(wm => toJuta(wm.comp.part)) },
-    { name: 'Jasa', labels: w1Labels, values: weeklyMatrix.map(wm => toJuta(wm.comp.jasa)) },
-    { name: 'Oil', labels: w1Labels, values: weeklyMatrix.map(wm => toJuta(wm.comp.oil)) },
-    { name: 'Material', labels: w1Labels, values: weeklyMatrix.map(wm => toJuta(wm.comp.material)) },
-    { name: 'Sublet', labels: w1Labels, values: weeklyMatrix.map(wm => toJuta(wm.comp.sublet)) }
+    { name: 'Part/hr', labels: weekFullLabels, values: weeklyMatrix.map(wm => toJuta(wm.comp.part / (wm.days || 1))) },
+    { name: 'Jasa/hr', labels: weekFullLabels, values: weeklyMatrix.map(wm => toJuta(wm.comp.jasa / (wm.days || 1))) },
+    { name: 'Oil/hr', labels: weekFullLabels, values: weeklyMatrix.map(wm => toJuta(wm.comp.oil / (wm.days || 1))) },
+    { name: 'Material/hr', labels: weekFullLabels, values: weeklyMatrix.map(wm => toJuta(wm.comp.material / (wm.days || 1))) },
+    { name: 'Sublet/hr', labels: weekFullLabels, values: weeklyMatrix.map(wm => toJuta(wm.comp.sublet / (wm.days || 1))) }
   ], {
     ...BASE_CHART_OPTS,
     x: 0.62, y: 0.92, w: 8.76, h: 2.07,
@@ -7314,7 +7322,7 @@ function downloadExecutivePptReport() {
     barGrouping: 'stacked',
     chartColors: ['1E3A8A', '0284C7', '059669', 'D97706', '7C3AED'],
     showTitle: true,
-    title: `Tren Komposisi Revenue Mingguan (Juta Rp): Part, Jasa, Oil, Material & Sublet (${name1})`,
+    title: `Rata-Rata Harian Komposisi Revenue per Minggu (Opsi A - Jt Rp/Hari): ${name1}`,
     titleFontSize: 8.5,
     showLegend: true,
     legendPos: 't',
@@ -7326,7 +7334,7 @@ function downloadExecutivePptReport() {
   const wCompTable = [
     [
       { text: 'Minggu (Periode)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF' } },
-      { text: 'Total Omset', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
+      { text: 'Total / Rata-rata Hr', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
       { text: 'Part (Suku Cadang)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
       { text: 'Jasa (Labor)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
       { text: 'Oil (Pelumas)', options: { bold: true, fill: '1E3A8A', color: 'FFFFFF', align: 'right' } },
@@ -7337,8 +7345,8 @@ function downloadExecutivePptReport() {
 
   weeklyMatrix.forEach(wm => {
     wCompTable.push([
-      { text: `${wm.name} (${String(wm.start).padStart(2,'0')}-${String(wm.end).padStart(2,'0')})`, options: { bold: true } },
-      { text: formatRupiahShort3Dec(wm.rev), options: { align: 'right', bold: true } },
+      { text: `${wm.name} (${String(wm.start).padStart(2,'0')}-${String(wm.end).padStart(2,'0')} • ${wm.days}d)`, options: { bold: true } },
+      { text: `${formatRupiahShort3Dec(wm.rev)} (${formatRupiahShort3Dec(wm.avgRev)}/hr)`, options: { align: 'right', bold: true } },
       { text: `${formatRupiahShort3Dec(wm.comp.part)} (${wm.comp.pPct}%)`, options: { align: 'right' } },
       { text: `${formatRupiahShort3Dec(wm.comp.jasa)} (${wm.comp.jPct}%)`, options: { align: 'right' } },
       { text: `${formatRupiahShort3Dec(wm.comp.oil)} (${wm.comp.oPct}%)`, options: { align: 'right' } },
@@ -7349,7 +7357,7 @@ function downloadExecutivePptReport() {
 
   wCompTable.push([
     { text: 'TOTAL BULAN INI', options: { bold: true, fill: 'F1F5F9' } },
-    { text: formatRupiahShort3Dec(comp1.total), options: { bold: true, fill: 'F1F5F9', align: 'right' } },
+    { text: `${formatRupiahShort3Dec(comp1.total)} (${formatRupiahShort3Dec(avgRevCal1)}/hr)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
     { text: `${formatRupiahShort3Dec(comp1.part)} (${comp1.pPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
     { text: `${formatRupiahShort3Dec(comp1.jasa)} (${comp1.jPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
     { text: `${formatRupiahShort3Dec(comp1.oil)} (${comp1.oPct}%)`, options: { bold: true, fill: 'F1F5F9', align: 'right' } },
@@ -7358,8 +7366,8 @@ function downloadExecutivePptReport() {
   ]);
 
   s7.addTable(wCompTable, {
-    x: 0.55, y: 3.13, w: 8.90, colW: [1.35, 1.25, 1.38, 1.32, 1.20, 1.20, 1.20],
-    fontSize: 7.3, rowH: 0.27, border: { pt: 0.5, color: 'CBD5E1' }, valign: 'middle'
+    x: 0.55, y: 3.13, w: 8.90, colW: [1.45, 1.65, 1.25, 1.25, 1.10, 1.10, 1.10],
+    fontSize: 7.1, rowH: 0.27, border: { pt: 0.5, color: 'CBD5E1' }, valign: 'middle'
   });
 
   addFooter(s7, 7, TOTAL_PAGES);
