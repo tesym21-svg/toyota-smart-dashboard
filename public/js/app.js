@@ -7123,11 +7123,11 @@ function downloadExecutivePptReport() {
 
   const weekFullLabels = weeklyMoM.map(wm => wm.fullName);
 
-  // Grafik 1 (Atas — Full Width): Kurva Rata-Rata Mingguan REVENUE (Jt Rp / hari)
+  // Grafik 1 (Atas — Full Width): Kurva Rata-Rata Mingguan REVENUE (Jt Rp / hari) + Data Table rapi di bawah titik
   addChartFrame(s5, 0.55, 0.84, 8.90, 1.84);
   s5.addChart(pptx.ChartType.line, [
-    { name: `${name1} (Utama)`, labels: weekFullLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev1)) },
-    { name: `${name2} (Pembanding)`, labels: weekFullLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev2)) }
+    { name: `${name1} (Jt/hr)`, labels: weekFullLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev1)) },
+    { name: `${name2} (Jt/hr)`, labels: weekFullLabels, values: weeklyMoM.map(wm => toJuta(wm.dailyRev2)) }
   ], {
     ...BASE_CHART_OPTS,
     x: 0.62, y: 0.87, w: 8.76, h: 1.78,
@@ -7139,20 +7139,22 @@ function downloadExecutivePptReport() {
     showTitle: true,
     title: `Grafik Rata-Rata Mingguan REVENUE (Juta Rp / Hari) — ${name1} vs ${name2}`,
     titleFontSize: 8.5,
-    showLegend: true,
-    legendPos: 't',
-    legendFontSize: 7.5,
-    showValue: true,
-    dataLabelPosition: 't',
-    dataLabelFontSize: 7.2,
-    catAxisLabelFontSize: 7.5
+    showLegend: false,
+    showValue: false,
+    showDataTable: true,
+    showDataTableKeys: true,
+    showDataTableHorzBorder: true,
+    showDataTableVertBorder: true,
+    showDataTableOutline: true,
+    dataTableFontSize: 7.5,
+    catAxisLabelFontSize: 7.2
   });
 
-  // Grafik 2 (Tengah — Full Width): Kurva Rata-Rata Mingguan CPUS (Unit / hari)
+  // Grafik 2 (Tengah — Full Width): Kurva Rata-Rata Mingguan CPUS (Unit / hari) + Data Table rapi di bawah titik
   addChartFrame(s5, 0.55, 2.74, 8.90, 1.84);
   s5.addChart(pptx.ChartType.line, [
-    { name: `${name1} (Utama)`, labels: weekFullLabels, values: weeklyMoM.map(wm => wm.dailyCpus1) },
-    { name: `${name2} (Pembanding)`, labels: weekFullLabels, values: weeklyMoM.map(wm => wm.dailyCpus2) }
+    { name: `${name1} (Unit/hr)`, labels: weekFullLabels, values: weeklyMoM.map(wm => wm.dailyCpus1) },
+    { name: `${name2} (Unit/hr)`, labels: weekFullLabels, values: weeklyMoM.map(wm => wm.dailyCpus2) }
   ], {
     ...BASE_CHART_OPTS,
     x: 0.62, y: 2.77, w: 8.76, h: 1.78,
@@ -7164,13 +7166,15 @@ function downloadExecutivePptReport() {
     showTitle: true,
     title: `Grafik Rata-Rata Mingguan CPUS (Unit / Hari) — ${name1} vs ${name2}`,
     titleFontSize: 8.5,
-    showLegend: true,
-    legendPos: 't',
-    legendFontSize: 7.5,
-    showValue: true,
-    dataLabelPosition: 't',
-    dataLabelFontSize: 7.2,
-    catAxisLabelFontSize: 7.5
+    showLegend: false,
+    showValue: false,
+    showDataTable: true,
+    showDataTableKeys: true,
+    showDataTableHorzBorder: true,
+    showDataTableVertBorder: true,
+    showDataTableOutline: true,
+    dataTableFontSize: 7.5,
+    catAxisLabelFontSize: 7.2
   });
 
   // Strip Ringkasan Bawah (Persis gaya kartu ringkasan di bawah grafik Overview)
@@ -7225,9 +7229,7 @@ function downloadExecutivePptReport() {
     showLegend: true,
     legendPos: 't',
     legendFontSize: 7,
-    showValue: true,
-    dataLabelColor: 'FFFFFF',
-    dataLabelFontSize: 6.5
+    showValue: false
   });
 
   // Top Right Chart: Komparasi Total Omset per Minggu (Jt Rp) — Utama vs Pembanding
