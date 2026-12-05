@@ -91,23 +91,49 @@ if (typeof Chart !== 'undefined') {
   Chart.defaults.plugins.tooltip.borderWidth = 1;
 }
 
-const STANDARD_12_MONTHS = [
-  { code: '2026-01', name: 'Januari' },
-  { code: '2026-02', name: 'Februari' },
-  { code: '2026-03', name: 'Maret' },
-  { code: '2026-04', name: 'April' },
-  { code: '2026-05', name: 'Mei' },
-  { code: '2026-06', name: 'Juni' },
-  { code: '2026-07', name: 'Juli' },
-  { code: '2026-08', name: 'Agustus' },
-  { code: '2026-09', name: 'September' },
-  { code: '2026-10', name: 'Oktober' },
-  { code: '2026-11', name: 'November' },
-  { code: '2026-12', name: 'Desember' }
-];
-
 const MONTH_NAMES_IND = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sept', 'Okt', 'Nov', 'Des'];
+
+// Helper EverGreen Multi-Tahun (Auto-deteksi 2026, 2027, 2028, ... seterusnya tanpa ubah kode)
+function buildStandard12Months(year) {
+  const yr = year || new Date().getFullYear();
+  return MONTH_NAMES_IND.map((name, idx) => ({
+    code: `${yr}-${String(idx + 1).padStart(2, '0')}`,
+    name
+  }));
+}
+
+let STANDARD_12_MONTHS = buildStandard12Months(new Date().getFullYear());
+
+function getActiveYear() {
+  let maxYear = 0;
+  if (appData && appData.jobHistory && appData.jobHistory.length > 0) {
+    for (const j of appData.jobHistory) {
+      if (j.invDate && j.invDate.length >= 4) {
+        const y = parseInt(j.invDate.substring(0, 4), 10);
+        if (y >= 2020 && y <= 2100 && y > maxYear) maxYear = y;
+      }
+    }
+  }
+  if (!maxYear && appData && appData.bookings && appData.bookings.length > 0) {
+    for (const b of appData.bookings) {
+      if (b.arrivalDate && b.arrivalDate.length >= 4) {
+        const y = parseInt(b.arrivalDate.substring(0, 4), 10);
+        if (y >= 2020 && y <= 2100 && y > maxYear) maxYear = y;
+      }
+    }
+  }
+  return maxYear || new Date().getFullYear();
+}
+
+// Helper lintas tahun: ambil data job untuk bulan YYYY-MM tertentu
+// Otomatis mengecek Sheet Utama dulu, lalu fallback ke Sheet Pembanding (misal Jan 2027 vs Des 2026)
+function getJobsForMonth(ym) {
+  if (!ym || !appData) return [];
+  const mainJobs = (appData.jobHistory || []).filter(j => j.invDate && j.invDate.startsWith(ym));
+  if (mainJobs.length > 0) return mainJobs;
+  return (appData.jobHistory2025 || []).filter(j => j.invDate && j.invDate.startsWith(ym));
+}
 
 function changeDashboardFont(fontKey) {
   const allowed = ['plus-jakarta', 'inter', 'outfit', 'poppins'];
@@ -190,6 +216,7 @@ async function loadDashboardData() {
 }
 
 function getDefaultRunningMonth() {
+  const activeYear = getActiveYear();
   if (appData && appData.jobHistory && appData.jobHistory.length > 0) {
     const now = new Date();
     const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -206,19 +233,61 @@ function getDefaultRunningMonth() {
     const sorted = Array.from(monthsWithData).sort().reverse();
     if (sorted.length > 0) return sorted[0];
   }
-  return '2026-10';
+  const now = new Date();
+  return `${activeYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
 function getPreviousMonthCode(ym) {
-  if (!ym) return '2026-09';
-  const parts = ym.split('-');
+  const baseYm = ym || getDefaultRunningMonth();
+  const parts = baseYm.split('-');
   let y = parseInt(parts[0], 10);
   let m = parseInt(parts[1], 10) - 1;
   if (m < 1) { m = 12; y--; }
   return `${y}-${String(m).padStart(2, '0')}`;
 }
 
+function syncDynamicYearUI(activeYear) {
+  const curYear = activeYear || getActiveYear();
+  const lastYear = curYear - 1;
+
+  // 1. Update copyright & badge tahun dinamis
+  const yoyBadgeText = document.getElementById('overview-yoy-badge-text');
+  if (yoyBadgeText) yoyBadgeText.innerText = `${curYear} vs ${lastYear}`;
+
+  document.querySelectorAll('[data-dynamic-year]').forEach(el => {
+    const mode = el.getAttribute('data-dynamic-year');
+    if (mode === 'cur') el.innerText = String(curYear);
+    else if (mode === 'last') el.innerText = String(lastYear);
+    else if (mode === 'range') el.innerText = `${lastYear} - ${curYear}`;
+    else if (mode === 'yoy') el.innerText = `${curYear} vs ${lastYear}`;
+  });
+
+  // 2. Update Tracking CPUS per VIN default dates & preset button labels
+  const btnRolling = document.getElementById('btn-preset-oct25-oct26');
+  const btnYtd = document.getElementById('btn-preset-ytd2026');
+  const btnLast = document.getElementById('btn-preset-full2025');
+  const defMonth = getDefaultRunningMonth();
+  const defEndDay = getDaysInMonthString(defMonth);
+  const defMonthNum = parseInt(defMonth.split('-')[1], 10) || 1;
+  const rollingStartYear = curYear - 1;
+  const rollingStartLabel = `${MONTH_SHORT[defMonthNum - 1]} ${rollingStartYear} - ${MONTH_SHORT[defMonthNum - 1]} ${curYear}`;
+  if (btnRolling) btnRolling.innerText = `12 Bln (${rollingStartLabel})`;
+  if (btnYtd) btnYtd.innerText = `Tahun ${curYear} (YTD)`;
+  if (btnLast) btnLast.innerText = `Tahun ${lastYear}`;
+
+  const vinStart = document.getElementById('vin-cpus-start-date');
+  const vinEnd = document.getElementById('vin-cpus-end-date');
+  if (vinStart && vinEnd && !vinStart.dataset.userEdited) {
+    vinStart.value = `${rollingStartYear}-${String(defMonthNum).padStart(2, '0')}-01`;
+    vinEnd.value = `${defMonth}-${defEndDay}`;
+  }
+}
+
 function populateMonthSelectors() {
+  const activeYear = getActiveYear();
+  const lastYear = activeYear - 1;
+  STANDARD_12_MONTHS = buildStandard12Months(activeYear);
+
   const selectMain = document.getElementById('filter-month');
   const selectOverview1 = document.getElementById('overview-vs-month1');
   const selectOverview2 = document.getElementById('overview-vs-month2');
@@ -235,9 +304,16 @@ function populateMonthSelectors() {
   const defMonth = getDefaultRunningMonth();
   const prevMonth = getPreviousMonthCode(defMonth);
 
-  const populateSelect = (selectElem, defaultVal) => {
+  const populateSelect = (selectElem, defaultVal, includePrevYearDec = false) => {
     if (!selectElem) return;
     selectElem.innerHTML = '';
+    if (includePrevYearDec) {
+      const optPrevDec = document.createElement('option');
+      optPrevDec.value = `${lastYear}-12`;
+      optPrevDec.innerText = `Desember ${lastYear}`;
+      optPrevDec.className = 'bg-slate-900 text-white';
+      selectElem.appendChild(optPrevDec);
+    }
     STANDARD_12_MONTHS.forEach(m => {
       const opt = document.createElement('option');
       opt.value = m.code;
@@ -245,17 +321,18 @@ function populateMonthSelectors() {
       opt.className = 'bg-slate-900 text-white';
       selectElem.appendChild(opt);
     });
-    selectElem.value = defaultVal || defMonth;
+    const hasTarget = Array.from(selectElem.options).some(o => o.value === defaultVal);
+    selectElem.value = hasTarget ? defaultVal : defMonth;
   };
 
   populateSelect(selectMain, defMonth);
   populateSelect(selectOverview1, defMonth);
-  populateSelect(selectOverview2, prevMonth);
+  populateSelect(selectOverview2, prevMonth, true);
   populateSelect(selectVs1, defMonth);
-  populateSelect(selectVs2, prevMonth);
+  populateSelect(selectVs2, prevMonth, true);
   populateSelect(selectSa1, defMonth);
-  populateSelect(selectSa2, prevMonth);
-  populateSelect(selectYtmStart, '2026-01');
+  populateSelect(selectSa2, prevMonth, true);
+  populateSelect(selectYtmStart, `${activeYear}-01`);
   populateSelect(selectYtmEnd, defMonth);
   populateSelect(selectSalesModel, defMonth);
   populateSelect(selectSmStart, defMonth);
@@ -267,14 +344,21 @@ function populateMonthSelectors() {
     startElem.value = `${defMonth}-01`;
     endElem.value = `${defMonth}-${getDaysInMonthString(defMonth)}`;
   }
+
+  syncDynamicYearUI(activeYear);
 }
 
 function formatMonthNameOnly(ym) {
-  const found = STANDARD_12_MONTHS.find(m => m.code === ym);
-  if (found) return found.name;
-  if (!ym || ym.length < 7) return ym;
-  const m = parseInt(ym.split('-')[1], 10);
-  return MONTH_NAMES_IND[m - 1] || ym;
+  if (!ym || ym.length < 7) return ym || '';
+  const parts = ym.split('-');
+  const yr = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  const name = MONTH_NAMES_IND[m - 1] || ym;
+  const activeYear = getActiveYear();
+  if (yr && activeYear && yr !== activeYear) {
+    return `${name} ${yr}`;
+  }
+  return name;
 }
 
 function getActiveDateRange() {
@@ -491,7 +575,9 @@ function updateDashboardView() {
   }
 }
 
-// Daftar Hari Libur Nasional (Tanggal Merah selain Hari Minggu)
+// Daftar Hari Libur Nasional (Tanggal Merah selain Hari Minggu) — 2025 s/d 2030 + Otomatis Selamanya
+const FIXED_ANNUAL_HOLIDAYS = new Set(['01-01', '05-01', '06-01', '08-17', '12-25']);
+
 const NATIONAL_HOLIDAYS = new Set([
   // 2025
   '2025-01-01', '2025-01-27', '2025-01-29', '2025-03-29', '2025-03-31',
@@ -500,8 +586,51 @@ const NATIONAL_HOLIDAYS = new Set([
   // 2026
   '2026-01-01', '2026-01-16', '2026-02-17', '2026-03-19', '2026-03-20', '2026-03-21',
   '2026-04-03', '2026-05-01', '2026-05-14', '2026-05-27', '2026-06-01', '2026-06-16',
-  '2026-08-17', '2026-08-25', '2026-12-25'
+  '2026-08-17', '2026-08-25', '2026-12-25',
+  // 2027
+  '2027-01-01', '2027-01-05', '2027-02-06', '2027-03-08', '2027-03-10', '2027-03-11',
+  '2027-03-26', '2027-05-01', '2027-05-06', '2027-05-17', '2027-05-20', '2027-06-01',
+  '2027-06-06', '2027-08-15', '2027-08-17', '2027-12-25', '2027-12-26',
+  // 2028
+  '2028-01-01', '2028-01-26', '2028-02-27', '2028-02-28', '2028-03-26', '2028-04-14',
+  '2028-05-01', '2028-05-05', '2028-05-09', '2028-05-25', '2028-06-01', '2028-08-03',
+  '2028-08-17', '2028-12-14', '2028-12-25',
+  // 2029
+  '2029-01-01', '2029-02-13', '2029-02-15', '2029-02-16', '2029-03-15', '2029-03-30',
+  '2029-04-24', '2029-05-01', '2029-05-10', '2029-05-14', '2029-05-27', '2029-06-01',
+  '2029-07-24', '2029-08-17', '2029-12-03', '2029-12-25',
+  // 2030
+  '2030-01-01', '2030-02-03', '2030-02-04', '2030-02-05', '2030-03-04', '2030-04-13',
+  '2030-04-19', '2030-05-01', '2030-05-04', '2030-05-17', '2030-05-30', '2030-06-01',
+  '2030-07-13', '2030-08-17', '2030-11-23', '2030-12-25'
 ]);
+
+// Cache otomatis Wafat & Kenaikan Yesus untuk tahun 2031+ (algoritma Gregorian Meeus)
+const DYNAMIC_EASTER_HOLIDAYS_CACHE = {};
+function getDynamicChristianHolidaysForYear(year) {
+  if (DYNAMIC_EASTER_HOLIDAYS_CACHE[year]) return DYNAMIC_EASTER_HOLIDAYS_CACHE[year];
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  const easter = new Date(year, month - 1, day);
+  const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  const goodFriday = new Date(easter.getTime() - 2 * 86400000);
+  const ascension = new Date(easter.getTime() + 39 * 86400000);
+  const set = new Set([fmt(goodFriday), fmt(ascension)]);
+  DYNAMIC_EASTER_HOLIDAYS_CACHE[year] = set;
+  return set;
+}
 
 function isSunday(ym, day) {
   if (!ym || ym.length < 7) return false;
@@ -512,8 +641,13 @@ function isSunday(ym, day) {
 
 function isRedDate(ym, day) {
   if (!ym || ym.length < 7) return false;
-  const dateStr = `${ym}-${String(day).padStart(2, '0')}`;
+  const [yearStr, monthStr] = ym.split('-');
+  const dayStr = String(day).padStart(2, '0');
+  const dateStr = `${yearStr}-${monthStr}-${dayStr}`;
+  if (FIXED_ANNUAL_HOLIDAYS.has(`${monthStr}-${dayStr}`)) return true;
   if (NATIONAL_HOLIDAYS.has(dateStr)) return true;
+  const yr = parseInt(yearStr, 10);
+  if (yr > 2030 && getDynamicChristianHolidaysForYear(yr).has(dateStr)) return true;
   return isSunday(ym, day);
 }
 
@@ -2331,17 +2465,19 @@ function renderSaMasterPerformanceTable(monthJobs1, monthIdx) {
   const ovM1Elem = document.getElementById('overview-vs-month1');
   const ovM2Elem = document.getElementById('overview-vs-month2');
 
-  const m1 = (currentTab === 'sa-performance' && saM1Elem && saM1Elem.value) ? saM1Elem.value : (ovM1Elem ? ovM1Elem.value : '2026-10');
-  const m2 = (currentTab === 'sa-performance' && saM2Elem && saM2Elem.value) ? saM2Elem.value : (ovM2Elem ? ovM2Elem.value : '2026-09');
+  const defM1 = getDefaultRunningMonth();
+  const defM2 = getPreviousMonthCode(defM1);
+  const m1 = (currentTab === 'sa-performance' && saM1Elem && saM1Elem.value) ? saM1Elem.value : (ovM1Elem && ovM1Elem.value ? ovM1Elem.value : defM1);
+  const m2 = (currentTab === 'sa-performance' && saM2Elem && saM2Elem.value) ? saM2Elem.value : (ovM2Elem && ovM2Elem.value ? ovM2Elem.value : defM2);
 
   if (!monthJobs1) {
-    monthJobs1 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m1));
+    monthJobs1 = getJobsForMonth(m1);
   }
   if (monthIdx === undefined || monthIdx === null) {
-    monthIdx = m1 ? parseInt(m1.split('-')[1], 10) - 1 : 9;
+    monthIdx = m1 ? parseInt(m1.split('-')[1], 10) - 1 : 0;
   }
 
-  const monthJobs2 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m2));
+  const monthJobs2 = getJobsForMonth(m2);
 
   // Read active metric from SA table dropdown or overview dropdown: 'revenue', 'cpus', 'sbe', 'grp'
   const saMetricElem = document.getElementById('sa-master-metric-select');
@@ -2618,15 +2754,7 @@ function setOverviewChartPeriod(period) {
   setBtnStyle(btnMonthly, period === 'monthly');
   setBtnStyle(btnYearly, period === 'vs-last-year');
 
-  let curYear = 2026;
-  if (appData.jobHistory && appData.jobHistory.length > 0) {
-    for (const j of appData.jobHistory) {
-      if (j.invDate && j.invDate.length >= 4) {
-        const y = parseInt(j.invDate.substring(0, 4), 10);
-        if (y > curYear) curYear = y;
-      }
-    }
-  }
+  const curYear = getActiveYear();
   const lastYear = curYear - 1;
 
   if (titleElem) {
@@ -2670,8 +2798,8 @@ function renderOverviewChart() {
   const name1 = formatMonthNameOnly(m1);
   const name2 = formatMonthNameOnly(m2);
 
-  const jobs1 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m1));
-  const jobs2 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m2));
+  const jobs1 = getJobsForMonth(m1);
+  const jobs2 = getJobsForMonth(m2);
 
   const ctx = document.getElementById('chart-overview-daily').getContext('2d');
   if (chartOverviewDaily) chartOverviewDaily.destroy();
@@ -3014,15 +3142,7 @@ function renderOverviewChart() {
   // 4. VS LAST YEAR MODE (Current Year vs Previous Year / YoY)
   // ---------------------------------------------------------
   if (currentOverviewChartPeriod === 'vs-last-year') {
-    let curYear = 2026;
-    if (appData.jobHistory && appData.jobHistory.length > 0) {
-      for (const j of appData.jobHistory) {
-        if (j.invDate && j.invDate.length >= 4) {
-          const y = parseInt(j.invDate.substring(0, 4), 10);
-          if (y > curYear) curYear = y;
-        }
-      }
-    }
+    const curYear = getActiveYear();
     const lastYear = curYear - 1;
 
     const curYearJobs = (appData.jobHistory || []).filter(j => j.invDate && j.invDate.startsWith(String(curYear)));
@@ -4005,9 +4125,9 @@ function renderSaPerformance() {
   const saFilter = document.getElementById('sa-select').value;
   const componentFilter = document.getElementById('sa-revenue-component').value;
 
-  const monthIdx1 = m1 ? parseInt(m1.split('-')[1], 10) - 1 : 8;
-  const monthJobs1 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m1));
-  const monthJobs2 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m2));
+  const monthIdx1 = m1 ? parseInt(m1.split('-')[1], 10) - 1 : 0;
+  const monthJobs1 = getJobsForMonth(m1);
+  const monthJobs2 = getJobsForMonth(m2);
 
   const filteredJobs1 = saFilter === 'ALL' ? monthJobs1 : monthJobs1.filter(j => j.sa === saFilter);
   const filteredJobs2 = saFilter === 'ALL' ? monthJobs2 : monthJobs2.filter(j => j.sa === saFilter);
@@ -4651,26 +4771,31 @@ function renderTCareTab(monthJobs, monthIdx) {
 function setYtmRange(start, end) {
   const startSelect = document.getElementById('ytm-start-month');
   const endSelect = document.getElementById('ytm-end-month');
-  const mainFilter = document.getElementById('filter-month').value;
+  const mainFilter = document.getElementById('filter-month')?.value || getDefaultRunningMonth();
+  const activeYear = getActiveYear();
 
-  if (startSelect) startSelect.value = start;
-  if (endSelect) {
-    if (end === 'CURRENT') {
-      endSelect.value = mainFilter || '2026-09';
-    } else {
-      endSelect.value = end;
-    }
-  }
+  const normalizeYm = (val) => {
+    if (!val) return `${activeYear}-01`;
+    if (val === 'CURRENT') return mainFilter;
+    // Terima baik '01' maupun '2026-01' lalu sesuaikan otomatis ke tahun aktif
+    const parts = val.split('-');
+    const mm = parts.length === 2 ? parts[1] : val.padStart(2, '0');
+    return `${activeYear}-${mm}`;
+  };
+
+  if (startSelect) startSelect.value = normalizeYm(start);
+  if (endSelect) endSelect.value = normalizeYm(end);
   renderYtmTab();
 }
 
 function renderYtmTab() {
   const startSelect = document.getElementById('ytm-start-month');
   const endSelect = document.getElementById('ytm-end-month');
-  const mainFilter = document.getElementById('filter-month').value;
+  const mainFilter = document.getElementById('filter-month')?.value || getDefaultRunningMonth();
+  const activeYear = getActiveYear();
 
-  let startVal = startSelect ? startSelect.value : '2026-01';
-  let endVal = endSelect ? endSelect.value : (mainFilter || '2026-09');
+  let startVal = startSelect && startSelect.value ? startSelect.value : `${activeYear}-01`;
+  let endVal = endSelect && endSelect.value ? endSelect.value : mainFilter;
 
   if (startVal > endVal) {
     const tmp = startVal;
@@ -4685,7 +4810,7 @@ function renderYtmTab() {
 
   const subtitleElem = document.getElementById('ytm-subtitle-text');
   if (subtitleElem) {
-    subtitleElem.innerText = `Akumulasi data & target dari ${formatMonthNameOnly(startVal)} hingga ${formatMonthNameOnly(endVal)} 2026`;
+    subtitleElem.innerText = `Akumulasi data & target dari ${formatMonthNameOnly(startVal)} hingga ${formatMonthNameOnly(endVal)} ${activeYear}`;
   }
 
   // 1. Calculate Cumulative Actuals for range
@@ -4849,8 +4974,9 @@ function renderYtmMonthlyChart() {
   const metricSelect = document.getElementById('ytm-chart-metric');
   const mainFilter = document.getElementById('filter-month');
 
-  const startVal = startSelect ? startSelect.value : '2026-01';
-  const endVal = endSelect ? endSelect.value : (mainFilter ? mainFilter.value : '2026-10');
+  const activeYear = getActiveYear();
+  const startVal = startSelect && startSelect.value ? startSelect.value : `${activeYear}-01`;
+  const endVal = endSelect && endSelect.value ? endSelect.value : (mainFilter && mainFilter.value ? mainFilter.value : getDefaultRunningMonth());
   const metric = metricSelect ? metricSelect.value : 'cpus';
 
   const startIdx = parseInt(startVal.split('-')[1], 10) - 1;
@@ -6293,8 +6419,8 @@ function downloadExecutivePptReport() {
   const name2 = formatMonthNameOnly(m2);
 
   // 2. Filter data job history
-  const jobs1 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m1));
-  const jobs2 = appData.jobHistory.filter(j => j.invDate && j.invDate.startsWith(m2));
+  const jobs1 = getJobsForMonth(m1);
+  const jobs2 = getJobsForMonth(m2);
 
   // 3. Hitung Key Metrics MoM
   const rev1 = jobs1.reduce((acc, j) => acc + (j.revenue || 0), 0);
@@ -10724,7 +10850,7 @@ function renderKecamatanUioTab() {
     const pctBelumTot = totUioAll > 0 ? (100 - parseFloat(totUioPct)).toFixed(1) : '0.0';
     tfootUio.innerHTML = `
       <tr>
-        <td colspan="3" class="py-3 px-3 text-right uppercase tracking-wider text-slate-700">Total UIO 2026 (${uioRows.length} Kecamatan):</td>
+        <td colspan="3" class="py-3 px-3 text-right uppercase tracking-wider text-slate-700">Total UIO ${curYear} (${uioRows.length} Kecamatan):</td>
         <td class="py-3 px-3 text-right text-slate-900 text-sm bg-slate-200/70">${totUioAll.toLocaleString('id-ID')} Unit</td>
         <td class="py-3 px-3 text-right text-emerald-800 bg-emerald-100/60">${totUioSudah.toLocaleString('id-ID')} Unit (${totUioPct}%)</td>
         <td class="py-3 px-3 text-right text-rose-800 bg-rose-100/60">${totUioBelum.toLocaleString('id-ID')} Unit (${pctBelumTot}%)</td>
@@ -10743,7 +10869,7 @@ function renderKecamatanUioTab() {
         labels: uioRows.map(r => r.kecamatan.replace(/^KEC\.\s*/i, '')),
         datasets: [
           {
-            label: 'Sudah Service di AT GYR (YTD 2026)',
+            label: `Sudah Service di AT GYR (YTD ${curYear})`,
             data: uioRows.map(r => r.sudahService),
             backgroundColor: '#10b981',
             borderRadius: 5
@@ -10822,13 +10948,13 @@ function renderKecamatanUioTab() {
       </div>
 
       <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
-        <p class="text-[11px] font-extrabold text-emerald-700 uppercase">UIO Sudah Service (YTD 2026)</p>
+        <p class="text-[11px] font-extrabold text-emerald-700 uppercase">UIO Sudah Service (YTD ${curYear})</p>
         <h4 class="text-2xl font-black text-emerald-700 mt-1">${totUioSudah.toLocaleString('id-ID')} <span class="text-xs font-bold text-slate-500">/ ${totUioAll.toLocaleString('id-ID')} UIO</span></h4>
         <p class="text-xs font-extrabold text-emerald-600 mt-1">Penetrasi Service: ${totUioPct}%</p>
       </div>
 
       <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
-        <p class="text-[11px] font-extrabold text-rose-700 uppercase">UIO Belum Service (YTD 2026)</p>
+        <p class="text-[11px] font-extrabold text-rose-700 uppercase">UIO Belum Service (YTD ${curYear})</p>
         <h4 class="text-2xl font-black text-rose-700 mt-1">${totUioBelum.toLocaleString('id-ID')} <span class="text-xs font-bold text-slate-500">Unit</span></h4>
         <p class="text-xs font-extrabold text-rose-600 mt-1">${totUioAll > 0 ? (100 - parseFloat(totUioPct)).toFixed(1) : '0.0'}% Belum Masuk ke AT GYR</p>
       </div>
@@ -13255,15 +13381,17 @@ function renderSalesPerModelTableOnly() {
   if (filtered.length === 0) {
     const hasAnyJobs = cachedSalesModelData.grandTotalUnits > 0 || cachedSalesModelData.grandTotalRevenue > 0;
     if (!hasAnyJobs) {
+      const latestYm = getDefaultRunningMonth();
+      const latestLabel = `${formatMonthNameOnly(latestYm)} ${latestYm.split('-')[0]}`;
       tbody.innerHTML = `
         <tr>
           <td colspan="10" class="p-8 text-center text-slate-500 font-bold bg-slate-50/50">
             <i class="fa-solid fa-calendar-xmark text-4xl mb-3 text-amber-500 block"></i>
             <span class="text-sm font-black text-slate-900 block mb-1">Data Transaksi untuk ${periodLabel} Belum Tersedia di Database</span>
-            <span class="text-xs text-slate-500 block mb-3 max-w-md mx-auto">Database saat ini memiliki data riil dari Januari s/d Oktober 2026. Klik tombol di bawah untuk langsung membuka data bulan Oktober:</span>
-            <button type="button" onclick="setSalesModelMonth('2026-10')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-black shadow-md transition cursor-pointer inline-flex items-center space-x-2">
+            <span class="text-xs text-slate-500 block mb-3 max-w-md mx-auto">Klik tombol di bawah untuk langsung membuka data bulan terakhir yang tersedia (${latestLabel}):</span>
+            <button type="button" onclick="setSalesModelMonth('${latestYm}')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl text-xs font-black shadow-md transition cursor-pointer inline-flex items-center space-x-2">
               <i class="fa-solid fa-calendar-check text-amber-300"></i>
-              <span>Buka Data Bulan Oktober 2026</span>
+              <span>Buka Data Bulan ${latestLabel}</span>
             </button>
           </td>
         </tr>
@@ -13528,15 +13656,21 @@ function setVinCpusDatePreset(presetKey) {
     }
   });
 
+  const curYear = getActiveYear();
+  const lastYear = curYear - 1;
+  const defMonth = getDefaultRunningMonth();
+  const defEndDay = getDaysInMonthString(defMonth);
+  const defMm = defMonth.split('-')[1] || '01';
+
   if (presetKey === 'oct25-oct26') {
-    startInput.value = '2025-10-01';
-    endInput.value = '2026-10-31';
+    startInput.value = `${lastYear}-${defMm}-01`;
+    endInput.value = `${defMonth}-${defEndDay}`;
   } else if (presetKey === 'ytd2026') {
-    startInput.value = '2026-01-01';
-    endInput.value = todayStr > '2026-12-31' ? '2026-12-31' : todayStr;
+    startInput.value = `${curYear}-01-01`;
+    endInput.value = todayStr > `${curYear}-12-31` ? `${curYear}-12-31` : (todayStr < `${curYear}-01-01` ? `${defMonth}-${defEndDay}` : todayStr);
   } else if (presetKey === 'full2025') {
-    startInput.value = '2025-01-01';
-    endInput.value = '2025-12-31';
+    startInput.value = `${lastYear}-01-01`;
+    endInput.value = `${lastYear}-12-31`;
   } else if (presetKey === 'trailing12') {
     const oneYearAgo = new Date();
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
@@ -13774,8 +13908,12 @@ function getVinCpusAggregatedData(startDate, endDate) {
 function renderVinCpusTab() {
   const startInput = document.getElementById('vin-cpus-start-date');
   const endInput = document.getElementById('vin-cpus-end-date');
-  const startDate = startInput ? (startInput.value || '2025-10-01') : '2025-10-01';
-  const endDate = endInput ? (endInput.value || '2026-10-31') : '2026-10-31';
+  const curYear = getActiveYear();
+  const defMonth = getDefaultRunningMonth();
+  const defStart = `${curYear - 1}-${defMonth.split('-')[1] || '01'}-01`;
+  const defEnd = `${defMonth}-${getDaysInMonthString(defMonth)}`;
+  const startDate = startInput && startInput.value ? startInput.value : defStart;
+  const endDate = endInput && endInput.value ? endInput.value : defEnd;
 
   vinCpusCachedData = getVinCpusAggregatedData(startDate, endDate);
   if (!vinCpusCachedData) return;
@@ -14177,8 +14315,10 @@ function executeVinSearch() {
   }
 
   if (!vinCpusCachedData) {
-    const start = document.getElementById('vin-cpus-start-date')?.value || '2025-10-01';
-    const end = document.getElementById('vin-cpus-end-date')?.value || '2026-10-31';
+    const curYear = getActiveYear();
+    const defMonth = getDefaultRunningMonth();
+    const start = document.getElementById('vin-cpus-start-date')?.value || `${curYear - 1}-01-01`;
+    const end = document.getElementById('vin-cpus-end-date')?.value || `${defMonth}-${getDaysInMonthString(defMonth)}`;
     vinCpusCachedData = getVinCpusAggregatedData(start, end);
   }
 
@@ -14238,8 +14378,10 @@ function renderSingleVinDetail(entry) {
   const resultContainer = document.getElementById('vin-lookup-result');
   if (!resultContainer) return;
 
-  const startVal = document.getElementById('vin-cpus-start-date')?.value || '2025-10-01';
-  const endVal = document.getElementById('vin-cpus-end-date')?.value || '2026-10-31';
+  const curYear = getActiveYear();
+  const defMonth = getDefaultRunningMonth();
+  const startVal = document.getElementById('vin-cpus-start-date')?.value || `${curYear - 1}-01-01`;
+  const endVal = document.getElementById('vin-cpus-end-date')?.value || `${defMonth}-${getDaysInMonthString(defMonth)}`;
 
   let statusLoyalBadge = '';
   if (entry.cpusCount === 0) {

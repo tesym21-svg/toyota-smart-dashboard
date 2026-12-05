@@ -167,7 +167,7 @@
 
     <!-- Drawer Footer -->
     <div class="p-4 border-t border-slate-800 bg-slate-950 text-center">
-      <p class="text-xs font-bold text-slate-400">Dashboard AT GYR &copy; 2026</p>
+      <p class="text-xs font-bold text-slate-400">Dashboard AT GYR &copy; <span data-dynamic-year="cur">2026</span></p>
       <p class="text-[11px] font-extrabold text-amber-400 mt-0.5">Desain by MDP</p>
     </div>
   </aside>
@@ -1353,14 +1353,14 @@
           </div>
         </div>
 
-        <!-- Quick Presets -->
+        <!-- Quick Presets (Otomatis mengikuti tahun aktif) -->
         <div class="flex items-center space-x-2 flex-wrap gap-y-2">
           <span class="text-xs font-bold text-slate-500 mr-1">Quick Range:</span>
-          <button onclick="setYtmRange('2026-01', '2026-03')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q1 (Jan-Mar)</button>
-          <button onclick="setYtmRange('2026-04', '2026-06')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q2 (Apr-Jun)</button>
-          <button onclick="setYtmRange('2026-07', '2026-09')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q3 (Jul-Sep)</button>
-          <button onclick="setYtmRange('2026-10', '2026-12')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q4 (Okt-Des)</button>
-          <button onclick="setYtmRange('2026-01', 'CURRENT')" class="px-3 py-1.5 bg-blue-900 text-white rounded-lg text-xs font-extrabold transition-all cursor-pointer shadow-sm">YTD (Jan-Sekarang)</button>
+          <button onclick="setYtmRange('01', '03')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q1 (Jan-Mar)</button>
+          <button onclick="setYtmRange('04', '06')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q2 (Apr-Jun)</button>
+          <button onclick="setYtmRange('07', '09')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q3 (Jul-Sep)</button>
+          <button onclick="setYtmRange('10', '12')" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer">Q4 (Okt-Des)</button>
+          <button onclick="setYtmRange('01', 'CURRENT')" class="px-3 py-1.5 bg-blue-900 text-white rounded-lg text-xs font-extrabold transition-all cursor-pointer shadow-sm">YTD (Jan-Sekarang)</button>
         </div>
       </div>
 
@@ -2321,10 +2321,10 @@
           <div>
             <h3 class="text-base font-black text-slate-900 flex items-center">
               <i class="fa-solid fa-earth-asia text-blue-600 mr-2"></i>
-              <span>Peta Visual Pulau Bali — Sebaran CPUS & Populasi UIO 2026 per Kecamatan</span>
+              <span>Peta Visual Pulau Bali — Sebaran CPUS & Populasi UIO <span data-dynamic-year="cur">2026</span> per Kecamatan</span>
             </h3>
             <p class="text-xs text-slate-500 font-semibold mt-0.5">
-              Arahkan kursor atau klik titik Kecamatan di Peta Pulau Bali untuk melihat detail CPUS (Vs Last Month & Last Year) serta Penetrasi UIO 2026
+              Arahkan kursor atau klik titik Kecamatan di Peta Pulau Bali untuk melihat detail CPUS (Vs Last Month & Last Year) serta Penetrasi UIO <span data-dynamic-year="cur">2026</span>
             </p>
           </div>
 
@@ -2336,7 +2336,7 @@
               📊 Fokus Sebaran CPUS (57 Kec)
             </button>
             <button type="button" id="btn-bali-map-mode-uio" onclick="setBaliMapMode('uio')" class="px-3 py-1.5 rounded-lg text-xs font-black text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
-              🚗 Fokus UIO 2026 (Ring 1)
+              🚗 Fokus UIO <span data-dynamic-year="cur">2026</span> (Ring 1)
             </button>
           </div>
         </div>
@@ -2554,15 +2554,15 @@
           <div>
             <h3 class="text-base font-black text-slate-900 flex items-center">
               <i class="fa-solid fa-car-on text-emerald-600 mr-2"></i>
-              <span>Analisa Unit In Operation (UIO 2026) — Sudah Service di AT GYR vs Belum Service (YTD 2026)</span>
+              <span>Analisa Unit In Operation (UIO <span data-dynamic-year="cur">2026</span>) — Sudah Service di AT GYR vs Belum Service (YTD <span data-dynamic-year="cur">2026</span>)</span>
             </h3>
             <p class="text-xs text-slate-500 font-semibold mt-0.5">
-              Sumber: Sheet <span class="font-bold text-slate-700">UIO</span> (No. Rangka di <span class="font-bold text-emerald-700">Kolom J</span> & Kecamatan di <span class="font-bold text-emerald-700">Kolom O</span>) dicocokkan terhadap Kedatangan Service Tahun Berjalan <span class="font-bold text-blue-700">2026 (YTD)</span> per Kecamatan (Gianyar, Bangli, Klungkung)
+              Sumber: Sheet <span class="font-bold text-slate-700">UIO</span> (No. Rangka di <span class="font-bold text-emerald-700">Kolom J</span> & Kecamatan di <span class="font-bold text-emerald-700">Kolom O</span>) dicocokkan terhadap Kedatangan Service Tahun Berjalan <span class="font-bold text-blue-700"><span data-dynamic-year="cur">2026</span> (YTD)</span> per Kecamatan (Gianyar, Bangli, Klungkung)
             </p>
           </div>
           <div class="flex items-center space-x-2">
             <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black">
-              <i class="fa-solid fa-calendar-check mr-1"></i>Periode UIO: Tahun Berjalan 2026 (YTD)
+              <i class="fa-solid fa-calendar-check mr-1"></i>Periode UIO: Tahun Berjalan <span data-dynamic-year="cur">2026</span> (YTD)
             </span>
           </div>
         </div>
@@ -2576,7 +2576,7 @@
         <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
           <button type="button" id="btn-toggle-kec-uio" onclick="toggleKecamatanTable('uio')" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs flex items-center space-x-2 transition-all cursor-pointer shadow-sm">
             <i id="icon-toggle-kec-uio" class="fa-solid fa-chevron-right text-emerald-600 transition-transform"></i>
-            <span>Tabel Detail Penetrasi UIO 2026 per Kecamatan (Gianyar, Bangli, Klungkung — 15 Kecamatan)</span>
+            <span>Tabel Detail Penetrasi UIO <span data-dynamic-year="cur">2026</span> per Kecamatan (Gianyar, Bangli, Klungkung — 15 Kecamatan)</span>
             <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px]">Klik Buka/Tutup</span>
           </button>
         </div>
@@ -2589,8 +2589,8 @@
                 <th class="py-3 px-3 text-center w-10">No</th>
                 <th class="py-3 px-3">Kabupaten</th>
                 <th class="py-3 px-3">Kecamatan UIO (Kolom O)</th>
-                <th class="py-3 px-3 text-right bg-slate-800">Total UIO 2026 (Kolom J)</th>
-                <th class="py-3 px-3 text-right bg-emerald-900/60">Sudah Service di AT GYR (YTD 2026)</th>
+                <th class="py-3 px-3 text-right bg-slate-800">Total UIO <span data-dynamic-year="cur">2026</span> (Kolom J)</th>
+                <th class="py-3 px-3 text-right bg-emerald-900/60">Sudah Service di AT GYR (YTD <span data-dynamic-year="cur">2026</span>)</th>
                 <th class="py-3 px-3 text-right bg-rose-900/60">Belum Service (Potensi Pasar)</th>
                 <th class="py-3 px-3 text-center w-56">Penetrasi Service (%)</th>
               </tr>
@@ -2683,7 +2683,7 @@
                 <span>Re-akuisisi Unit Dormant</span>
               </div>
               <p class="text-[11px] text-slate-200 mt-1.5 leading-relaxed">
-                Target blast pesan personal WhatsApp dengan promo check-up gratis / diskon jasa untuk unit UIO yang belum pernah servis di 2026.
+                Target blast pesan personal WhatsApp dengan promo check-up gratis / diskon jasa untuk unit UIO yang belum pernah servis di <span data-dynamic-year="cur">2026</span>.
               </p>
             </div>
             <div id="potensi-action-dormant-badge" class="mt-2 text-[11px] font-black text-rose-300">
@@ -2770,7 +2770,7 @@
             <div>
               <div class="flex items-center space-x-2">
                 <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">Tracking Frekuensi CPUS per VIN</h2>
-                <span class="px-2.5 py-0.5 text-[10px] font-black bg-amber-400 text-slate-950 rounded-full shadow-sm">Multi-Tahun (2025 - 2026)</span>
+                <span class="px-2.5 py-0.5 text-[10px] font-black bg-amber-400 text-slate-950 rounded-full shadow-sm">Multi-Tahun (<span data-dynamic-year="range">2025 - 2026</span>)</span>
               </div>
               <p class="text-xs text-indigo-200 font-medium mt-0.5">
                 Hitung berapa kali 1 No. Rangka (VIN) masuk servis CPUS (SBE, GRP, OIL) dalam 1 tahun / rentang tanggal custom, riwayat WO, dan sebaran loyalitas unit UIO.
@@ -3023,12 +3023,12 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
     <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 font-bold flex flex-wrap justify-between items-center gap-2">
-      <div>Dashboard Pencapaian AT GYR &copy; 2026 &bull; Data Terhubung ke Google Sheets API</div>
+      <div>Dashboard Pencapaian AT GYR &copy; <span data-dynamic-year="cur">2026</span> &bull; Data Terhubung ke Google Sheets API</div>
       <div class="text-amber-600 font-extrabold">Desain by MDP</div>
     </div>
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261126_vin_cpus"></script>
+  <script src="js/app.js?v=20261205_evergreen"></script>
 </body>
 </html>

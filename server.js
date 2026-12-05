@@ -614,7 +614,7 @@ function parseKpiTeknisiSheet(csvText) {
     const r = rows[i];
     const colB = (r[1] || '').trim();
     const colC = (r[2] || '').trim();
-    if (colB.includes('OKTOBER') || colB.includes('2026') || colB.includes('2025')) {
+    if (/20\d{2}/.test(colB) || colB.toUpperCase().includes('OKTOBER')) {
       if (!colB.toUpperCase().includes('KPI')) periode = colB;
     }
     const grpCandidate = colC.toUpperCase().startsWith('GROUP') || colC.toUpperCase() === 'THS' || colC.toUpperCase() === 'PDS'
