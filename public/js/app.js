@@ -105,34 +105,98 @@ function buildStandard12Months(year) {
 
 let STANDARD_12_MONTHS = buildStandard12Months(new Date().getFullYear());
 
-function getActiveYear() {
+// Cache O(1) agar getActiveYear, getDefaultRunningMonth, & getJobsForMonth instan (tidak scan ulang puluhan ribu baris)
+let _cachedJobsRef = null;
+let _cachedPrevJobsRef = null;
+let _cachedActiveYear = null;
+let _cachedDefaultRunningMonth = null;
+let _jobsMainByMonth = new Map();
+let _jobsPrevByMonth = new Map();
+
+function ensureAppDataCaches() {
+  const mainArr = (appData && appData.jobHistory) ? appData.jobHistory : null;
+  const prevArr = (appData && appData.jobHistory2025) ? appData.jobHistory2025 : null;
+  if (_cachedJobsRef === mainArr && _cachedPrevJobsRef === prevArr && _cachedActiveYear !== null) {
+    return;
+  }
+
+  _cachedJobsRef = mainArr;
+  _cachedPrevJobsRef = prevArr;
+  _jobsMainByMonth = new Map();
+  _jobsPrevByMonth = new Map();
+
   let maxYear = 0;
-  if (appData && appData.jobHistory && appData.jobHistory.length > 0) {
-    for (const j of appData.jobHistory) {
-      if (j.invDate && j.invDate.length >= 4) {
-        const y = parseInt(j.invDate.substring(0, 4), 10);
-        if (y >= 2020 && y <= 2100 && y > maxYear) maxYear = y;
+  let latestYm = '';
+
+  if (mainArr && mainArr.length > 0) {
+    for (let i = 0; i < mainArr.length; i++) {
+      const j = mainArr[i];
+      const inv = j && j.invDate;
+      if (!inv || inv.length < 7) continue;
+      const ym = inv.substring(0, 7);
+      let bucket = _jobsMainByMonth.get(ym);
+      if (!bucket) {
+        bucket = [];
+        _jobsMainByMonth.set(ym, bucket);
       }
+      bucket.push(j);
+      if (ym > latestYm) latestYm = ym;
+      const y = parseInt(inv.substring(0, 4), 10);
+      if (y >= 2020 && y <= 2100 && y > maxYear) maxYear = y;
     }
   }
+
+  if (prevArr && prevArr.length > 0) {
+    for (let i = 0; i < prevArr.length; i++) {
+      const j = prevArr[i];
+      const inv = j && j.invDate;
+      if (!inv || inv.length < 7) continue;
+      const ym = inv.substring(0, 7);
+      let bucket = _jobsPrevByMonth.get(ym);
+      if (!bucket) {
+        bucket = [];
+        _jobsPrevByMonth.set(ym, bucket);
+      }
+      bucket.push(j);
+    }
+  }
+
   if (!maxYear && appData && appData.bookings && appData.bookings.length > 0) {
-    for (const b of appData.bookings) {
-      if (b.arrivalDate && b.arrivalDate.length >= 4) {
-        const y = parseInt(b.arrivalDate.substring(0, 4), 10);
+    for (let i = 0; i < appData.bookings.length; i++) {
+      const ad = appData.bookings[i] && appData.bookings[i].arrivalDate;
+      if (ad && ad.length >= 4) {
+        const y = parseInt(ad.substring(0, 4), 10);
         if (y >= 2020 && y <= 2100 && y > maxYear) maxYear = y;
       }
     }
   }
-  return maxYear || new Date().getFullYear();
+
+  const now = new Date();
+  _cachedActiveYear = maxYear || now.getFullYear();
+
+  const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  if (_jobsMainByMonth.has(curYm)) {
+    _cachedDefaultRunningMonth = curYm;
+  } else if (latestYm) {
+    _cachedDefaultRunningMonth = latestYm;
+  } else {
+    _cachedDefaultRunningMonth = `${_cachedActiveYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
 }
 
-// Helper lintas tahun: ambil data job untuk bulan YYYY-MM tertentu
+function getActiveYear() {
+  ensureAppDataCaches();
+  return _cachedActiveYear;
+}
+
+// Helper lintas tahun O(1): ambil data job untuk bulan YYYY-MM tertentu
 // Otomatis mengecek Sheet Utama dulu, lalu fallback ke Sheet Pembanding (misal Jan 2027 vs Des 2026)
 function getJobsForMonth(ym) {
   if (!ym || !appData) return [];
-  const mainJobs = (appData.jobHistory || []).filter(j => j.invDate && j.invDate.startsWith(ym));
-  if (mainJobs.length > 0) return mainJobs;
-  return (appData.jobHistory2025 || []).filter(j => j.invDate && j.invDate.startsWith(ym));
+  ensureAppDataCaches();
+  const mainJobs = _jobsMainByMonth.get(ym);
+  if (mainJobs && mainJobs.length > 0) return mainJobs;
+  return _jobsPrevByMonth.get(ym) || [];
 }
 
 function changeDashboardFont(fontKey) {
@@ -216,25 +280,8 @@ async function loadDashboardData() {
 }
 
 function getDefaultRunningMonth() {
-  const activeYear = getActiveYear();
-  if (appData && appData.jobHistory && appData.jobHistory.length > 0) {
-    const now = new Date();
-    const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    const hasCur = appData.jobHistory.some(j => j.invDate && j.invDate.startsWith(curYm));
-    if (hasCur) return curYm;
-
-    // Current month has no data, pick latest month that has records
-    const monthsWithData = new Set();
-    appData.jobHistory.forEach(j => {
-      if (j.invDate && j.invDate.length >= 7) {
-        monthsWithData.add(j.invDate.substring(0, 7));
-      }
-    });
-    const sorted = Array.from(monthsWithData).sort().reverse();
-    if (sorted.length > 0) return sorted[0];
-  }
-  const now = new Date();
-  return `${activeYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  ensureAppDataCaches();
+  return _cachedDefaultRunningMonth;
 }
 
 function getPreviousMonthCode(ym) {
@@ -639,16 +686,29 @@ function isSunday(ym, day) {
   return d.getDay() === 0;
 }
 
+const _redDateCache = new Map();
+const _monthHokCache = new Map();
+
 function isRedDate(ym, day) {
   if (!ym || ym.length < 7) return false;
+  const cacheKey = `${ym}-${day}`;
+  if (_redDateCache.has(cacheKey)) return _redDateCache.get(cacheKey);
   const [yearStr, monthStr] = ym.split('-');
   const dayStr = String(day).padStart(2, '0');
   const dateStr = `${yearStr}-${monthStr}-${dayStr}`;
-  if (FIXED_ANNUAL_HOLIDAYS.has(`${monthStr}-${dayStr}`)) return true;
-  if (NATIONAL_HOLIDAYS.has(dateStr)) return true;
-  const yr = parseInt(yearStr, 10);
-  if (yr > 2030 && getDynamicChristianHolidaysForYear(yr).has(dateStr)) return true;
-  return isSunday(ym, day);
+  let isRed = false;
+  if (FIXED_ANNUAL_HOLIDAYS.has(`${monthStr}-${dayStr}`) || NATIONAL_HOLIDAYS.has(dateStr)) {
+    isRed = true;
+  } else {
+    const yr = parseInt(yearStr, 10);
+    if (yr > 2030 && getDynamicChristianHolidaysForYear(yr).has(dateStr)) {
+      isRed = true;
+    } else {
+      isRed = isSunday(ym, day);
+    }
+  }
+  _redDateCache.set(cacheKey, isRed);
+  return isRed;
 }
 
 // Bobot HOK Nasional:
@@ -674,8 +734,11 @@ function countWorkingDays(ym, startDay, endDay) {
 
 function getMonthTotalNationalHok(ym) {
   if (!ym || ym.length < 7) return 24.5;
+  if (_monthHokCache.has(ym)) return _monthHokCache.get(ym);
   const maxDays = getDaysInMonthString(ym);
-  return countWorkingDays(ym, 1, maxDays);
+  const total = countWorkingDays(ym, 1, maxDays);
+  _monthHokCache.set(ym, total);
+  return total;
 }
 
 // Pembagian 5 Minggu Berdasarkan Struktur Kalender Nyata (Senin s/d Minggu):

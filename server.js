@@ -1092,12 +1092,14 @@ const handleRequest = async (req, res) => {
 
   if (pathname === '/api/data' && req.method === 'GET') {
     try {
-      const [bookingCsv, jobCsv, stoCsv, job2025Csv, uioCsv] = await Promise.all([
+      const [bookingCsv, jobCsv, stoCsv, job2025Csv, uioCsv, wipLive, kpiLive] = await Promise.all([
         getSheetData(GID_BOOKING, 'sheet_booking.csv'),
         getSheetData(GID_JOB_HISTORY, 'sheet_job_history.csv'),
         getSheetData(GID_STO, 'sheet_sto.csv'),
         getSheetData(GID_JOB_HISTORY_2025, 'sheet_job_history_2025.csv'),
-        getSheetByName('UIO', 'sheet_uio.csv')
+        getSheetByName('UIO', 'sheet_uio.csv'),
+        fetchWipFromSheet().catch(() => null),
+        getLiveKpiTeknisiData().catch(() => null)
       ]);
 
       const bookingRows = parseCSV(bookingCsv);
@@ -1150,11 +1152,11 @@ const handleRequest = async (req, res) => {
         targets = JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
       }
 
-      const wip = (await fetchWipFromSheet()) || {};
+      const wip = wipLive || {};
 
       const sto = parseStoSheet(stoCsv);
 
-      let kpiTeknisi = await getLiveKpiTeknisiData();
+      let kpiTeknisi = kpiLive;
       if (!kpiTeknisi || !kpiTeknisi.groups || kpiTeknisi.groups.length === 0) {
         const kpiPath = path.join(DATA_DIR, 'kpi_teknisi.json');
         if (fs.existsSync(kpiPath)) {
