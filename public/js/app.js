@@ -11379,9 +11379,11 @@ async function ensureSmartKpiDataLoaded() {
   return null;
 }
 
-// Dynamically calculates and renders the Best FO and Best Teknisi Spotlight
+// Dynamically calculates and renders Best & Need Improvement (FO & Teknisi) Spotlight
 function updateSmartKpiBestLeaders(kpi) {
-  if (!kpi || !kpi.groups) return { bestFoId: null, bestTechId: null };
+  if (!kpi || !kpi.groups) {
+    return { bestFoId: null, bestTechId: null, needImpFoId: null, needImpTechId: null };
+  }
 
   let bestFoId = null;
   let bestFoName = '-';
@@ -11389,12 +11391,28 @@ function updateSmartKpiBestLeaders(kpi) {
   let bestFoJam = 0;
   let bestFoOmset = 0;
 
+  let needImpFoId = null;
+  let needImpFoName = '-';
+  let needImpFoAchPct = Infinity;
+  let needImpFoJam = Infinity;
+  let needImpFoOmset = 0;
+
   let bestTechId = null;
   let bestTechName = '-';
   let bestTechAchPct = -1;
-  let bestTechJam = 0;
+  let bestTechJam = -1;
   let bestTechOmset = 0;
   let bestTechGrpName = '';
+
+  let needImpTechId = null;
+  let needImpTechName = '-';
+  let needImpTechAchPct = Infinity;
+  let needImpTechJam = Infinity;
+  let needImpTechOmset = 0;
+  let needImpTechGrpName = '';
+
+  let eligibleFoCount = 0;
+  let eligibleTechCount = 0;
 
   kpi.groups.forEach(grp => {
     const isPds = grp.id === 'grp-pds' || (grp.name || '').toUpperCase().includes('PDS') || grp.isPds;
@@ -11410,8 +11428,9 @@ function updateSmartKpiBestLeaders(kpi) {
       gAktJam += tAktJam;
       gAktOmset += tAktOmset;
 
-      if (!isPds || tTargetJam > 0) {
-        const tAch = tTargetJam > 0 ? (tAktJam / tTargetJam) * 100 : 0;
+      if (!isPds && tTargetJam > 0) {
+        eligibleTechCount++;
+        const tAch = (tAktJam / tTargetJam) * 100;
         if (tAktJam > bestTechJam || (tAktJam === bestTechJam && tAch > bestTechAchPct)) {
           bestTechJam = tAktJam;
           bestTechAchPct = Math.round(tAch);
@@ -11420,10 +11439,19 @@ function updateSmartKpiBestLeaders(kpi) {
           bestTechName = t.name;
           bestTechGrpName = grp.name;
         }
+        if (tAktJam < needImpTechJam || (tAktJam === needImpTechJam && tAch < needImpTechAchPct)) {
+          needImpTechJam = tAktJam;
+          needImpTechAchPct = Math.round(tAch);
+          needImpTechOmset = tAktOmset;
+          needImpTechId = t.id;
+          needImpTechName = t.name;
+          needImpTechGrpName = grp.name;
+        }
       }
     });
 
     if (!isPds && gTargetJam > 0) {
+      eligibleFoCount++;
       const gAch = (gAktJam / gTargetJam) * 100;
       if (gAch > bestFoAchPct || (Math.round(gAch) === Math.round(bestFoAchPct) && gAktJam > bestFoJam)) {
         bestFoAchPct = Math.round(gAch);
@@ -11432,8 +11460,33 @@ function updateSmartKpiBestLeaders(kpi) {
         bestFoId = grp.id;
         bestFoName = grp.name;
       }
+      if (gAch < needImpFoAchPct || (Math.round(gAch) === Math.round(needImpFoAchPct) && gAktJam < needImpFoJam)) {
+        needImpFoAchPct = Math.round(gAch);
+        needImpFoJam = Number(gAktJam.toFixed(1));
+        needImpFoOmset = gAktOmset;
+        needImpFoId = grp.id;
+        needImpFoName = grp.name;
+      }
     }
   });
+
+  if (eligibleFoCount < 2 || needImpFoId === bestFoId) {
+    needImpFoId = null;
+    needImpFoName = '-';
+    needImpFoAchPct = 0;
+    needImpFoJam = 0;
+    needImpFoOmset = 0;
+  }
+  if (eligibleTechCount < 2 || needImpTechId === bestTechId) {
+    needImpTechId = null;
+    needImpTechName = '-';
+    needImpTechAchPct = 0;
+    needImpTechJam = 0;
+    needImpTechOmset = 0;
+    needImpTechGrpName = '';
+  }
+  if (bestFoAchPct < 0) bestFoAchPct = 0;
+  if (bestTechJam < 0) { bestTechJam = 0; bestTechAchPct = 0; }
 
   const elFoName = document.getElementById('smartKpiBestFoName');
   const elFoStats = document.getElementById('smartKpiBestFoStats');
@@ -11449,16 +11502,43 @@ function updateSmartKpiBestLeaders(kpi) {
   if (elTechStats) elTechStats.textContent = `${bestTechGrpName} • ${bestTechJam} Jam • ${formatKpiRp(bestTechOmset)}`;
   if (elTechPct) elTechPct.textContent = `${bestTechAchPct}% Ach`;
 
-  return { 
-    bestFoId, 
-    bestFoName, 
-    bestFoJam, 
-    bestFoAchPct, 
-    bestTechId, 
-    bestTechName, 
-    bestTechJam, 
-    bestTechAchPct, 
-    bestTechGrpName 
+  const elNeedFoName = document.getElementById('smartKpiNeedFoName');
+  const elNeedFoStats = document.getElementById('smartKpiNeedFoStats');
+  const elNeedFoPct = document.getElementById('smartKpiNeedFoPct');
+  if (elNeedFoName) elNeedFoName.textContent = needImpFoName;
+  if (elNeedFoStats) elNeedFoStats.textContent = needImpFoId ? `Jam: ${needImpFoJam} Jam • Omset: ${formatKpiRp(needImpFoOmset)}` : '-';
+  if (elNeedFoPct) elNeedFoPct.textContent = needImpFoId ? `${needImpFoAchPct}% Ach` : '-';
+
+  const elNeedTechName = document.getElementById('smartKpiNeedTechName');
+  const elNeedTechStats = document.getElementById('smartKpiNeedTechStats');
+  const elNeedTechPct = document.getElementById('smartKpiNeedTechPct');
+  if (elNeedTechName) elNeedTechName.textContent = needImpTechName;
+  if (elNeedTechStats) elNeedTechStats.textContent = needImpTechId ? `${needImpTechGrpName} • ${needImpTechJam} Jam • ${formatKpiRp(needImpTechOmset)}` : '-';
+  if (elNeedTechPct) elNeedTechPct.textContent = needImpTechId ? `${needImpTechAchPct}% Ach` : '-';
+
+  return {
+    bestFoId,
+    bestFoName,
+    bestFoJam,
+    bestFoOmset,
+    bestFoAchPct,
+    bestTechId,
+    bestTechName,
+    bestTechJam,
+    bestTechOmset,
+    bestTechAchPct,
+    bestTechGrpName,
+    needImpFoId,
+    needImpFoName,
+    needImpFoJam,
+    needImpFoOmset,
+    needImpFoAchPct,
+    needImpTechId,
+    needImpTechName,
+    needImpTechJam,
+    needImpTechOmset,
+    needImpTechAchPct,
+    needImpTechGrpName
   };
 }
 
@@ -11518,11 +11598,16 @@ async function renderSmartKpiView() {
   (kpi.groups || []).forEach(grp => {
     const isPdsGroup = grp.id === 'grp-pds' || (grp.name || '').toUpperCase().includes('PDS') || grp.isPds;
     const isBestFo = grp.id === leaders.bestFoId;
+    const isNeedImpFo = grp.id === leaders.needImpFoId;
     const bestFoBadge = isBestFo ? `
       <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-amber-400 text-slate-950 ml-2 shadow-xs">
         <i class="fa-solid fa-crown mr-1 text-[9px] text-amber-900"></i>BEST FO
       </span>
-    ` : '';
+    ` : (isNeedImpFo ? `
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white ml-2 shadow-xs" title="Foreman Perlu Peningkatan Periode Ini">
+        <i class="fa-solid fa-triangle-exclamation mr-1 text-[9px] text-amber-200"></i>NEED IMPROVEMENT FO
+      </span>
+    ` : '');
 
     let sectionHtml = `
       <tr class="bg-slate-100/90 text-slate-800 font-black text-xs border-y-2 border-slate-300">
@@ -11583,11 +11668,16 @@ async function renderSmartKpiView() {
       const atOmsetBadge = atOmsetPct >= 80 ? 'bg-emerald-100 text-emerald-800' : (atOmsetPct >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
 
       const isBestTech = t.id === leaders.bestTechId;
+      const isNeedImpTech = t.id === leaders.needImpTechId;
       const bestTechBadge = isBestTech ? `
         <span class="inline-flex items-center ml-2 px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-slate-950 shadow-xs flex-shrink-0" title="Teknisi Terbaik Periode Ini">
           <i class="fa-solid fa-crown mr-1 text-[8.5px] text-amber-900"></i>BEST TEKNISI
         </span>
-      ` : '';
+      ` : (isNeedImpTech ? `
+        <span class="inline-flex items-center ml-2 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-600 text-white shadow-xs flex-shrink-0" title="Teknisi Perlu Peningkatan Periode Ini">
+          <i class="fa-solid fa-triangle-exclamation mr-1 text-[8.5px] text-amber-200"></i>NEED IMPROVEMENT TECHNICIAN
+        </span>
+      ` : '');
 
       sectionHtml += `
         <tr class="hover:bg-amber-50/40 transition-colors" data-smart-grp="${grp.id}" data-smart-tech="${t.id}">
@@ -12553,7 +12643,10 @@ async function exportSmartKpiToPdf(format = 'pdf') {
     (kpi.groups || []).forEach(grp => {
       const isPdsGroup = grp.id === 'grp-pds' || (grp.name || '').toUpperCase().includes('PDS') || grp.isPds;
       const isBestFo = grp.id === leaders.bestFoId;
-      const bestFoBadge = isBestFo ? `<span style="display:inline-block; margin-left:6px; background:#fbbf24; color:#0f172a; font-weight:800; font-size:9px; padding:1px 6px; border-radius:4px;">👑 BEST FO</span>` : '';
+      const isNeedImpFo = grp.id === leaders.needImpFoId;
+      const bestFoBadge = isBestFo
+        ? `<span style="display:inline-block; margin-left:6px; background:#fbbf24; color:#0f172a; font-weight:800; font-size:9px; padding:1px 6px; border-radius:4px;">👑 BEST FO</span>`
+        : (isNeedImpFo ? `<span style="display:inline-block; margin-left:6px; background:#e11d48; color:#ffffff; font-weight:800; font-size:9px; padding:1px 6px; border-radius:4px;">⚠ NEED IMPROVEMENT FO</span>` : '');
 
       let sec = `
         <tr style="background:#f1f5f9; border-top:1.5px solid #cbd5e1; border-bottom:1.5px solid #cbd5e1;">
@@ -12611,7 +12704,10 @@ async function exportSmartKpiToPdf(format = 'pdf') {
         const atOmsetStyle = atOmsetPct >= 80 ? 'background:#d1fae5; color:#065f46;' : (atOmsetPct >= 60 ? 'background:#fef3c7; color:#92400e;' : 'background:#ffe4e6; color:#9f1239;');
 
         const isBestTech = t.id === leaders.bestTechId;
-        const bestTechBadge = isBestTech ? `<span style="display:inline-block; margin-left:6px; background:#fbbf24; color:#0f172a; font-weight:800; font-size:8.5px; padding:1px 5px; border-radius:4px;">⭐ BEST TEKNISI</span>` : '';
+        const isNeedImpTech = t.id === leaders.needImpTechId;
+        const bestTechBadge = isBestTech
+          ? `<span style="display:inline-block; margin-left:6px; background:#fbbf24; color:#0f172a; font-weight:800; font-size:8.5px; padding:1px 5px; border-radius:4px;">⭐ BEST TEKNISI</span>`
+          : (isNeedImpTech ? `<span style="display:inline-block; margin-left:6px; background:#e11d48; color:#ffffff; font-weight:800; font-size:8.5px; padding:1px 5px; border-radius:4px;">⚠ NEED IMPROVEMENT TECHNICIAN</span>` : '');
 
         sec += `
           <tr>
@@ -12733,29 +12829,53 @@ async function exportSmartKpiToPdf(format = 'pdf') {
         </div>
       </div>
 
-      <!-- Spotlight Best FO & Best Teknisi Summary Bar -->
-      <div style="display:flex; gap:10px; margin-bottom:12px;">
-        <div style="flex:1; background:#fffbeb; border:1.5px solid #f59e0b; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+      <!-- Spotlight Best & Need Improvement Summary Bar -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <div style="background:#fffbeb; border:1.5px solid #f59e0b; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <div style="font-size:9px; font-weight:800; color:#b45309; text-transform:uppercase; letter-spacing:0.02em;">🏆 FOREMAN TERBAIK (BEST FO)</div>
-            <div style="font-size:12px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.bestFoName}</div>
-            <div style="font-size:9.5px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.bestFoJam} Jam &bull; Omset: ${formatKpiRp(leaders.bestFoOmset)}</div>
+            <div style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.bestFoName}</div>
+            <div style="font-size:9px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.bestFoJam} Jam &bull; Omset: ${formatKpiRp(leaders.bestFoOmset)}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:9px; font-weight:700; color:#92400e; text-transform:uppercase;">Pencapaian</div>
-            <div style="font-size:14px; font-weight:800; color:#b45309;">${leaders.bestFoAchPct}%</div>
+            <div style="font-size:8.5px; font-weight:700; color:#92400e; text-transform:uppercase;">Pencapaian</div>
+            <div style="font-size:13.5px; font-weight:800; color:#b45309;">${leaders.bestFoAchPct}%</div>
           </div>
         </div>
 
-        <div style="flex:1; background:#ecfdf5; border:1.5px solid #10b981; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:#ecfdf5; border:1.5px solid #10b981; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <div style="font-size:9px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.02em;">⭐ TEKNISI TERBAIK (BEST TEKNISI)</div>
-            <div style="font-size:12px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.bestTechName} <span style="font-size:9.5px; color:#047857;">(${leaders.bestTechGrpName})</span></div>
-            <div style="font-size:9.5px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.bestTechJam} Jam &bull; Omset: ${formatKpiRp(leaders.bestTechOmset)}</div>
+            <div style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.bestTechName} <span style="font-size:9px; color:#047857;">(${leaders.bestTechGrpName})</span></div>
+            <div style="font-size:9px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.bestTechJam} Jam &bull; Omset: ${formatKpiRp(leaders.bestTechOmset)}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:9px; font-weight:700; color:#065f46; text-transform:uppercase;">Pencapaian</div>
-            <div style="font-size:14px; font-weight:800; color:#047857;">${leaders.bestTechAchPct}%</div>
+            <div style="font-size:8.5px; font-weight:700; color:#065f46; text-transform:uppercase;">Pencapaian</div>
+            <div style="font-size:13.5px; font-weight:800; color:#047857;">${leaders.bestTechAchPct}%</div>
+          </div>
+        </div>
+
+        <div style="background:#fff1f2; border:1.5px solid #e11d48; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:9px; font-weight:800; color:#be123c; text-transform:uppercase; letter-spacing:0.02em;">⚠ NEED IMPROVEMENT FO</div>
+            <div style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.needImpFoName || '-'}</div>
+            <div style="font-size:9px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.needImpFoJam || 0} Jam &bull; Omset: ${formatKpiRp(leaders.needImpFoOmset || 0)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:8.5px; font-weight:700; color:#9f1239; text-transform:uppercase;">Pencapaian</div>
+            <div style="font-size:13.5px; font-weight:800; color:#be123c;">${leaders.needImpFoAchPct || 0}%</div>
+          </div>
+        </div>
+
+        <div style="background:#fff7ed; border:1.5px solid #ea580c; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:9px; font-weight:800; color:#c2410c; text-transform:uppercase; letter-spacing:0.02em;">⚠ NEED IMPROVEMENT TECHNICIAN</div>
+            <div style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.needImpTechName || '-'} <span style="font-size:9px; color:#c2410c;">${leaders.needImpTechGrpName ? '(' + leaders.needImpTechGrpName + ')' : ''}</span></div>
+            <div style="font-size:9px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.needImpTechJam || 0} Jam &bull; Omset: ${formatKpiRp(leaders.needImpTechOmset || 0)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:8.5px; font-weight:700; color:#9a3412; text-transform:uppercase;">Pencapaian</div>
+            <div style="font-size:13.5px; font-weight:800; color:#c2410c;">${leaders.needImpTechAchPct || 0}%</div>
           </div>
         </div>
       </div>
