@@ -11415,7 +11415,9 @@ function updateSmartKpiBestLeaders(kpi) {
   let eligibleTechCount = 0;
 
   kpi.groups.forEach(grp => {
-    const isPds = grp.id === 'grp-pds' || (grp.name || '').toUpperCase().includes('PDS') || grp.isPds;
+    const grpUpper = (grp.name || '').toUpperCase().trim();
+    const isPds = grp.id === 'grp-pds' || grpUpper.includes('PDS') || grp.isPds;
+    const isThs = grp.id === 'grp-ths' || grpUpper === 'THS' || grpUpper.startsWith('THS ');
     let gTargetJam = 0;
     let gAktJam = 0;
     let gAktOmset = 0;
@@ -11450,7 +11452,7 @@ function updateSmartKpiBestLeaders(kpi) {
       }
     });
 
-    if (!isPds && gTargetJam > 0) {
+    if (!isPds && !isThs && gTargetJam > 0) {
       eligibleFoCount++;
       const gAch = (gAktJam / gTargetJam) * 100;
       if (gAch > bestFoAchPct || (Math.round(gAch) === Math.round(bestFoAchPct) && gAktJam > bestFoJam)) {
@@ -11604,8 +11606,8 @@ async function renderSmartKpiView() {
         <i class="fa-solid fa-crown mr-1 text-[9px] text-amber-900"></i>BEST FO
       </span>
     ` : (isNeedImpFo ? `
-      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white ml-2 shadow-xs" title="Foreman Perlu Peningkatan Periode Ini">
-        <i class="fa-solid fa-triangle-exclamation mr-1 text-[9px] text-amber-200"></i>NEED IMPROVEMENT FO
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white ml-2 shadow-xs" title="Foreman Pencapaian Terendah Periode Ini">
+        <i class="fa-solid fa-triangle-exclamation mr-1 text-[9px] text-amber-200"></i>LOWEST FO
       </span>
     ` : '');
 
@@ -11674,8 +11676,8 @@ async function renderSmartKpiView() {
           <i class="fa-solid fa-crown mr-1 text-[8.5px] text-amber-900"></i>BEST TEKNISI
         </span>
       ` : (isNeedImpTech ? `
-        <span class="inline-flex items-center ml-2 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-600 text-white shadow-xs flex-shrink-0" title="Teknisi Perlu Peningkatan Periode Ini">
-          <i class="fa-solid fa-triangle-exclamation mr-1 text-[8.5px] text-amber-200"></i>NEED IMPROVEMENT TECHNICIAN
+        <span class="inline-flex items-center ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-600 text-white shadow-xs flex-shrink-0 whitespace-nowrap" title="Teknisi Pencapaian Terendah Periode Ini">
+          <i class="fa-solid fa-triangle-exclamation mr-1 text-[8.5px] text-amber-200"></i>LOWEST TECH
         </span>
       ` : '');
 
@@ -11683,8 +11685,8 @@ async function renderSmartKpiView() {
         <tr class="hover:bg-amber-50/40 transition-colors" data-smart-grp="${grp.id}" data-smart-tech="${t.id}">
           <td class="p-1.5 text-center font-bold text-slate-500 border border-slate-200">${t.no || (idx + 1)}</td>
           <td class="p-1 border border-slate-200">
-            <div class="flex items-center justify-between">
-              <input type="text" class="w-full px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-slate-300 focus:border-amber-500 rounded font-black text-slate-800 uppercase focus:outline-none" data-field="name" value="${t.name || ''}" oninput="handleSmartKpiInput('${grp.id}', '${t.id}', 'name', this.value)">
+            <div class="flex items-center justify-between gap-1">
+              <input type="text" class="w-full min-w-[165px] px-2 py-1 bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-slate-300 focus:border-amber-500 rounded font-black text-slate-800 uppercase focus:outline-none" data-field="name" value="${t.name || ''}" oninput="handleSmartKpiInput('${grp.id}', '${t.id}', 'name', this.value)">
               ${bestTechBadge}
             </div>
           </td>
@@ -12646,7 +12648,7 @@ async function exportSmartKpiToPdf(format = 'pdf') {
       const isNeedImpFo = grp.id === leaders.needImpFoId;
       const bestFoBadge = isBestFo
         ? `<span style="display:inline-block; margin-left:6px; background:#fbbf24; color:#0f172a; font-weight:800; font-size:9px; padding:1px 6px; border-radius:4px;">👑 BEST FO</span>`
-        : (isNeedImpFo ? `<span style="display:inline-block; margin-left:6px; background:#e11d48; color:#ffffff; font-weight:800; font-size:9px; padding:1px 6px; border-radius:4px;">⚠ NEED IMPROVEMENT FO</span>` : '');
+        : (isNeedImpFo ? `<span style="display:inline-block; margin-left:6px; background:#e11d48; color:#ffffff; font-weight:800; font-size:9px; padding:1px 6px; border-radius:4px;">⚠ LOWEST FO</span>` : '');
 
       let sec = `
         <tr style="background:#f1f5f9; border-top:1.5px solid #cbd5e1; border-bottom:1.5px solid #cbd5e1;">
@@ -12707,7 +12709,7 @@ async function exportSmartKpiToPdf(format = 'pdf') {
         const isNeedImpTech = t.id === leaders.needImpTechId;
         const bestTechBadge = isBestTech
           ? `<span style="display:inline-block; margin-left:6px; background:#fbbf24; color:#0f172a; font-weight:800; font-size:8.5px; padding:1px 5px; border-radius:4px;">⭐ BEST TEKNISI</span>`
-          : (isNeedImpTech ? `<span style="display:inline-block; margin-left:6px; background:#e11d48; color:#ffffff; font-weight:800; font-size:8.5px; padding:1px 5px; border-radius:4px;">⚠ NEED IMPROVEMENT TECHNICIAN</span>` : '');
+          : (isNeedImpTech ? `<span style="display:inline-block; margin-left:6px; background:#e11d48; color:#ffffff; font-weight:800; font-size:8.5px; padding:1px 5px; border-radius:4px;">⚠ LOWEST TECH</span>` : '');
 
         sec += `
           <tr>
@@ -12857,7 +12859,7 @@ async function exportSmartKpiToPdf(format = 'pdf') {
 
         <div style="background:#fff1f2; border:1.5px solid #e11d48; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <div style="font-size:9px; font-weight:800; color:#be123c; text-transform:uppercase; letter-spacing:0.02em;">⚠ NEED IMPROVEMENT FO</div>
+            <div style="font-size:9px; font-weight:800; color:#be123c; text-transform:uppercase; letter-spacing:0.02em;">⚠ LOWEST FO</div>
             <div style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.needImpFoName || '-'}</div>
             <div style="font-size:9px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.needImpFoJam || 0} Jam &bull; Omset: ${formatKpiRp(leaders.needImpFoOmset || 0)}</div>
           </div>
@@ -12869,7 +12871,7 @@ async function exportSmartKpiToPdf(format = 'pdf') {
 
         <div style="background:#fff7ed; border:1.5px solid #ea580c; padding:7px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <div style="font-size:9px; font-weight:800; color:#c2410c; text-transform:uppercase; letter-spacing:0.02em;">⚠ NEED IMPROVEMENT TECHNICIAN</div>
+            <div style="font-size:9px; font-weight:800; color:#c2410c; text-transform:uppercase; letter-spacing:0.02em;">⚠ LOWEST TECH</div>
             <div style="font-size:11.5px; font-weight:800; color:#0f172a; margin-top:2px;">${leaders.needImpTechName || '-'} <span style="font-size:9px; color:#c2410c;">${leaders.needImpTechGrpName ? '(' + leaders.needImpTechGrpName + ')' : ''}</span></div>
             <div style="font-size:9px; font-weight:700; color:#64748b; margin-top:1px;">Jam: ${leaders.needImpTechJam || 0} Jam &bull; Omset: ${formatKpiRp(leaders.needImpTechOmset || 0)}</div>
           </div>
