@@ -15633,24 +15633,48 @@ function toggleSbeSheetConfigPanel(forceState) {
   panel.classList.toggle('hidden', !shouldShow);
 }
 
-function saveSbeMonthlyLinks() {
+async function saveSbeMonthlyLinks() {
   const sheetIn = document.getElementById('sbe-cfg-sheet-url');
   const whIn = document.getElementById('sbe-cfg-webhook-url');
   const statusEl = document.getElementById('sbe-cfg-status');
   const sheetUrl = (sheetIn?.value || '').trim();
-  const webhookUrl = (whIn?.value || '').trim();
+  const webhookUrl = (whIn?.value || '').trim() || SBE_DEFAULT_WEBHOOK_URL;
 
   if (!sheetUrl || !sheetUrl.includes('docs.google.com/spreadsheets/d/')) {
     alert('Format Link Google Spreadsheet tidak valid! Pastikan menyalin URL lengkap Google Sheets.');
     return;
   }
+
   localStorage.setItem('gyr_sbe_sheet_url', sheetUrl);
-  if (webhookUrl) localStorage.setItem('gyr_sbe_webhook_url', webhookUrl);
+  localStorage.setItem('gyr_sbe_webhook_url', webhookUrl);
+  if (statusEl) statusEl.textContent = '⏳ Menyimpan ke Cloud Master untuk semua MRA...';
+
+  let cloudOk = false;
+  let cloudMsg = '';
+  try {
+    const res = await fetch(`${SBE_DEFAULT_BASE_URL}/api/master-config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sheetUrl, masterScriptUrl: webhookUrl })
+    });
+    const json = await res.json();
+    if (json && json.ok && json.savedToCloud) {
+      cloudOk = true;
+      cloudMsg = json.message || '';
+    } else {
+      cloudMsg = json?.error || '';
+    }
+  } catch (err) {
+    cloudMsg = err.message;
+  }
+
   syncSbeConfigInputs();
   reloadSbeOilFunnelingFrame();
   if (statusEl) {
-    statusEl.textContent = '✅ Link Spreadsheet & Webhook bulan berjalan berhasil disimpan dan diterapkan!';
-    setTimeout(() => { statusEl.textContent = ''; }, 5000);
+    statusEl.textContent = cloudOk
+      ? '✅ Tersimpan ke Cloud Master! Semua HP/laptop MRA (PONI & RINI) otomatis pindah ke sheet bulan baru.'
+      : `⚠️ Diterapkan di browser ini (${cloudMsg || 'pastikan Master Apps Script sudah dideploy 1x'}).`;
+    setTimeout(() => { statusEl.textContent = ''; }, 8000);
   }
 }
 
