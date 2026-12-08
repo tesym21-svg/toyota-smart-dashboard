@@ -15568,25 +15568,30 @@ function reloadAccuCareFrame() {
 // ============================================================================
 const SBE_DEFAULT_BASE_URL = 'https://sbe-oil-funneling-app-xb1l.vercel.app';
 const SBE_DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1WLIefjzJjN7twi6yPQEHXfMadBBaccXvvvTRUQJ4Vyk/edit?usp=sharing';
-const SBE_DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzHNyxp7tyw0QyWJIQzkgNxyD1PgxXg2xXXs5lSMydx5RSvxc0v5DLBSOWMBDs79DZFSw/exec';
+const SBE_DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby7_8pSV2OV6CyyACQCEZMYRm5bn__eVNPmq7NJbDpq2qxF7pIOua7N3Kqc6lD3os-4eQ/exec';
+const SBE_LEGACY_WEBHOOK_ID = 'AKfycbzHNyxp7tyw0QyWJIQzkgNxyD1PgxXg2xXXs5lSMydx5RSvxc0v5DLBSOWMBDs79DZFSw';
 let _sbeOilFunnelingLoaded = false;
 
 function getSbeSavedLinks() {
   const sheetUrl = (localStorage.getItem('gyr_sbe_sheet_url') || '').trim() || SBE_DEFAULT_SHEET_URL;
-  const webhookUrl = (localStorage.getItem('gyr_sbe_webhook_url') || '').trim() || SBE_DEFAULT_WEBHOOK_URL;
-  return { sheetUrl, webhookUrl };
+  let savedWh = (localStorage.getItem('gyr_sbe_webhook_url') || '').trim();
+  if (!savedWh || savedWh.includes(SBE_LEGACY_WEBHOOK_ID)) {
+    savedWh = SBE_DEFAULT_WEBHOOK_URL;
+    localStorage.setItem('gyr_sbe_webhook_url', savedWh);
+  }
+  return { sheetUrl, webhookUrl: savedWh };
 }
 
-function buildSbeIframeUrl(forceBust = false) {
-  const { sheetUrl, webhookUrl } = getSbeSavedLinks();
+function buildSbeIframeUrl(forceBust = false, explicitSheetUrl = '') {
+  const { webhookUrl } = getSbeSavedLinks();
   const params = new URLSearchParams();
-  params.set('sheetUrl', sheetUrl);
+  if (explicitSheetUrl) params.set('sheetUrl', explicitSheetUrl);
   params.set('webhookUrl', webhookUrl);
   if (forceBust) params.set('t', String(Date.now()));
   return `${SBE_DEFAULT_BASE_URL}?${params.toString()}`;
 }
 
-function syncSbeConfigInputs() {
+async function syncSbeConfigInputs() {
   const { sheetUrl, webhookUrl } = getSbeSavedLinks();
   const sheetIn = document.getElementById('sbe-cfg-sheet-url');
   const whIn = document.getElementById('sbe-cfg-webhook-url');
@@ -15594,6 +15599,19 @@ function syncSbeConfigInputs() {
   if (sheetIn) sheetIn.value = sheetUrl;
   if (whIn) whIn.value = webhookUrl;
   if (fsLink) fsLink.href = buildSbeIframeUrl(false);
+
+  // Pull active monthly spreadsheet from Cloud Master so Dashboard AT GYR always reflects latest cloud link
+  try {
+    const res = await fetch(`${SBE_DEFAULT_BASE_URL}/api/master-config?masterUrl=${encodeURIComponent(webhookUrl)}`);
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.ok && json.fromCloud && json.sheetUrl) {
+        localStorage.setItem('gyr_sbe_sheet_url', json.sheetUrl);
+        if (sheetIn) sheetIn.value = json.sheetUrl;
+        if (fsLink) fsLink.href = buildSbeIframeUrl(false);
+      }
+    }
+  } catch (_) {}
 }
 
 function renderSbeOilFunnelingTab() {
@@ -15616,12 +15634,12 @@ function onSbeOilFunnelingFrameLoaded() {
   }
 }
 
-function reloadSbeOilFunnelingFrame() {
+function reloadSbeOilFunnelingFrame(explicitSheetUrl = '') {
   const frame = document.getElementById('sbe-oil-funneling-frame');
   const loader = document.getElementById('sbe-oil-funneling-loader');
   if (!frame) return;
   if (loader) loader.classList.remove('hidden');
-  frame.setAttribute('src', buildSbeIframeUrl(true));
+  frame.setAttribute('src', buildSbeIframeUrl(true, explicitSheetUrl));
   _sbeOilFunnelingLoaded = true;
 }
 
@@ -15669,7 +15687,7 @@ async function saveSbeMonthlyLinks() {
   }
 
   syncSbeConfigInputs();
-  reloadSbeOilFunnelingFrame();
+  reloadSbeOilFunnelingFrame(sheetUrl);
   if (statusEl) {
     statusEl.textContent = cloudOk
       ? '✅ Tersimpan ke Cloud Master! Semua HP/laptop MRA (PONI & RINI) otomatis pindah ke sheet bulan baru.'
