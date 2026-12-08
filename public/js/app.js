@@ -495,6 +495,7 @@ const TAB_LABELS = {
   'part-predictive': 'Part Predictive',
   'at-gyr-remind': 'AT GYR REMIND',
   'accu-care': 'Accu Care',
+  'sbe-oil-funneling': 'SBE Oil Funneling',
   'daily-report': 'Laporan Harian WA',
   'wip': 'WIP',
   'tcare': 'Analisa T-Care',
@@ -631,6 +632,8 @@ function updateDashboardView() {
     renderAtGyrRemindTab();
   } else if (currentTab === 'accu-care') {
     renderAccuCareTab();
+  } else if (currentTab === 'sbe-oil-funneling') {
+    renderSbeOilFunnelingTab();
   }
 }
 
@@ -15558,6 +15561,109 @@ function reloadAccuCareFrame() {
   const base = frame.getAttribute('data-src') || '/accucare/';
   frame.setAttribute('src', `${base}?t=${Date.now()}`);
   _accuCareLoaded = true;
+}
+
+// ============================================================================
+// TAB: SBE OIL FUNNELING (LAZY-LOADED + MONTHLY SPREADSHEET & WEBHOOK UPDATER)
+// ============================================================================
+const SBE_DEFAULT_BASE_URL = 'https://sbe-oil-funneling-app-xb1l.vercel.app';
+const SBE_DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1WLIefjzJjN7twi6yPQEHXfMadBBaccXvvvTRUQJ4Vyk/edit?usp=sharing';
+const SBE_DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzHNyxp7tyw0QyWJIQzkgNxyD1PgxXg2xXXs5lSMydx5RSvxc0v5DLBSOWMBDs79DZFSw/exec';
+let _sbeOilFunnelingLoaded = false;
+
+function getSbeSavedLinks() {
+  const sheetUrl = (localStorage.getItem('gyr_sbe_sheet_url') || '').trim() || SBE_DEFAULT_SHEET_URL;
+  const webhookUrl = (localStorage.getItem('gyr_sbe_webhook_url') || '').trim() || SBE_DEFAULT_WEBHOOK_URL;
+  return { sheetUrl, webhookUrl };
+}
+
+function buildSbeIframeUrl(forceBust = false) {
+  const { sheetUrl, webhookUrl } = getSbeSavedLinks();
+  const params = new URLSearchParams();
+  params.set('sheetUrl', sheetUrl);
+  params.set('webhookUrl', webhookUrl);
+  if (forceBust) params.set('t', String(Date.now()));
+  return `${SBE_DEFAULT_BASE_URL}?${params.toString()}`;
+}
+
+function syncSbeConfigInputs() {
+  const { sheetUrl, webhookUrl } = getSbeSavedLinks();
+  const sheetIn = document.getElementById('sbe-cfg-sheet-url');
+  const whIn = document.getElementById('sbe-cfg-webhook-url');
+  const fsLink = document.getElementById('sbe-oil-fullscreen-link');
+  if (sheetIn) sheetIn.value = sheetUrl;
+  if (whIn) whIn.value = webhookUrl;
+  if (fsLink) fsLink.href = buildSbeIframeUrl(false);
+}
+
+function renderSbeOilFunnelingTab() {
+  syncSbeConfigInputs();
+  const frame = document.getElementById('sbe-oil-funneling-frame');
+  const loader = document.getElementById('sbe-oil-funneling-loader');
+  if (!frame) return;
+  if (!_sbeOilFunnelingLoaded || !frame.getAttribute('src')) {
+    if (loader) loader.classList.remove('hidden');
+    frame.setAttribute('src', buildSbeIframeUrl(false));
+    _sbeOilFunnelingLoaded = true;
+  }
+}
+
+function onSbeOilFunnelingFrameLoaded() {
+  const frame = document.getElementById('sbe-oil-funneling-frame');
+  const loader = document.getElementById('sbe-oil-funneling-loader');
+  if (frame && frame.getAttribute('src') && loader) {
+    loader.classList.add('hidden');
+  }
+}
+
+function reloadSbeOilFunnelingFrame() {
+  const frame = document.getElementById('sbe-oil-funneling-frame');
+  const loader = document.getElementById('sbe-oil-funneling-loader');
+  if (!frame) return;
+  if (loader) loader.classList.remove('hidden');
+  frame.setAttribute('src', buildSbeIframeUrl(true));
+  _sbeOilFunnelingLoaded = true;
+}
+
+function toggleSbeSheetConfigPanel(forceState) {
+  const panel = document.getElementById('sbe-sheet-config-panel');
+  if (!panel) return;
+  syncSbeConfigInputs();
+  const shouldShow = forceState !== undefined ? forceState : panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', !shouldShow);
+}
+
+function saveSbeMonthlyLinks() {
+  const sheetIn = document.getElementById('sbe-cfg-sheet-url');
+  const whIn = document.getElementById('sbe-cfg-webhook-url');
+  const statusEl = document.getElementById('sbe-cfg-status');
+  const sheetUrl = (sheetIn?.value || '').trim();
+  const webhookUrl = (whIn?.value || '').trim();
+
+  if (!sheetUrl || !sheetUrl.includes('docs.google.com/spreadsheets/d/')) {
+    alert('Format Link Google Spreadsheet tidak valid! Pastikan menyalin URL lengkap Google Sheets.');
+    return;
+  }
+  localStorage.setItem('gyr_sbe_sheet_url', sheetUrl);
+  if (webhookUrl) localStorage.setItem('gyr_sbe_webhook_url', webhookUrl);
+  syncSbeConfigInputs();
+  reloadSbeOilFunnelingFrame();
+  if (statusEl) {
+    statusEl.textContent = '✅ Link Spreadsheet & Webhook bulan berjalan berhasil disimpan dan diterapkan!';
+    setTimeout(() => { statusEl.textContent = ''; }, 5000);
+  }
+}
+
+function resetSbeMonthlyLinks() {
+  localStorage.removeItem('gyr_sbe_sheet_url');
+  localStorage.removeItem('gyr_sbe_webhook_url');
+  syncSbeConfigInputs();
+  reloadSbeOilFunnelingFrame();
+  const statusEl = document.getElementById('sbe-cfg-status');
+  if (statusEl) {
+    statusEl.textContent = '↩️ Dikembalikan ke Link Spreadsheet & Webhook default.';
+    setTimeout(() => { statusEl.textContent = ''; }, 4000);
+  }
 }
 
 
