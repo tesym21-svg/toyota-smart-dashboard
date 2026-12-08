@@ -92,31 +92,26 @@
       <button onclick="switchTab('retensi'); toggleSidebar(false);" id="drawer-tab-retensi" class="drawer-nav-btn">
         <i class="fa-solid fa-arrows-rotate w-6 text-center text-base"></i>
         <span>Retensi</span>
-        <span class="ml-auto bg-emerald-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
       </button>
 
       <button onclick="switchTab('part-predictive'); toggleSidebar(false);" id="drawer-tab-part-predictive" class="drawer-nav-btn">
         <i class="fa-solid fa-gears w-6 text-center text-base"></i>
         <span>Part Predictive</span>
-        <span class="ml-auto bg-cyan-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
       </button>
 
       <button onclick="switchTab('at-gyr-remind'); toggleSidebar(false);" id="drawer-tab-at-gyr-remind" class="drawer-nav-btn">
         <i class="fa-solid fa-bell w-6 text-center text-base"></i>
         <span>AT GYR REMIND</span>
-        <span class="ml-auto bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
       </button>
 
       <button onclick="switchTab('accu-care'); toggleSidebar(false);" id="drawer-tab-accu-care" class="drawer-nav-btn">
         <i class="fa-solid fa-car-battery w-6 text-center text-base"></i>
         <span>Accu Care</span>
-        <span class="ml-auto bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
       </button>
 
       <button onclick="switchTab('sbe-oil-funneling'); toggleSidebar(false);" id="drawer-tab-sbe-oil-funneling" class="drawer-nav-btn">
         <i class="fa-solid fa-filter-circle-dollar w-6 text-center text-base"></i>
-        <span>SBE Oil Funneling</span>
-        <span class="ml-auto bg-purple-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
+        <span>POTENSI FU</span>
       </button>
 
       <button onclick="switchTab('daily-report'); toggleSidebar(false);" id="drawer-tab-daily-report" class="drawer-nav-btn">
@@ -163,7 +158,6 @@
       <button onclick="switchTab('vin-cpus'); toggleSidebar(false);" id="drawer-tab-vin-cpus" class="drawer-nav-btn">
         <i class="fa-solid fa-car-tunnel w-6 text-center text-base"></i>
         <span>Tracking CPUS per VIN</span>
-        <span class="ml-auto bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
       </button>
 
       <button onclick="switchTab('target-editor'); toggleSidebar(false);" id="drawer-tab-target-editor" class="drawer-nav-btn">
@@ -3654,7 +3648,7 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base sm:text-lg font-black tracking-tight text-white">SBE Oil Funneling</h2>
+              <h2 class="text-base sm:text-lg font-black tracking-tight text-white">POTENSI FU</h2>
               <span class="px-2 py-0.5 text-[10px] font-black bg-emerald-400 text-slate-950 rounded-full">Realtime Read &amp; Write Google Sheets</span>
             </div>
             <p class="text-[11px] text-purple-100/90 font-medium">
@@ -3684,7 +3678,7 @@
           <div>
             <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
               <i class="fa-solid fa-file-excel text-emerald-600"></i>
-              <span>Pengaturan Link Spreadsheet &amp; Webhook Bulanan (SBE Oil Funneling)</span>
+              <span>Pengaturan Link Spreadsheet &amp; Webhook Bulanan (POTENSI FU)</span>
             </h3>
             <p class="text-[11px] text-slate-500 font-medium mt-0.5">
               Ganti link di sini setiap bulan berjalan (atau dari menu <strong>Settings</strong> di dalam aplikasi). Perubahan otomatis diterapkan untuk Read &amp; Write.
@@ -3712,7 +3706,7 @@
             </button>
             <button onclick="saveSbeMonthlyLinks()" type="button" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>Simpan &amp; Terapkan ke SBE Oil Funneling</span>
+              <span>Simpan &amp; Terapkan ke POTENSI FU</span>
             </button>
           </div>
         </div>
@@ -3724,7 +3718,7 @@
           <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
             <i class="fa-solid fa-spinner fa-spin"></i>
           </div>
-          <div class="text-sm font-black text-slate-900">Membuka SBE Oil Funneling...</div>
+          <div class="text-sm font-black text-slate-900">Membuka POTENSI FU...</div>
           <p class="text-xs text-slate-500 font-medium">Menghubungkan ke Workstation MRA Funneling &amp; Google Spreadsheet bulan berjalan.</p>
         </div>
         <iframe
@@ -3748,7 +3742,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261208_sbefunnel"></script>
-  <script src="js/part-predictive.js?v=20261208_sbefunnel"></script>
+  <script src="js/app.js?v=20261208_potensifu"></script>
+  <script src="js/part-predictive.js?v=20261208_potensifu"></script>
 </body>
 </html>

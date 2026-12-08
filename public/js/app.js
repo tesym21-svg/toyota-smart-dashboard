@@ -495,7 +495,7 @@ const TAB_LABELS = {
   'part-predictive': 'Part Predictive',
   'at-gyr-remind': 'AT GYR REMIND',
   'accu-care': 'Accu Care',
-  'sbe-oil-funneling': 'SBE Oil Funneling',
+  'sbe-oil-funneling': 'POTENSI FU',
   'daily-report': 'Laporan Harian WA',
   'wip': 'WIP',
   'tcare': 'Analisa T-Care',
