@@ -494,6 +494,7 @@ const TAB_LABELS = {
   'retensi': 'Retensi SA & Workshop',
   'part-predictive': 'Part Predictive',
   'at-gyr-remind': 'AT GYR REMIND',
+  'accu-care': 'Accu Care',
   'daily-report': 'Laporan Harian WA',
   'wip': 'WIP',
   'tcare': 'Analisa T-Care',
@@ -628,6 +629,8 @@ function updateDashboardView() {
     if (typeof renderPartPredictiveTab === 'function') renderPartPredictiveTab();
   } else if (currentTab === 'at-gyr-remind') {
     renderAtGyrRemindTab();
+  } else if (currentTab === 'accu-care') {
+    renderAccuCareTab();
   }
 }
 
@@ -15521,6 +15524,40 @@ function reloadAtGyrRemindFrame() {
   const base = frame.getAttribute('data-src') || '/remind/';
   frame.setAttribute('src', `${base}?t=${Date.now()}`);
   _atGyrRemindLoaded = true;
+}
+
+// ============================================================================
+// TAB: ACCU CARE (LAZY-LOADED SUB-APP EMBED)
+// ============================================================================
+let _accuCareLoaded = false;
+
+function renderAccuCareTab() {
+  const frame = document.getElementById('accu-care-frame');
+  const loader = document.getElementById('accu-care-loader');
+  if (!frame) return;
+  if (!_accuCareLoaded || !frame.getAttribute('src')) {
+    if (loader) loader.classList.remove('hidden');
+    frame.setAttribute('src', frame.getAttribute('data-src') || '/accucare/');
+    _accuCareLoaded = true;
+  }
+}
+
+function onAccuCareFrameLoaded() {
+  const frame = document.getElementById('accu-care-frame');
+  const loader = document.getElementById('accu-care-loader');
+  if (frame && frame.getAttribute('src') && loader) {
+    loader.classList.add('hidden');
+  }
+}
+
+function reloadAccuCareFrame() {
+  const frame = document.getElementById('accu-care-frame');
+  const loader = document.getElementById('accu-care-loader');
+  if (!frame) return;
+  if (loader) loader.classList.remove('hidden');
+  const base = frame.getAttribute('data-src') || '/accucare/';
+  frame.setAttribute('src', `${base}?t=${Date.now()}`);
+  _accuCareLoaded = true;
 }
 
 

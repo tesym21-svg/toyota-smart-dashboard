@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1791859123367,
+    "nopol": "DK-1234-TES",
+    "sa": "RUDI",
+    "fo": "WAH",
+    "teknisi": "ASP",
+    "repairType": "SBE",
+    "keluhan": "cuci tidak bersih di bagian pintu bagasi",
+    "actionPlan": "penggantian dan penambahan lap karena lap yang basah tidak mampu membersihkan dan ngeringkan pintu",
+    "dueDate": "Thu Oct 15 2026 10:41:00 GMT+0800 (Central Indonesia Time)",
+    "status": "Dalam Proses",
+    "createdAt": "10/13/2026 10:38:43",
+    "updatedAt": "10/19/2026 10:56:17"
+  }
+]

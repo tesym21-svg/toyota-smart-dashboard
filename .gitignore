@@ -6,3 +6,6 @@ remind/data/wa_auth/
 remind/data/baileys_auth/
 remind/data/config.json
 remind/data/logs.json
+accucare/uploads/
+accucare/data/runtime_accu_records.json
+accucare/data/options.json

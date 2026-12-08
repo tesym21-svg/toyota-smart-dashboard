@@ -47,6 +47,15 @@ function getRemindApp() {
   return _remindAppInstance;
 }
 
+// Lazy-loader for ACCU CARE sub-app (zero startup cost until opened)
+let _accucareAppInstance = null;
+function getAccucareApp() {
+  if (!_accucareAppInstance) {
+    _accucareAppInstance = require('./accucare/accucareApp');
+  }
+  return _accucareAppInstance;
+}
+
 async function fetchPartPredictiveData(forceRefresh = false) {
   const now = Date.now();
   if (!forceRefresh && partPredictiveCache && (now - partPredictiveCacheAt) < PART_PREDICTIVE_CACHE_TTL_MS) {
@@ -456,6 +465,11 @@ const mimeTypes = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
+  '.gs': 'text/plain; charset=utf-8',
   '.ico': 'image/x-icon'
 };
 
@@ -1528,15 +1542,36 @@ const handleRequest = async (req, res) => {
     }
   }
 
-  // Redirect /remind -> /remind/ so relative assets resolve properly
+  // ACCU CARE Sub-App API proxy (/api/accucare/* -> /api/*)
+  if (pathname === '/api/accucare' || pathname.startsWith('/api/accucare/')) {
+    try {
+      const accucareApp = getAccucareApp();
+      req.url = req.url.replace(/^\/api\/accucare/, '/api');
+      return accucareApp(req, res);
+    } catch (err) {
+      console.error('[ACCU CARE] Route error:', err);
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
+  }
+
+  // Redirect /remind -> /remind/ and /accucare -> /accucare/ so relative assets resolve properly
   if (pathname === '/remind') {
     res.writeHead(302, { Location: '/remind/' });
     res.end();
     return;
   }
+  if (pathname === '/accucare') {
+    res.writeHead(302, { Location: '/accucare/' });
+    res.end();
+    return;
+  }
 
   // Serve static files
-  let relPath = pathname === '/' ? 'index.html' : (pathname === '/remind/' ? 'remind/index.html' : pathname);
+  let relPath = pathname === '/'
+    ? 'index.html'
+    : (pathname === '/remind/' ? 'remind/index.html' : (pathname === '/accucare/' ? 'accucare/index.html' : pathname));
   let filePath = path.join(PUBLIC_DIR, relPath);
   const ext = path.extname(filePath).toLowerCase();
   const contentType = mimeTypes[ext] || 'application/octet-stream';

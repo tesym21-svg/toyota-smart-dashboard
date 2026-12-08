@@ -1,0 +1,5082 @@
+[
+  {
+    "id": 1794462322607,
+    "timestamp": "Fri Dec 11 2026 13:45:22 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1725-ACJ",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794458143752,
+    "timestamp": "Fri Dec 11 2026 12:35:43 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1086-KG",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794454567958,
+    "timestamp": "Fri Dec 11 2026 11:36:07 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1894-PO",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "MAP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794454566913,
+    "timestamp": "Fri Dec 11 2026 11:36:06 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1894-PO",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "MAP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794450380667,
+    "timestamp": "Fri Dec 11 2026 10:26:20 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1990-UP",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794449111341,
+    "timestamp": "Fri Dec 11 2026 10:05:11 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1154-LX",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794445309625,
+    "timestamp": "Fri Dec 11 2026 09:01:49 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1662-FBU",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794442649314,
+    "timestamp": "Fri Dec 11 2026 08:17:29 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1407-LT",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795590836964,
+    "timestamp": "11/25/2026 15:13:56",
+    "nopol": "DK-1910-KF",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795590674821,
+    "timestamp": "11/25/2026 15:11:14",
+    "nopol": "DK-1375-ACB",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795588704342,
+    "timestamp": "11/25/2026 14:38:24",
+    "nopol": "DK-1676-KJ",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795580089180,
+    "timestamp": "11/25/2026 12:14:49",
+    "nopol": "DK-1011-KR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795580087822,
+    "timestamp": "11/25/2026 12:14:47",
+    "nopol": "DK-1011-KR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795580075386,
+    "timestamp": "11/25/2026 12:14:35",
+    "nopol": "DK-1011-KR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795567656134,
+    "timestamp": "11/25/2026 08:47:36",
+    "nopol": "DK-1602-KK",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795409363802,
+    "timestamp": "11/23/2026 12:49:23",
+    "nopol": "DK-1808-ACH",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795408641239,
+    "timestamp": "11/23/2026 12:37:21",
+    "nopol": "DK-1702-SY",
+    "hasil": "Good Recharge",
+    "sa": "WBN",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795407141856,
+    "timestamp": "11/23/2026 12:12:21",
+    "nopol": "DK-1550-PL",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795236551839,
+    "timestamp": "11/21/2026 12:49:11",
+    "nopol": "DK-1603-FCU",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "DWP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795231346488,
+    "timestamp": "11/21/2026 11:22:26",
+    "nopol": "DK-1052-LE",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795231291429,
+    "timestamp": "11/21/2026 11:21:31",
+    "nopol": "DK-1052-LE",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795230166971,
+    "timestamp": "11/21/2026 11:02:46",
+    "nopol": "DK-1430-KO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795228379274,
+    "timestamp": "11/21/2026 10:32:59",
+    "nopol": "DK-1237-FCI",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795227836030,
+    "timestamp": "11/21/2026 10:23:55",
+    "nopol": "DK-1064-MA",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795149248630,
+    "timestamp": "11/20/2026 12:34:08",
+    "nopol": "DK-1185-LX",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795148260315,
+    "timestamp": "11/20/2026 12:17:40",
+    "nopol": "DK-1747-LS",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795144765997,
+    "timestamp": "11/20/2026 11:19:25",
+    "nopol": "DK-53-M",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "WPA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795143217490,
+    "timestamp": "11/20/2026 10:53:37",
+    "nopol": "DK-1569-SZ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795139298677,
+    "timestamp": "11/20/2026 09:48:18",
+    "nopol": "DK-1417-SE",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795137545131,
+    "timestamp": "11/20/2026 09:19:05",
+    "nopol": "DK-1687-LK",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795137484452,
+    "timestamp": "11/20/2026 09:18:04",
+    "nopol": "L-1385-BQ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "WPA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795071099022,
+    "timestamp": "11/19/2026 14:51:38",
+    "nopol": "B-1623-BOX",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "DWP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795062224244,
+    "timestamp": "11/19/2026 12:23:44",
+    "nopol": "DK-191-L",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795061015313,
+    "timestamp": "11/19/2026 12:03:35",
+    "nopol": "DK-1851-PH",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1795053673873,
+    "timestamp": "11/19/2026 10:01:13",
+    "nopol": "DK-1894-KAF",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794987498174,
+    "timestamp": "11/18/2026 15:38:18",
+    "nopol": "DK-1913-LA",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794987419829,
+    "timestamp": "11/18/2026 15:36:59",
+    "nopol": "DK-1927-KAE",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794889423705,
+    "timestamp": "11/17/2026 12:23:43",
+    "nopol": "DK-1556-SY",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794881714150,
+    "timestamp": "11/17/2026 10:15:14",
+    "nopol": "DK-1150-ADZ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794809368947,
+    "timestamp": "11/16/2026 14:09:28",
+    "nopol": "DK-1634-KP",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794799713677,
+    "timestamp": "11/16/2026 11:28:33",
+    "nopol": "DK-1461-PP",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794795810695,
+    "timestamp": "11/16/2026 10:23:30",
+    "nopol": "DK-1844-KAC",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794643609028,
+    "timestamp": "11/14/2026 16:06:48",
+    "nopol": "DK-1616-IDR",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794635742166,
+    "timestamp": "11/14/2026 13:55:42",
+    "nopol": "DK-1089-FBX",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794630836680,
+    "timestamp": "11/14/2026 12:33:56",
+    "nopol": "DK-1866-KG",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794625050646,
+    "timestamp": "11/14/2026 10:57:30",
+    "nopol": "DK-1168-KH",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794370663970,
+    "timestamp": "Wed Nov 11 2026 12:17:43 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1389-KAD",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "WPA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794370594307,
+    "timestamp": "Wed Nov 11 2026 12:16:34 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1016-SX",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794369085910,
+    "timestamp": "Wed Nov 11 2026 11:51:25 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1344-MS",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794365500110,
+    "timestamp": "Wed Nov 11 2026 10:51:40 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1499-AK",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794362985421,
+    "timestamp": "Wed Nov 11 2026 10:09:45 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1205-FCV",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793417956321,
+    "timestamp": "10/31/2026 11:39:16",
+    "nopol": "DK-1635-KAA",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/1sdqfApTNe"
+  },
+  {
+    "id": 1793417601888,
+    "timestamp": "10/31/2026 11:33:21",
+    "nopol": "DK-1384-LD",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/gR6UPVKeMr"
+  },
+  {
+    "id": 1793355289414,
+    "timestamp": "10/30/2026 18:14:49",
+    "nopol": "DK-1603-FEG",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/Hioyb2yzQ5"
+  },
+  {
+    "id": 1793344759879,
+    "timestamp": "10/30/2026 15:19:19",
+    "nopol": "DK-1682-LA",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/gLtlN04iyz"
+  },
+  {
+    "id": 1793341950081,
+    "timestamp": "10/30/2026 14:32:30",
+    "nopol": "DK-1166-M",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/0O0aZ2qWmo"
+  },
+  {
+    "id": 1793329251279,
+    "timestamp": "10/30/2026 11:00:51",
+    "nopol": "DK-1915-KN",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/ouBWwc0R3I"
+  },
+  {
+    "id": 1793325213245,
+    "timestamp": "10/30/2026 09:53:33",
+    "nopol": "DK-1520-KD",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/gEC5ru6a3p"
+  },
+  {
+    "id": 1793319482673,
+    "timestamp": "10/30/2026 08:18:02",
+    "nopol": "DK-1264-M",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/7asK6opqyY"
+  },
+  {
+    "id": 1793252201867,
+    "timestamp": "10/29/2026 13:36:41",
+    "nopol": "DK-1175-AX",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "WAH (FO)",
+    "photoUrl": "https://bytebin.lucko.me/HgffCUMYDT"
+  },
+  {
+    "id": 1793250059470,
+    "timestamp": "10/29/2026 13:00:59",
+    "nopol": "DK-1769-PL",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/cqmuOe1Ks4"
+  },
+  {
+    "id": 1793247807500,
+    "timestamp": "10/29/2026 12:23:27",
+    "nopol": "DK-1581-KA",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/QSfH35nrBb"
+  },
+  {
+    "id": 1793247728621,
+    "timestamp": "10/29/2026 12:22:08",
+    "nopol": "DK-1581-KA",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/Jo5OyRoISF"
+  },
+  {
+    "id": 1793244363867,
+    "timestamp": "10/29/2026 11:26:03",
+    "nopol": "B-2005-JO",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "WAH (FO)",
+    "photoUrl": "https://bytebin.lucko.me/HnfFPspc7R"
+  },
+  {
+    "id": 1793244254450,
+    "timestamp": "10/29/2026 11:24:14",
+    "nopol": "DK-1733-KG",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "WAH (FO)",
+    "photoUrl": "https://bytebin.lucko.me/3QmqpLVzMl"
+  },
+  {
+    "id": 1793234567557,
+    "timestamp": "10/29/2026 08:42:47",
+    "nopol": "DK-1079-KAD",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793172784618,
+    "timestamp": "10/28/2026 15:33:04",
+    "nopol": "C-1-SJ-074171",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793168980093,
+    "timestamp": "10/28/2026 14:29:40",
+    "nopol": "DK-1187-KAB",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793166509955,
+    "timestamp": "10/28/2026 13:48:29",
+    "nopol": "DK-1673-FCI",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793164818850,
+    "timestamp": "10/28/2026 13:20:18",
+    "nopol": "DK-1627-KAE",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793158269805,
+    "timestamp": "10/28/2026 11:31:09",
+    "nopol": "DK-1900-FBW",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793156128945,
+    "timestamp": "10/28/2026 10:55:28",
+    "nopol": "DK-1458-FCI",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793156059810,
+    "timestamp": "10/28/2026 10:54:19",
+    "nopol": "DK-1458-FCI",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793154699008,
+    "timestamp": "10/28/2026 10:31:38",
+    "nopol": "DK-1960-LD",
+    "hasil": "Good Recharge",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793153998165,
+    "timestamp": "10/28/2026 10:19:58",
+    "nopol": "DK-1711-LY",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793151382822,
+    "timestamp": "10/28/2026 09:36:22",
+    "nopol": "DK-1709-FBZ",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793150321933,
+    "timestamp": "10/28/2026 09:18:41",
+    "nopol": "DK-1297-M",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793149663544,
+    "timestamp": "10/28/2026 09:07:43",
+    "nopol": "DK-1695-LE",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793147620658,
+    "timestamp": "10/28/2026 08:33:40",
+    "nopol": "DKA-1990-KM",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793147565768,
+    "timestamp": "10/28/2026 08:32:45",
+    "nopol": "DK-1990-KM",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793079062309,
+    "timestamp": "10/27/2026 13:31:02",
+    "nopol": "DK-1814-KAC",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "WPA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793078202071,
+    "timestamp": "10/27/2026 13:16:42",
+    "nopol": "DK-1368-KX",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "inputter": "",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793073463102,
+    "timestamp": "10/27/2026 11:57:43",
+    "nopol": "DK-1878-KAC",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793073332941,
+    "timestamp": "10/27/2026 11:55:32",
+    "nopol": "DK-1940-KI",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "WAH (FO)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793073016290,
+    "timestamp": "10/27/2026 11:50:16",
+    "nopol": "DK-1691-LF",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793070778775,
+    "timestamp": "10/27/2026 11:12:58",
+    "nopol": "DK-1249-MS",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793069460949,
+    "timestamp": "10/27/2026 10:51:00",
+    "nopol": "DK-1020-ABO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793067270471,
+    "timestamp": "10/27/2026 10:14:30",
+    "nopol": "DK-1786-LD",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793067063817,
+    "timestamp": "10/27/2026 10:11:03",
+    "nopol": "DK-1249-MS",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793067055326,
+    "timestamp": "10/27/2026 10:10:55",
+    "nopol": "DK-1249-MS",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793065536553,
+    "timestamp": "10/27/2026 09:45:36",
+    "nopol": "DK-1927-KO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793065492499,
+    "timestamp": "10/27/2026 09:44:52",
+    "nopol": "DK-1014-BK",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793065402791,
+    "timestamp": "10/27/2026 09:43:22",
+    "nopol": "DK-1898-PO",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793062912649,
+    "timestamp": "10/27/2026 09:01:52",
+    "nopol": "DK-1015-FCQ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793062164598,
+    "timestamp": "10/27/2026 08:49:24",
+    "nopol": "DK-1579-KB",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "PHW (FO)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792997475959,
+    "timestamp": "10/26/2026 14:51:15",
+    "nopol": "DK-1066-LO",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792992223195,
+    "timestamp": "10/26/2026 13:23:43",
+    "nopol": "DK-1867-KL",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792985865832,
+    "timestamp": "10/26/2026 11:37:45",
+    "nopol": "DK-1959-LY",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792978308054,
+    "timestamp": "10/26/2026 09:31:48",
+    "nopol": "DK-1710-KDP",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792907552904,
+    "timestamp": "10/25/2026 13:52:32",
+    "nopol": "DK-1383-PP",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792901341854,
+    "timestamp": "10/25/2026 12:09:01",
+    "nopol": "DK-1735-PN",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792899568855,
+    "timestamp": "10/25/2026 11:39:28",
+    "nopol": "DK-1071-MQ",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792898234270,
+    "timestamp": "10/25/2026 11:17:14",
+    "nopol": "DK-1644-QT",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "inputter": "MAP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792894988882,
+    "timestamp": "10/25/2026 10:23:08",
+    "nopol": "DK-1582-KE",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792894156578,
+    "timestamp": "10/25/2026 10:09:16",
+    "nopol": "DK-1283-FBT",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792824621487,
+    "timestamp": "10/24/2026 14:50:21",
+    "nopol": "DK-1124-SD",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792813519609,
+    "timestamp": "10/24/2026 11:45:19",
+    "nopol": "DK-1213-LL",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792811892274,
+    "timestamp": "10/24/2026 11:18:12",
+    "nopol": "DK-1026-KA",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792809188782,
+    "timestamp": "10/24/2026 10:33:08",
+    "nopol": "DK-1184-LF",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "MAP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792809066070,
+    "timestamp": "10/24/2026 10:31:06",
+    "nopol": "DK-1979-KAA",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792808657228,
+    "timestamp": "10/24/2026 10:24:17",
+    "nopol": "DK-1984-IB",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792803658954,
+    "timestamp": "10/24/2026 09:00:58",
+    "nopol": "DK-1970-LY",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792737103559,
+    "timestamp": "10/23/2026 14:31:43",
+    "nopol": "DK-1607-ABF",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792737095389,
+    "timestamp": "10/23/2026 14:31:35",
+    "nopol": "H-1187-PG",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "WAH (FO)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792732442897,
+    "timestamp": "10/23/2026 13:14:02",
+    "nopol": "DK-1954-KK",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "MAP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792730178684,
+    "timestamp": "10/23/2026 12:36:18",
+    "nopol": "DK-1398-LI",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792728033090,
+    "timestamp": "10/23/2026 12:00:33",
+    "nopol": "DK-1398-LI",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792727105775,
+    "timestamp": "10/23/2026 11:45:05",
+    "nopol": "DK-1716-KAF",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792727103397,
+    "timestamp": "10/23/2026 11:45:03",
+    "nopol": "DK-1716-KAF",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792725937698,
+    "timestamp": "10/23/2026 11:25:37",
+    "nopol": "DK-1954-KK",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792724390812,
+    "timestamp": "10/23/2026 10:59:50",
+    "nopol": "DK-1022-MA",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792724002522,
+    "timestamp": "10/23/2026 10:53:22",
+    "nopol": "DK-8123-KQ",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792723272922,
+    "timestamp": "10/23/2026 10:41:12",
+    "nopol": "DK-1093-MO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792722807997,
+    "timestamp": "10/23/2026 10:33:27",
+    "nopol": "DK-1022-MA",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792720957543,
+    "timestamp": "10/23/2026 10:02:37",
+    "nopol": "DK-1734-FCC",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792719523242,
+    "timestamp": "10/23/2026 09:38:43",
+    "nopol": "DK-1022-MA",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792718274461,
+    "timestamp": "10/23/2026 09:17:54",
+    "nopol": "DK-1680-ACU",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792717828773,
+    "timestamp": "10/23/2026 09:10:28",
+    "nopol": "DK-1105-MR",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792716320820,
+    "timestamp": "10/23/2026 08:45:20",
+    "nopol": "DK-1971-PO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792654898754,
+    "timestamp": "10/22/2026 15:41:38",
+    "nopol": "DK-1182-LZ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "MAP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792652808453,
+    "timestamp": "10/22/2026 15:06:48",
+    "nopol": "DK-1589-MO",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792640944023,
+    "timestamp": "10/22/2026 11:49:04",
+    "nopol": "F-1747-MU",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792640771546,
+    "timestamp": "10/22/2026 11:46:11",
+    "nopol": "DK-1963-FCO",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "WAH (FO)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792640610268,
+    "timestamp": "10/22/2026 11:43:30",
+    "nopol": "DK-1272-SD",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792640556803,
+    "timestamp": "10/22/2026 11:42:36",
+    "nopol": "DK-1588-PG",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "PHW (FO)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1792288650943,
+    "timestamp": "10/18/2026 09:57:30",
+    "nopol": "DK-1850-KF",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": "/uploads/accu_1792288650913_compressed.jpg"
+  },
+  {
+    "id": 1792286776360,
+    "timestamp": "10/18/2026 09:26:16",
+    "nopol": "DK-1351-PJ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": "/uploads/accu_1792286776331_compressed.jpg"
+  },
+  {
+    "id": 1792037453497,
+    "timestamp": "10/15/2026 12:10:53",
+    "nopol": "DK-1418-MS",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "WJY (FO)",
+    "photoUrl": "/uploads/accu_1792037453472_compressed.jpg"
+  },
+  {
+    "id": 1792036423695,
+    "timestamp": "10/15/2026 11:53:43",
+    "nopol": "XI-110132",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": "/uploads/accu_1792036423664_compressed.jpg"
+  },
+  {
+    "id": 1792033193082,
+    "timestamp": "10/15/2026 10:59:53",
+    "nopol": "DK-1809-LA",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": "/uploads/accu_1792033193081_compressed.jpg"
+  },
+  {
+    "id": 1791950133893,
+    "timestamp": "10/14/2026 11:55:33",
+    "nopol": "DK-1544-MJ",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "PHW (FO)",
+    "photoUrl": "/uploads/accu_1791950133892_compressed.jpg"
+  },
+  {
+    "id": 1791943581125,
+    "timestamp": "10/14/2026 10:06:21",
+    "nopol": "DK-1319-LL",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "PHW (FO)",
+    "photoUrl": "/uploads/accu_1791943581125_compressed.jpg"
+  },
+  {
+    "id": 1791942663718,
+    "timestamp": "10/14/2026 09:51:03",
+    "nopol": "DK-1097-PO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": "/uploads/accu_1791942663718_compressed.jpg"
+  },
+  {
+    "id": 1794278480881,
+    "timestamp": "Sun Oct 11 2026 10:41:20 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1719-KAA",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794189991390,
+    "timestamp": "Fri Sep 11 2026 10:06:31 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1062-KF",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616175,
+    "timestamp": "8/3/2026 8:22:23",
+    "nopol": "DAME",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1MRZBE_qzjLfhElR2O4SV5crtswBRqZ9x"
+  },
+  {
+    "id": 1791423616176,
+    "timestamp": "8/1/2026 12:30:28",
+    "nopol": "DK-1177-AM",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1NUpOEit7VLADTwVlk7V3laL02S4ZTAzB"
+  },
+  {
+    "id": 1791423616177,
+    "timestamp": "8/1/2026 11:15:12",
+    "nopol": "DK-1426-ACW",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=103BagkT9EfncGw-Wwn6mvw1EbotoVkrT"
+  },
+  {
+    "id": 1791423616178,
+    "timestamp": "8/1/2026 10:10:59",
+    "nopol": "DK-1588-KP",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1KYAPChrGTAO1otciGefROHalW4Py6-v9"
+  },
+  {
+    "id": 1791423616179,
+    "timestamp": "8/1/2026 9:01:22",
+    "nopol": "DK-1073-AEA",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=15wx_b_wj1XBnA7OMitR8o6RNjS1FgeM7"
+  },
+  {
+    "id": 1791423616180,
+    "timestamp": "7/31/2026 16:51:36",
+    "nopol": "DK-1687-KL",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1Sfihh-wjAxhGiYO6BWLETxhOCFG_TmBw"
+  },
+  {
+    "id": 1791423616181,
+    "timestamp": "7/31/2026 16:01:41",
+    "nopol": "DK-134-LI",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1piSx6uDMZ3CVGs0v_59elWm4rg7nN31w"
+  },
+  {
+    "id": 1791423616182,
+    "timestamp": "7/31/2026 15:11:50",
+    "nopol": "DK-8568-P",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=13symHaGj1w92vfzGqPstk1ffntkKZ0kk"
+  },
+  {
+    "id": 1791423616183,
+    "timestamp": "7/31/2026 14:56:28",
+    "nopol": "DK-1621-LX",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1neWkP8n62vPHuQt-D0pAtl6vsR_4j_sK"
+  },
+  {
+    "id": 1791423616184,
+    "timestamp": "7/31/2026 14:34:59",
+    "nopol": "DK-1032-LI",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1YurCCHOG9z4WP2EKe8zk5BQa_AcEhPr3"
+  },
+  {
+    "id": 1791423616185,
+    "timestamp": "7/31/2026 12:42:10",
+    "nopol": "DK-1204-PH",
+    "hasil": "Good Recharge",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1bdBbFp3h8cQg4saymsW8bsQWn_j_WnjZ"
+  },
+  {
+    "id": 1791423616186,
+    "timestamp": "7/31/2026 12:19:06",
+    "nopol": "DK-1908-IH",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1_Yv6QkIqOF7t3jQHBeLinkP5vGOdY8s1"
+  },
+  {
+    "id": 1791423616187,
+    "timestamp": "7/31/2026 12:18:23",
+    "nopol": "DK-1887-KK",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1z-Ccg1qF8EaAHsRzwJh9oWFDK1nTs31S"
+  },
+  {
+    "id": 1791423616188,
+    "timestamp": "7/31/2026 11:14:03",
+    "nopol": "DK-1581-FBD",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1LM0FzKED2y3aQldGrn0TFscbnb2yJ_Eg"
+  },
+  {
+    "id": 1791423616189,
+    "timestamp": "7/31/2026 10:17:21",
+    "nopol": "DK-1887-KK",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1gE9J8MlpwqVCA04Kt9kDwwOPKJUzZNAF"
+  },
+  {
+    "id": 1791423616190,
+    "timestamp": "7/31/2026 10:12:38",
+    "nopol": "DK-1588-KQ",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1Nnk-WEJnYeI-jwsM4p09sy5jZqEzNUZV"
+  },
+  {
+    "id": 1791423616191,
+    "timestamp": "7/31/2026 10:05:54",
+    "nopol": "DK-1497-AAC",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=19ajibf2vUAJDSMQ7t_SVKvpuBLhWvDMR"
+  },
+  {
+    "id": 1791423616192,
+    "timestamp": "7/31/2026 9:45:23",
+    "nopol": "DK-202-L",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1-o1FImsRQ2DF3Z0K7UZp1PjU6evd8KYx"
+  },
+  {
+    "id": 1791423616193,
+    "timestamp": "7/30/2026 13:20:59",
+    "nopol": "DK-1925-ACT",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1rsD3r4989_XZUjAp-WUVf1kT8QwLJPlG"
+  },
+  {
+    "id": 1791423616194,
+    "timestamp": "7/30/2026 13:14:31",
+    "nopol": "DFK-295-L",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1WnEME013TuJaPtWtt3GodR7welF3IaTO"
+  },
+  {
+    "id": 1791423616195,
+    "timestamp": "7/30/2026 12:46:34",
+    "nopol": "DK-1912-AU",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1s0oN8eBnK5YgNNaxVqjD1JB9dQdssJ3k"
+  },
+  {
+    "id": 1791423616196,
+    "timestamp": "7/30/2026 11:37:03",
+    "nopol": "DK-1911-KT",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1hHWRpL_JJOrfGGfg9ue76Nz_k05LaN9a"
+  },
+  {
+    "id": 1791423616197,
+    "timestamp": "7/30/2026 11:31:06",
+    "nopol": "DK-1667-SY",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=17MiOGqCYvVIWdZ9LHlzqBEWWzfazsqiE"
+  },
+  {
+    "id": 1791423616198,
+    "timestamp": "7/30/2026 11:28:02",
+    "nopol": "DK-7082-PN",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1ia8uTMISoYGcQdr-GH7HlUFHxk-aCdRD"
+  },
+  {
+    "id": 1791423616199,
+    "timestamp": "7/30/2026 10:52:40",
+    "nopol": "DK-1301-KL",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=19TN_AvMz4g4vI-doSBLUssQWpoKsWVaH"
+  },
+  {
+    "id": 1791423616200,
+    "timestamp": "7/30/2026 10:51:23",
+    "nopol": "DK-1434-KAD",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Q_KP6NkDlA6OhCiaqmaamic_qGR9E8-j"
+  },
+  {
+    "id": 1791423616201,
+    "timestamp": "7/30/2026 10:40:34",
+    "nopol": "DK-1494-KJ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1mPD80YkeykXerHeXV-G3-shmdhZTsuL7"
+  },
+  {
+    "id": 1791423616202,
+    "timestamp": "7/30/2026 10:25:44",
+    "nopol": "DK-1728-KAC",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1LxazqkgHWS05OasYC-kM8EAGvJn13xFA"
+  },
+  {
+    "id": 1791423616203,
+    "timestamp": "7/30/2026 9:45:42",
+    "nopol": "DK-1434-KAD",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Kvdr0gf4qXHkLwis8sfTzIjASPaHcO5X"
+  },
+  {
+    "id": 1791423616204,
+    "timestamp": "7/30/2026 8:49:34",
+    "nopol": "DK-1909-KAB",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1NHL4uTPKvoI_RSBP280uBVP7TpMAWasT"
+  },
+  {
+    "id": 1791423616205,
+    "timestamp": "7/29/2026 16:08:53",
+    "nopol": "DK-1808-ACN",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1R0YUFWOKhMhGq0unjzUCPlPHFbheBehI"
+  },
+  {
+    "id": 1791423616206,
+    "timestamp": "7/29/2026 12:16:18",
+    "nopol": "DK-1197-KB",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1kOuMPKkeluMwFnqW9AKnsk3AzNGNtSEA"
+  },
+  {
+    "id": 1791423616207,
+    "timestamp": "7/29/2026 10:44:14",
+    "nopol": "DK-1451-PO",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=188AfhQYKxeNDBbTlMit6pTsA3xm777y-"
+  },
+  {
+    "id": 1791423616208,
+    "timestamp": "7/29/2026 10:30:31",
+    "nopol": "DK-1827-KN",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1NpZWX66sOo4zS-us2WzWq52ymNSimSWq"
+  },
+  {
+    "id": 1791423616209,
+    "timestamp": "7/29/2026 9:43:40",
+    "nopol": "DK-1539-PO",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1wYsZTMfoV9Znw0VzwUZI1MTqxp6lOBln"
+  },
+  {
+    "id": 1791423616210,
+    "timestamp": "7/29/2026 9:07:56",
+    "nopol": "DK-53-M",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1gCpwj2wpQbHrCb-u-Guk3ThNG1TN--P4"
+  },
+  {
+    "id": 1791423616211,
+    "timestamp": "7/28/2026 15:27:00",
+    "nopol": "DK-1405-KJ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Fy0mM9uo5YS_bTJMMjKwPpX0F5TgHSxN"
+  },
+  {
+    "id": 1791423616212,
+    "timestamp": "7/28/2026 11:57:28",
+    "nopol": "DK-1405-KJ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=16blFIcKf7MCVb-RciVYUXgBfbzrx1LMm"
+  },
+  {
+    "id": 1791423616213,
+    "timestamp": "7/28/2026 11:22:55",
+    "nopol": "DK-1310-KAA",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1sPWXDWo4h9oV8HKMBLQAf9mMoirxsxDK"
+  },
+  {
+    "id": 1791423616214,
+    "timestamp": "7/28/2026 10:42:32",
+    "nopol": "DK-12-M",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=13SWFH5sddoF8CdW6ppv6jPommilE4A6a"
+  },
+  {
+    "id": 1791423616215,
+    "timestamp": "7/28/2026 10:01:14",
+    "nopol": "DK-1669-KY",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=13Ph7pIOtjgs1MUEbRJXXGdgffms2uHQd"
+  },
+  {
+    "id": 1791423616216,
+    "timestamp": "7/28/2026 9:57:30",
+    "nopol": "DK-1362-LC",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1Snd49Z4xX5UR5ohSYl3S5BUFyEU7CuM1"
+  },
+  {
+    "id": 1791423616217,
+    "timestamp": "7/28/2026 8:30:55",
+    "nopol": "B-1260-SJY",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Rlc2U99oFUgi2gQngo-BmlXEv0LWXCgK"
+  },
+  {
+    "id": 1791423616218,
+    "timestamp": "7/27/2026 16:49:21",
+    "nopol": "B-7071-SDB",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=13azW5ZAHu6tDgAPv8TtxRH2xk2H4ym4C"
+  },
+  {
+    "id": 1791423616219,
+    "timestamp": "7/27/2026 16:23:04",
+    "nopol": "DK-1454-LI",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1ZaO5P_dcNFufBlQ0NqhSEVsgKRS60JiF"
+  },
+  {
+    "id": 1791423616220,
+    "timestamp": "7/27/2026 15:13:05",
+    "nopol": "DK-1178-PN",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1LAuJgvVQ8aCmnKBG7RBE3VZbR0QMF7u2"
+  },
+  {
+    "id": 1791423616221,
+    "timestamp": "7/27/2026 13:59:23",
+    "nopol": "DK-1657-KD",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1EqldOwEASY0G9gfLdNNHp6tuIgb-K_4m"
+  },
+  {
+    "id": 1791423616222,
+    "timestamp": "7/27/2026 13:11:51",
+    "nopol": "DK-1274-KM",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1-p2b9xWUCcZs3z77KNufaVv1WQQp-nkg"
+  },
+  {
+    "id": 1791423616223,
+    "timestamp": "7/27/2026 11:54:28",
+    "nopol": "DK-1250-ACT",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1fQHUUO2W5Rw3sdkUFR2Z_ca1X1fd6bhO"
+  },
+  {
+    "id": 1791423616224,
+    "timestamp": "7/27/2026 10:48:06",
+    "nopol": "DK-1219-KF",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1WilAx4D1a7PCn_7uw2lzisqyZ4GMFxgZ"
+  },
+  {
+    "id": 1791423616225,
+    "timestamp": "7/27/2026 10:43:41",
+    "nopol": "DK-1655-FW",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1_ZTArydbNxv1G8zcAN6J5fluJdL2upSi"
+  },
+  {
+    "id": 1791423616226,
+    "timestamp": "7/27/2026 9:38:52",
+    "nopol": "DK-1157-KAC",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1eH-iDo35MMHo6YSMd_nX1Nq09uwV6rWm"
+  },
+  {
+    "id": 1791423616227,
+    "timestamp": "7/27/2026 9:33:11",
+    "nopol": "DK-1360-KO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1DXMXk-kUKsPbiPi-LgK-6KHUNhy2vAWW"
+  },
+  {
+    "id": 1791423616228,
+    "timestamp": "7/27/2026 9:33:02",
+    "nopol": "DK-1465-KR",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1crGCDCmrbjJd8hVkhl1BeFJOvT5nIeDk"
+  },
+  {
+    "id": 1791423616229,
+    "timestamp": "7/26/2026 15:33:19",
+    "nopol": "DK-1314-SH",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1O9xIKeWFvDf1G38s31PgrPDuFL3KDm1n"
+  },
+  {
+    "id": 1791423616230,
+    "timestamp": "7/26/2026 14:59:25",
+    "nopol": "DK-1935-KX",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1K9laYAGWAHI85pdNCF3ZqhQfF-MfcLyv"
+  },
+  {
+    "id": 1791423616231,
+    "timestamp": "7/26/2026 14:43:46",
+    "nopol": "DK-1573-KO",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1lOziJoe5jJYJNNvg75YZiv-H31CLwhKN"
+  },
+  {
+    "id": 1791423616232,
+    "timestamp": "7/26/2026 12:03:29",
+    "nopol": "DK-1543-KAD",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1IBOjMwCCdNc09jNo66uTij_ZMJsc258S"
+  },
+  {
+    "id": 1791423616233,
+    "timestamp": "7/26/2026 12:00:23",
+    "nopol": "DK-1573-KO",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1nVpL6dRSUnF3S7YdNwVp8JrR9kBjaMjs"
+  },
+  {
+    "id": 1791423616234,
+    "timestamp": "7/26/2026 11:33:03",
+    "nopol": "DK-1957-KK",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1aZplmiUL4idWTGc4VwMQyll0hZLAcgxI"
+  },
+  {
+    "id": 1791423616235,
+    "timestamp": "7/26/2026 11:32:19",
+    "nopol": "DK-1365-FBC",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1fsQlLBl2P5-wNieNDjbmGvoYE6jPEJM0"
+  },
+  {
+    "id": 1791423616236,
+    "timestamp": "7/26/2026 11:30:29",
+    "nopol": "DK-1947-KK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1yie6dC_hSkMQ6mjFWo6g731LV8IlkNvS"
+  },
+  {
+    "id": 1791423616237,
+    "timestamp": "7/26/2026 9:48:34",
+    "nopol": "DK-1965-KRY",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1EgzQTdax7PRl24O1UrKwLo-udXUtIexa"
+  },
+  {
+    "id": 1791423616238,
+    "timestamp": "7/26/2026 9:00:41",
+    "nopol": "DK-1296-LB",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1q9xnja5WFj29577o1zCbfNv1VO4D3WRJ"
+  },
+  {
+    "id": 1791423616239,
+    "timestamp": "7/25/2026 11:44:08",
+    "nopol": "DK-1045-KF",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1BKP8ZxOWxpiZgkd4Z6vzy1ahoK3K6T1-"
+  },
+  {
+    "id": 1791423616240,
+    "timestamp": "7/25/2026 10:47:51",
+    "nopol": "DK-1189-KG",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1AeT6XHOommRAAz7CT4CSEdsCJ_I8im0N"
+  },
+  {
+    "id": 1791423616241,
+    "timestamp": "7/25/2026 10:42:43",
+    "nopol": "DK-1778-ML",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1_S4x1En_xzdacd9z6mWeDADdsRC6T_C6"
+  },
+  {
+    "id": 1791423616242,
+    "timestamp": "7/25/2026 9:40:13",
+    "nopol": "DK-1778-ML",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1vb2f-uDoaMzI45rrF5Oq8rUZlo4QZ7S0"
+  },
+  {
+    "id": 1791423616243,
+    "timestamp": "7/25/2026 9:25:53",
+    "nopol": "DK-1472-KAB",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1FcsXuQ1CeSF0U7bKtXvHN6XXLPpCDyp-"
+  },
+  {
+    "id": 1791423616244,
+    "timestamp": "7/25/2026 9:18:02",
+    "nopol": "DK-1760-KX",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1iEaSqYwd94oRjnuFXqvSU4pu9mbKm6CV"
+  },
+  {
+    "id": 1791423616245,
+    "timestamp": "7/25/2026 9:02:38",
+    "nopol": "DK-1034-KG",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1bfA1w6QZx7zlWC1OaMtKVreRRuuVwPPR"
+  },
+  {
+    "id": 1791423616246,
+    "timestamp": "7/24/2026 16:15:10",
+    "nopol": "DK-1868-WN",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1NXJjwQK1tj9zw3QOjole0n4CC5Pu10K8"
+  },
+  {
+    "id": 1791423616247,
+    "timestamp": "7/24/2026 16:12:06",
+    "nopol": "DK-1089-KL",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1SdixxcVmknlKnGfW1Cb3TIgMzCavc7NH"
+  },
+  {
+    "id": 1791423616248,
+    "timestamp": "7/24/2026 15:21:09",
+    "nopol": "DK-1575-KK",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1SDys398ZTzitz1jep16wxeZv8kF06wdB"
+  },
+  {
+    "id": 1791423616249,
+    "timestamp": "7/24/2026 14:56:43",
+    "nopol": "DK-1756-KN",
+    "hasil": "Good Recharge",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1UM9crgOmNBvVSfFh0oAh0v6rKCpm1XHt"
+  },
+  {
+    "id": 1791423616250,
+    "timestamp": "7/24/2026 11:34:42",
+    "nopol": "DK-1627-KAE",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1YFx8W9Ax7Gz8Kdnla4gW17yMsi8YL1cf"
+  },
+  {
+    "id": 1791423616251,
+    "timestamp": "7/24/2026 10:53:21",
+    "nopol": "DK-1912-PL",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=13kjbR7KCP7G_QtjaBBuoeix9VCgkt-ZJ"
+  },
+  {
+    "id": 1791423616252,
+    "timestamp": "7/24/2026 10:11:03",
+    "nopol": "DK-7206-FE",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1ePJreVJVeFmM8SDCBytbnuZ5Cuvg2q8P"
+  },
+  {
+    "id": 1791423616253,
+    "timestamp": "7/24/2026 9:15:44",
+    "nopol": "DK-1318-ADW",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1Ahi3CFYsDa8FumQePiSotNmqLUXOFXed"
+  },
+  {
+    "id": 1791423616254,
+    "timestamp": "7/23/2026 12:48:07",
+    "nopol": "DK-1374-KY",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1bXFLoLGYksmSKReBms8z1FeMXNLppf2S"
+  },
+  {
+    "id": 1791423616255,
+    "timestamp": "7/23/2026 11:54:46",
+    "nopol": "DK-1750-ACE",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1n7HadAgMyh6PlE2SVhG9ydxBKg0UO8-M"
+  },
+  {
+    "id": 1791423616256,
+    "timestamp": "7/22/2026 15:40:16",
+    "nopol": "DK-1191-KL",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1B1DhvTvS3H_cf0flPKj7g-aOUpOcxjhi"
+  },
+  {
+    "id": 1791423616257,
+    "timestamp": "7/22/2026 13:22:24",
+    "nopol": "DK-1232-KV",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1mwLTQ0z-6fRS1gPprgiD5SQRa6fysHkO"
+  },
+  {
+    "id": 1791423616258,
+    "timestamp": "7/22/2026 13:02:48",
+    "nopol": "DK-1255-ACT",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1v_rgFLSUrQMJC0qSAP4kE7T_1sRwuVIx"
+  },
+  {
+    "id": 1791423616259,
+    "timestamp": "7/22/2026 11:25:19",
+    "nopol": "DK-1436-KV",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Ov08HPrfdmw_waONFLTA7beLUy4glUvG"
+  },
+  {
+    "id": 1791423616260,
+    "timestamp": "7/22/2026 10:48:32",
+    "nopol": "DK-1927-KO",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1Nt-yWlDqqDFwZFIPP3yxPDy6nKR5Ahra"
+  },
+  {
+    "id": 1791423616261,
+    "timestamp": "7/22/2026 10:15:17",
+    "nopol": "DK-1973-VO",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=175l_gQ_7B9XPybr-hBDshDFAA_R6x46Q"
+  },
+  {
+    "id": 1791423616262,
+    "timestamp": "7/22/2026 9:38:44",
+    "nopol": "DK-1080-K",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=17Cd2u7ijYhkjFEUs27type-FX7vof7to"
+  },
+  {
+    "id": 1791423616263,
+    "timestamp": "7/22/2026 9:06:40",
+    "nopol": "DK-1151-KL",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1ziSHttfb5atNrkueKOQPnuotZlq6K_63"
+  },
+  {
+    "id": 1791423616264,
+    "timestamp": "7/22/2026 8:25:26",
+    "nopol": "DK-1376-FBC",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1XO7YdktZSzORo5q3oD6yZeTXURKB_XPZ"
+  },
+  {
+    "id": 1791423616265,
+    "timestamp": "7/21/2026 16:42:29",
+    "nopol": "DK-1693-LN",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1giIvCVaXBlOn_ZUB7F3JMYCqruqqTUvP"
+  },
+  {
+    "id": 1791423616266,
+    "timestamp": "7/21/2026 15:57:46",
+    "nopol": "DK-7121-FP",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1aqvw9cn4lMuzf5sgBEx-NRvOZBgakLPO"
+  },
+  {
+    "id": 1791423616267,
+    "timestamp": "7/21/2026 14:33:12",
+    "nopol": "DK-1858-PE",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1j_VjmJsI0lAqHlG8gO4zxNSWfTKT6rqu"
+  },
+  {
+    "id": 1791423616268,
+    "timestamp": "7/21/2026 9:47:23",
+    "nopol": "DK-1124-ACN",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1NLMUuduUa-ekQyf19y2mAW0jDLzfEMw5"
+  },
+  {
+    "id": 1791423616269,
+    "timestamp": "7/20/2026 12:31:02",
+    "nopol": "DK-1606-ADT",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1pW-XGCqplnsRsdoEUtzb1gL8qREk5TFJ"
+  },
+  {
+    "id": 1791423616270,
+    "timestamp": "7/20/2026 11:38:41",
+    "nopol": "DK-1032-MQ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1G7aTsROtqu6VitqCBxoPJPTXbbzGdgJU"
+  },
+  {
+    "id": 1791423616271,
+    "timestamp": "7/20/2026 10:43:31",
+    "nopol": "DK-1553-LD",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=15sVng15BU9bboZE5kQIp0TuV-tFJ1wCX"
+  },
+  {
+    "id": 1791423616272,
+    "timestamp": "7/19/2026 11:20:25",
+    "nopol": "DK-1522-PJ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1MilvPBabDDlh6NZ2DyK5cpSbW5EK3Mer"
+  },
+  {
+    "id": 1791423616273,
+    "timestamp": "7/19/2026 11:12:52",
+    "nopol": "DK-1163-LJ",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616274,
+    "timestamp": "7/19/2026 11:02:43",
+    "nopol": "DK-1345-PF",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1CpDShwZjfe473feOmEexH5i9eNQIYXok"
+  },
+  {
+    "id": 1791423616275,
+    "timestamp": "7/19/2026 10:26:55",
+    "nopol": "DK-1261-PE",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1NMca-rJ6e93KMDd_-UWHC5fMOLPSSgSd"
+  },
+  {
+    "id": 1791423616276,
+    "timestamp": "7/19/2026 8:49:18",
+    "nopol": "DK-1905-KAE",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1tO0qq9iyS4RidVNmTMaplWqJi2Kj1ad2"
+  },
+  {
+    "id": 1791423616277,
+    "timestamp": "7/19/2026 8:26:02",
+    "nopol": "DK-1585-LI",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1xN635ibNT9P1b3WkYgVV7_Zj3x43OSyC"
+  },
+  {
+    "id": 1791423616278,
+    "timestamp": "7/18/2026 16:00:00",
+    "nopol": "DK-1124-LV",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1g3LXDXu60K8RPs2poRkrjgykdzgUwX-Z"
+  },
+  {
+    "id": 1791423616279,
+    "timestamp": "7/18/2026 15:47:41",
+    "nopol": "DK-1379-FCJ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Z4LVOKpRQRe7iM5QWnYJqUoPY5HvFea2"
+  },
+  {
+    "id": 1791423616280,
+    "timestamp": "7/18/2026 14:46:44",
+    "nopol": "DK-1431-SL",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1xxoYFAbQsZRDHDDIKYwxRojfnC0PdivJ"
+  },
+  {
+    "id": 1791423616281,
+    "timestamp": "7/18/2026 14:14:10",
+    "nopol": "DK-1679-KU",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1C1lZ_ORaZXjYJ8GATmZ23Pvzs5JlGaGY"
+  },
+  {
+    "id": 1791423616282,
+    "timestamp": "7/18/2026 13:22:52",
+    "nopol": "DK-1337-SE",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=17qqN-KwhRAHUvoXgTy3g19-TOdDQfavE"
+  },
+  {
+    "id": 1791423616283,
+    "timestamp": "7/18/2026 12:28:20",
+    "nopol": "DK-1640-VJ",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=15h1vUFmFy-n49SPzPkh6B_bxrYD1nNvE"
+  },
+  {
+    "id": 1791423616284,
+    "timestamp": "7/18/2026 12:00:56",
+    "nopol": "DK-1820-KO",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Poivw2f86TMwmRfr6y_pVBgfAK1Qw7Vh"
+  },
+  {
+    "id": 1791423616285,
+    "timestamp": "7/18/2026 11:49:55",
+    "nopol": "DK-1845-KT",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1_q8zGJDDhr0_BgMasSTA2xuHwlpAr6iS"
+  },
+  {
+    "id": 1791423616286,
+    "timestamp": "7/18/2026 10:06:52",
+    "nopol": "DK-1293-KG",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1ZdB4GsfAMV492JdA2f8igYkzhxKa2Nqi"
+  },
+  {
+    "id": 1791423616287,
+    "timestamp": "7/18/2026 9:51:12",
+    "nopol": "DK-1607-SZ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1S1VGzYrf5ioOEXLSEMGHrz0QTgb81qa0"
+  },
+  {
+    "id": 1791423616288,
+    "timestamp": "7/18/2026 9:47:59",
+    "nopol": "DK-1715-FCR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1jQa1gEB4knJeG_rOX2btBCoVwd8sg61d"
+  },
+  {
+    "id": 1791423616289,
+    "timestamp": "7/18/2026 9:16:06",
+    "nopol": "DK-1016-LD",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1V-eaiIOVI5xgtgJh_70kdGfRGVsU3_nW"
+  },
+  {
+    "id": 1791423616290,
+    "timestamp": "7/18/2026 8:38:34",
+    "nopol": "DK-1715-FCR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1SIIJK1OCkdT3nQWX6DJ6yvgVW-ytR-29"
+  },
+  {
+    "id": 1791423616291,
+    "timestamp": "7/17/2026 14:55:34",
+    "nopol": "DK-1925-PJ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1WlfjW9zmjmx1XMC3_iPDGpUIZvSf9Vbk"
+  },
+  {
+    "id": 1791423616292,
+    "timestamp": "7/17/2026 13:44:44",
+    "nopol": "DK-1802-KD",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1hwFSEZUQvY8anLRwNyJ1rcZcGXp52PcE"
+  },
+  {
+    "id": 1791423616293,
+    "timestamp": "7/17/2026 13:03:23",
+    "nopol": "DK-1681-FCT",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1tt9LVweo4IWz5csDTQYAYXDG2N8Iyr99"
+  },
+  {
+    "id": 1791423616294,
+    "timestamp": "7/17/2026 12:42:55",
+    "nopol": "DK-1730-PJ",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1Mko1YBAeOfPKcTt8_8Eb3HRHFyjXqJIO"
+  },
+  {
+    "id": 1791423616295,
+    "timestamp": "7/17/2026 12:24:30",
+    "nopol": "DK-1812-XY",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1BSfrvHQD9UrC0J7vcqMTwhJf91T1lSaX"
+  },
+  {
+    "id": 1791423616296,
+    "timestamp": "7/17/2026 12:19:17",
+    "nopol": "DK-1862-KAE",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1a1htDx1rC3OiYNF7IeGAsYLArYw9ytMU"
+  },
+  {
+    "id": 1791423616297,
+    "timestamp": "7/17/2026 12:03:16",
+    "nopol": "DK-1417-GV",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1WYaHq2G64SKCKew8AZm-2WUVJOa5qJB1"
+  },
+  {
+    "id": 1791423616298,
+    "timestamp": "7/17/2026 11:50:30",
+    "nopol": "DK-1996-LN",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=13On9qe4E5GvREGtylTSPJf-DI_vXUBeB"
+  },
+  {
+    "id": 1791423616299,
+    "timestamp": "7/17/2026 11:43:20",
+    "nopol": "DK-1-R-17-GV",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1YX0yA3xvoa-mE8QP4VrLcciq_Env5GIY"
+  },
+  {
+    "id": 1791423616300,
+    "timestamp": "7/17/2026 11:40:42",
+    "nopol": "DK-1972-ACD",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1_zRWIMX-TbRivVL3_f7giKOWlxiXqhBd"
+  },
+  {
+    "id": 1791423616301,
+    "timestamp": "7/17/2026 11:39:33",
+    "nopol": "DK-1972-ACO",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1edWj7eC_tkP1ul7JIO9ouf7KmpYVHA21"
+  },
+  {
+    "id": 1791423616302,
+    "timestamp": "7/17/2026 11:13:51",
+    "nopol": "DK-1730-PJ",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1HjBK6ZfhX3BhFqY3IsRg7hhIaz8epCZt"
+  },
+  {
+    "id": 1791423616303,
+    "timestamp": "7/17/2026 10:38:09",
+    "nopol": "DK-1669-SZ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1ZL_8UCPDBcmOFSu9EyFgt11UFRZXlpkz"
+  },
+  {
+    "id": 1791423616304,
+    "timestamp": "7/17/2026 10:15:30",
+    "nopol": "DK-1556-FCQ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1l6oqPAXXS1r1xFVJVSbFeRyP3-rNLu7X"
+  },
+  {
+    "id": 1791423616305,
+    "timestamp": "7/17/2026 9:39:49",
+    "nopol": "DK-1339-LD",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Dbz6EIuThRSazVr5Ozk56SmGpHmL7T1b"
+  },
+  {
+    "id": 1791423616306,
+    "timestamp": "7/17/2026 9:00:22",
+    "nopol": "DK-174-DI",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1WtDYk9yiSUuszJUmNtOGs0qP2GahCBAa"
+  },
+  {
+    "id": 1791423616307,
+    "timestamp": "7/17/2026 8:59:35",
+    "nopol": "DK-1302-KAE",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Kzec9HaoRT4V0h1iCzsIJi8nxIV76Jbh"
+  },
+  {
+    "id": 1791423616308,
+    "timestamp": "7/16/2026 16:22:46",
+    "nopol": "DK-1081-K",
+    "hasil": "Good Recharge",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1PMH2jrj9c0ECQYXcc8jAdVmxuumR3V9a"
+  },
+  {
+    "id": 1791423616309,
+    "timestamp": "7/16/2026 15:52:18",
+    "nopol": "DK-1239-KX",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=18haC9XoxjgoD30c3YEmpKoGAvfDR5DXh"
+  },
+  {
+    "id": 1791423616310,
+    "timestamp": "7/16/2026 15:28:50",
+    "nopol": "DK-1953-LL",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1OjbMX73gK1VPEO2N-uwi4UfJkiYYFUMf"
+  },
+  {
+    "id": 1791423616311,
+    "timestamp": "7/16/2026 15:05:50",
+    "nopol": "B-1917-ZOC",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1dx5JxdiSvIJSf0yVQMaR83tjfvfpYH-_"
+  },
+  {
+    "id": 1791423616312,
+    "timestamp": "7/16/2026 14:07:26",
+    "nopol": "DK-1958-KG",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1E5jvcwI_GNYV8b8aUvPL7Yd709VOU_GW"
+  },
+  {
+    "id": 1791423616313,
+    "timestamp": "7/16/2026 11:58:02",
+    "nopol": "DK-1977-FCS",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1Uyo0_tpjXOLIdpXah1TyQvkaA8RRJbhn"
+  },
+  {
+    "id": 1791423616314,
+    "timestamp": "7/16/2026 11:53:33",
+    "nopol": "DK-1713-KAB",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1_B1I1gR8M1DpZuR3fmXskGynwE3B6rVo"
+  },
+  {
+    "id": 1791423616315,
+    "timestamp": "7/16/2026 11:26:03",
+    "nopol": "DK-1705-KA",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1eXHqmQqjigfTF8jogn9YgpIO4NOxBjx_"
+  },
+  {
+    "id": 1791423616316,
+    "timestamp": "7/16/2026 10:18:35",
+    "nopol": "DK-1915-AAU",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1ww_0diNv-qzmfFf2Fx8AHKoCW2bHqAvL"
+  },
+  {
+    "id": 1791423616317,
+    "timestamp": "7/16/2026 9:50:18",
+    "nopol": "DK-1878-KL",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=11rP0dZSFZrYJxLkdw6MGq-n0MtjEA5eP"
+  },
+  {
+    "id": 1791423616318,
+    "timestamp": "7/16/2026 9:20:55",
+    "nopol": "DK-1187-KAC",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1xPrGUCwy54KsadMTQ7e13TyoVxEqmLos"
+  },
+  {
+    "id": 1791423616319,
+    "timestamp": "7/15/2026 17:08:25",
+    "nopol": "DK-1650-SX",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1ZXm0ufVP9N7b8ivs0tM6Bx5sq0j76TOT"
+  },
+  {
+    "id": 1791423616320,
+    "timestamp": "7/15/2026 16:07:27",
+    "nopol": "N-1949-TR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1GbmbyfjobqYBl6zRaClQ6oQlKaR1Rqpp"
+  },
+  {
+    "id": 1791423616321,
+    "timestamp": "7/15/2026 15:46:48",
+    "nopol": "N-1949-TR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1_tv4saUcXe9941AzkZ7mcU3zoQ-k4-14"
+  },
+  {
+    "id": 1791423616322,
+    "timestamp": "7/15/2026 14:48:39",
+    "nopol": "DK-1556-KO",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1MiDghelrxFqMlF7RcQsdOC4j_0Tb3ryh"
+  },
+  {
+    "id": 1791423616323,
+    "timestamp": "7/15/2026 14:30:10",
+    "nopol": "DK-633-L",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=113u6QV20zArmBKQe4l5uCIMr-4bO_hIP"
+  },
+  {
+    "id": 1791423616324,
+    "timestamp": "7/15/2026 14:20:48",
+    "nopol": "DK-1867-KG",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1LgrFG6QMZb7aOyIAQkCbi4uJOGu3dSXX"
+  },
+  {
+    "id": 1791423616325,
+    "timestamp": "7/15/2026 14:02:05",
+    "nopol": "DK-1220-KZ",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1wlEw71vhzlZuSV9B5CFCltv1oQVEwZDd"
+  },
+  {
+    "id": 1791423616326,
+    "timestamp": "7/15/2026 12:20:17",
+    "nopol": "DK-7340-AF",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1lHhHZa74toC6HYepgBFB2P4a4sZ-9rgY"
+  },
+  {
+    "id": 1791423616327,
+    "timestamp": "7/15/2026 11:25:09",
+    "nopol": "DK-1821-LE",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1wy1X49QLtZ0dHndPsEQToRv_pPKUcXkP"
+  },
+  {
+    "id": 1791423616328,
+    "timestamp": "7/15/2026 11:22:26",
+    "nopol": "DK-1374-PP",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1mudS7_8AJFwRk83IM_BRMRoKtNw0tIyT"
+  },
+  {
+    "id": 1791423616329,
+    "timestamp": "7/15/2026 10:47:38",
+    "nopol": "DK-1374-PP",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1m7EIa8zvK-Q2ETaIYei1UDstordFtTd0"
+  },
+  {
+    "id": 1791423616330,
+    "timestamp": "7/15/2026 10:43:09",
+    "nopol": "DK-1849-ACG",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1sY8NPXQ-PunTz0pJ4PYw-tUtg_OPRRW4"
+  },
+  {
+    "id": 1791423616331,
+    "timestamp": "7/15/2026 10:09:30",
+    "nopol": "DK-1813-KX",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1U8s89sgCvws0aeyb2S4s-eNQpSlHr1Qs"
+  },
+  {
+    "id": 1791423616332,
+    "timestamp": "7/15/2026 9:55:32",
+    "nopol": "DK-1274-MR",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1a94OM_PopqTEaaZlMCjUQn0cdRRcprCD"
+  },
+  {
+    "id": 1791423616333,
+    "timestamp": "7/15/2026 9:44:09",
+    "nopol": "DK-1833-FBY",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1jaHDBSfXSLs1AWse78LfJdTJVU7v2I9b"
+  },
+  {
+    "id": 1791423616334,
+    "timestamp": "7/15/2026 9:26:40",
+    "nopol": "B-2163-TYC",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1ajJEL5_iCx2xaXLUqoQ4UVj7quW2E4GA"
+  },
+  {
+    "id": 1791423616335,
+    "timestamp": "7/15/2026 9:15:41",
+    "nopol": "DK-1747-LB",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=17bIzKZhb6kh8RrfL9-_Rr4DJu9p04EBL"
+  },
+  {
+    "id": 1791423616336,
+    "timestamp": "7/14/2026 15:41:23",
+    "nopol": "DK-1496-AG",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1ALO5r09xjTwRJCBvsIRFcqJaEuHmUlSu"
+  },
+  {
+    "id": 1791423616337,
+    "timestamp": "7/14/2026 15:13:50",
+    "nopol": "DK-1448-PO",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1NGqg1uYxRS5qCb6jl7SmLbbt7v9a_Tnb"
+  },
+  {
+    "id": 1791423616338,
+    "timestamp": "7/14/2026 14:34:35",
+    "nopol": "DK-1773-LP",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1mN8yMWVMHojfwghU_cp-RiBGFfDXtcI0"
+  },
+  {
+    "id": 1791423616339,
+    "timestamp": "7/14/2026 14:33:00",
+    "nopol": "DK-1838-KF",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1ryu1pbxO_UvgMXGxIszqdgIGZYgXUJ5w"
+  },
+  {
+    "id": 1791423616340,
+    "timestamp": "7/14/2026 13:12:23",
+    "nopol": "DK-1323-ACJ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1r-HSq8tT3s8KAZgLR7xiK3kjiQzdcGXb"
+  },
+  {
+    "id": 1791423616341,
+    "timestamp": "7/14/2026 11:48:14",
+    "nopol": "DK-1658-JP",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1cdpVQpxzn11mLnKS7nAUz0_ep8daVfRe"
+  },
+  {
+    "id": 1791423616342,
+    "timestamp": "7/14/2026 11:41:35",
+    "nopol": "DK-1890-MR",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1vJYysHMHtOYgfpysPvwrA4gukLQVY0Nr"
+  },
+  {
+    "id": 1791423616343,
+    "timestamp": "7/14/2026 11:38:22",
+    "nopol": "DK-356-L",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=17c1hr4NjTG0frriT9I9Abt4ZYeLlftPy"
+  },
+  {
+    "id": 1791423616344,
+    "timestamp": "7/14/2026 10:52:25",
+    "nopol": "D-1615-ALV",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1Q5hxHpQg63Uz2h1m_dQ8-QwNQtGmDJRW"
+  },
+  {
+    "id": 1791423616345,
+    "timestamp": "7/14/2026 10:42:43",
+    "nopol": "DK-1570-SZ",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1fK2kHDsIVs0TlWxce9mZGnGAVKBHO53u"
+  },
+  {
+    "id": 1791423616346,
+    "timestamp": "7/14/2026 10:17:26",
+    "nopol": "DK-1270-PM",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1vGOcmq8ZShnXS-qx0sm5WfCM7rM2ry4j"
+  },
+  {
+    "id": 1791423616347,
+    "timestamp": "7/14/2026 9:50:29",
+    "nopol": "DK-1432-KAC",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1tq9yStWiMe3ITfXaDXaTvjSeoTC6ETn2"
+  },
+  {
+    "id": 1791423616348,
+    "timestamp": "7/13/2026 16:25:55",
+    "nopol": "DK-1388-KR",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1NQxJr1Gs8M2xWAHkUWk3sR8xM5fLtCCb"
+  },
+  {
+    "id": 1791423616349,
+    "timestamp": "7/13/2026 16:07:55",
+    "nopol": "DK-1544-JM",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1NFSZMwlEEIZVhV8UdWYngQF2tqd7g1nL"
+  },
+  {
+    "id": 1791423616350,
+    "timestamp": "7/13/2026 14:58:35",
+    "nopol": "DK-632-L",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1zu1iVWG-qEPjzK94ASRPNoQaTOFVD1NM"
+  },
+  {
+    "id": 1791423616351,
+    "timestamp": "7/13/2026 14:55:05",
+    "nopol": "DK-999-CS",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1b6h_oiSt1Vi0hWQFN6LgXm5i3gFoSRzS"
+  },
+  {
+    "id": 1791423616352,
+    "timestamp": "7/13/2026 14:42:03",
+    "nopol": "DK-1274-MO",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=12xz8FV5vzbXqr2XkmcNAAMSyJWSHayQf"
+  },
+  {
+    "id": 1791423616353,
+    "timestamp": "7/13/2026 13:23:32",
+    "nopol": "B-1396-HKZ",
+    "hasil": "Good Recharge",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1DwhlZriD0trv7Kbuo-h6JE0Is0By_Ioj"
+  },
+  {
+    "id": 1791423616354,
+    "timestamp": "7/13/2026 13:08:08",
+    "nopol": "DK-7605-KN",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1TaqijxWvg6tvAI1xvShhcpFl12CJTyHq"
+  },
+  {
+    "id": 1791423616355,
+    "timestamp": "7/13/2026 11:21:36",
+    "nopol": "DK-1084-LQ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1kE6HRX53gp9ErNKxh394fUqaVe13QYUH"
+  },
+  {
+    "id": 1791423616356,
+    "timestamp": "7/13/2026 11:18:17",
+    "nopol": "DK-1344-MS",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=115gQi8UhMdPxA5Sy_wzCqTCOzCMwFmYn"
+  },
+  {
+    "id": 1791423616357,
+    "timestamp": "7/13/2026 10:32:18",
+    "nopol": "DK-123-CKY",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1RIFv8JF-zaSAti2d6SB8813s4BiSDq9e"
+  },
+  {
+    "id": 1791423616358,
+    "timestamp": "7/13/2026 8:52:21",
+    "nopol": "DK-1-KM",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1onDUWmbLYj_mACBJVkIG5hmac2BB-Ef2"
+  },
+  {
+    "id": 1791423616359,
+    "timestamp": "7/11/2026 16:18:09",
+    "nopol": "DK-1387-PL",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1KJJ6lf8cSxYdUav_TbNcRXQOaYaF0x_i"
+  },
+  {
+    "id": 1791423616360,
+    "timestamp": "7/11/2026 16:06:27",
+    "nopol": "DK-1012-UI",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1OafJxI5runS5540J2nHkxL7G53nTIwSB"
+  },
+  {
+    "id": 1791423616361,
+    "timestamp": "7/11/2026 14:43:31",
+    "nopol": "DK-1270-FBR",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=12gJ-eRAzFv7VF1fWrGrCbqXkqrNSGZ8o"
+  },
+  {
+    "id": 1791423616362,
+    "timestamp": "7/11/2026 14:39:40",
+    "nopol": "DK-1346-MS",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1KTkM8kr2Pr9xuztM2kN5QCCOjPhCMN20"
+  },
+  {
+    "id": 1794033043946,
+    "timestamp": "Sat Jul 11 2026 14:30:43 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1159-KX",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616363,
+    "timestamp": "7/11/2026 12:14:41",
+    "nopol": "DK-547-AMA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1KTTdy42B0tQGkGu6Ugpgw6Ea7Jhxwb-I"
+  },
+  {
+    "id": 1791423616364,
+    "timestamp": "7/11/2026 11:41:11",
+    "nopol": "DK-1529-HJ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1EW085pE1ZYiQ1lWEX85QgWgiaJg20lUE"
+  },
+  {
+    "id": 1794022846580,
+    "timestamp": "Sat Jul 11 2026 11:40:46 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1410-ACR",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616365,
+    "timestamp": "7/11/2026 11:28:17",
+    "nopol": "DK-8973-KT",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1kLwp_3ACmJY0W0ndtAC4ItgaB1tUughQ"
+  },
+  {
+    "id": 1791423616366,
+    "timestamp": "7/11/2026 10:59:43",
+    "nopol": "DK-1711-SB",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1Qoour1TONTXVhWV0yBogXjjDMDipBNvk"
+  },
+  {
+    "id": 1794019548531,
+    "timestamp": "Sat Jul 11 2026 10:45:48 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "L-1310-DBJ",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1794019019251,
+    "timestamp": "Sat Jul 11 2026 10:36:59 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1949-KAD",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616367,
+    "timestamp": "7/11/2026 10:28:52",
+    "nopol": "DK-1176-LZ",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=1KzsR2H4oo7Oxz2Gl0tyzjsBfIS7LjW5h"
+  },
+  {
+    "id": 1791423616368,
+    "timestamp": "7/11/2026 10:23:48",
+    "nopol": "DK-1150-MS",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1r2z49ReTMpIFx5y80vb_lrqOQR7v3WWw"
+  },
+  {
+    "id": 1791423616369,
+    "timestamp": "7/11/2026 9:55:32",
+    "nopol": "DK-1636-LG",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "photoUrl": "https://drive.google.com/open?id=1_6NAzuXtNN5OdndFI3jXPS0FDNjTGemi"
+  },
+  {
+    "id": 1791423616370,
+    "timestamp": "7/11/2026 9:45:47",
+    "nopol": "DK-1150-SD",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "photoUrl": "https://drive.google.com/open?id=1vxWzg6pDGUAgPSFxSritYOlacfV4LVJd"
+  },
+  {
+    "id": 1791423616371,
+    "timestamp": "7/11/2026 9:38:10",
+    "nopol": "DK-1494-ACK",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1V-pkf7Ikb_l7Anl_GqLFka-EM2CcJY4l"
+  },
+  {
+    "id": 1794013732575,
+    "timestamp": "Sat Jul 11 2026 09:08:52 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1671-SX",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616372,
+    "timestamp": "7/11/2026 8:45:09",
+    "nopol": "DK-1306-KG",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1i3u4iZmEUn0JaVY2zYd4KvG3YVN20Z02"
+  },
+  {
+    "id": 1794010763147,
+    "timestamp": "Sat Jul 11 2026 08:19:23 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1242-KM",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616373,
+    "timestamp": "7/10/2026 16:43:04",
+    "nopol": "DK-1653-KJ",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1jkmP-pGll1VMDGjHa5x6_DqUtKwR48rL"
+  },
+  {
+    "id": 1791423616374,
+    "timestamp": "7/10/2026 15:55:53",
+    "nopol": "DK-1332-AEA",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=159Gj5BQuQ5DFD78JMgQpYH7GZC9c0bHO"
+  },
+  {
+    "id": 1791423616375,
+    "timestamp": "7/10/2026 14:30:04",
+    "nopol": "DK-1977-LY",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=10I2_-qRKZ1MuE9On7UWcL0MQp_KAQhW5"
+  },
+  {
+    "id": 1791423616376,
+    "timestamp": "7/10/2026 14:04:29",
+    "nopol": "DK-1876-QW",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "photoUrl": "https://drive.google.com/open?id=14wnDIXuejhZNTXMQW-TL-w7v6um54RwE"
+  },
+  {
+    "id": 1791423616377,
+    "timestamp": "7/10/2026 12:00:17",
+    "nopol": "DK-1986-KJ",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "photoUrl": "https://drive.google.com/open?id=1ZFlJ9EYv6vm_nW3tY9CVVB7KDJLqflKY"
+  },
+  {
+    "id": 1791423616378,
+    "timestamp": "7/10/2026 11:34:59",
+    "nopol": "DK-1032-FCR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1tL1a1NIBn1mh66oTC6cO3aTdMrP_NJ-9"
+  },
+  {
+    "id": 1791423616379,
+    "timestamp": "7/10/2026 11:27:11",
+    "nopol": "H-1605-BI",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1YZZP0RTfsb92yt_1QmFWRDCo0fTCLf9E"
+  },
+  {
+    "id": 1791423616380,
+    "timestamp": "7/10/2026 11:24:13",
+    "nopol": "DK-1986-KJ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1l1e7JOETLbr9pgAuHf-axGn1SFiU8uD6"
+  },
+  {
+    "id": 1791423616381,
+    "timestamp": "7/10/2026 10:42:20",
+    "nopol": "DK-1267-KAA",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1hjb1D8sezld7Awq_U61uQ_DeSf_Do9N1"
+  },
+  {
+    "id": 1791423616382,
+    "timestamp": "7/10/2026 10:13:52",
+    "nopol": "DK-1454-LO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1c7mJVeLTw4tUM95Tgri7ANlIpHtKSWAD"
+  },
+  {
+    "id": 1791423616383,
+    "timestamp": "7/9/2026 16:27:43",
+    "nopol": "B-2105-FV",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1UcjcFYF6zT8GDK1nrsb7IrXxsUv1dDxj"
+  },
+  {
+    "id": 1791423616384,
+    "timestamp": "7/9/2026 15:09:19",
+    "nopol": "DK-1357-KAB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1paKaU-o6r4RtRJtr4Q2tG8aWKb783QAI"
+  },
+  {
+    "id": 1791423616385,
+    "timestamp": "7/9/2026 14:40:47",
+    "nopol": "DK-1301-KF",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1ujhAgiMdoUxPj9hb3gIwDxVWXJG5_fYU"
+  },
+  {
+    "id": 1791423616386,
+    "timestamp": "7/9/2026 13:48:37",
+    "nopol": "DK-1418-HZ",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1vNKoW786q6ApoohnIkKQqB9mUp5xPLOs"
+  },
+  {
+    "id": 1791423616387,
+    "timestamp": "7/9/2026 13:45:35",
+    "nopol": "DK-1532-ADP",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1-fS9QONZ75gNYrGhunxcxxjkco94VTeL"
+  },
+  {
+    "id": 1791423616388,
+    "timestamp": "7/9/2026 12:48:20",
+    "nopol": "DK-1132-SB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1fN5LIv-AmkzhUR4YT5z-tuHdBuKAfuIq"
+  },
+  {
+    "id": 1791423616389,
+    "timestamp": "7/9/2026 12:07:53",
+    "nopol": "DK-1967-LE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=17pdf33zKqJEjtkH7fpaCW1FxwceMJN-o"
+  },
+  {
+    "id": 1791423616390,
+    "timestamp": "7/9/2026 10:46:10",
+    "nopol": "DK-1620-KJ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1xNIoPEESq28F0kGBM67mPBH_IB0bONlE"
+  },
+  {
+    "id": 1791423616391,
+    "timestamp": "7/9/2026 9:33:01",
+    "nopol": "DK-1892-KAE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1e39MQdKECkOpqYRNdeDCR4AKuD7aqXgL"
+  },
+  {
+    "id": 1791423616392,
+    "timestamp": "7/9/2026 9:09:34",
+    "nopol": "DK-1974-KAE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1ogdHb0L4n8KWjwOooN_kF3TkelHGC8eq"
+  },
+  {
+    "id": 1791423616393,
+    "timestamp": "7/9/2026 9:08:10",
+    "nopol": "DK-1700-ACK",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1rfI3OJGoy0GuRyO4scI4fBzRWUtOlBti"
+  },
+  {
+    "id": 1791423616394,
+    "timestamp": "7/9/2026 8:57:12",
+    "nopol": "DK-1975-KAE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1qYYndXzofEbv7olX4Y6xSnjVokftoIIi"
+  },
+  {
+    "id": 1791423616395,
+    "timestamp": "7/9/2026 8:56:28",
+    "nopol": "DK-1975-KAE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616396,
+    "timestamp": "7/8/2026 20:17:09",
+    "nopol": "DK-7016-K",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=17ze_Le05y_rUU8etfPn_Eeb4gxds3XB1"
+  },
+  {
+    "id": 1791423616397,
+    "timestamp": "7/8/2026 20:16:12",
+    "nopol": "DK-7016-K",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1OXYAJnfdP_5O657MveKPrG_dRBelTaWd"
+  },
+  {
+    "id": 1791423616398,
+    "timestamp": "7/8/2026 17:55:16",
+    "nopol": "DK-1697-LS",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1-jIeFoiRhBC49QPyWHO1N34MjgxrKLKG"
+  },
+  {
+    "id": 1791423616399,
+    "timestamp": "7/8/2026 16:32:43",
+    "nopol": "DK-44-ON",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1u3-NevxJnX-23WXFlVOWTB_yk4S2jfb0"
+  },
+  {
+    "id": 1791423616400,
+    "timestamp": "7/8/2026 16:14:43",
+    "nopol": "DK-1824-BR",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=18eOrLAbDZKRHHESDy9Kb10U0fP-YOEwy"
+  },
+  {
+    "id": 1791423616401,
+    "timestamp": "7/8/2026 16:13:25",
+    "nopol": "DK-1208-MQ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1hGnvZ2arr2dIko7RRaR9unbEYbbt-ZR7"
+  },
+  {
+    "id": 1791423616402,
+    "timestamp": "7/8/2026 16:02:34",
+    "nopol": "B-9023-PCT",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1cZDB-FLVIhejyBIl32AxSsJ1mnEqBx_s"
+  },
+  {
+    "id": 1791423616403,
+    "timestamp": "7/8/2026 15:50:28",
+    "nopol": "DK-1038-MA",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1q-RryJTpAYAj1fRXmOj01rYpgY8J0ZL4"
+  },
+  {
+    "id": 1791423616404,
+    "timestamp": "7/8/2026 15:48:57",
+    "nopol": "DK-1675-KJ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1OaaD3-eQS3x4PSdvZxjwGhwo-gdZN576"
+  },
+  {
+    "id": 1791423616405,
+    "timestamp": "7/8/2026 13:58:05",
+    "nopol": "DK-1958-ACR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1LoqytEXmPASPfempKmMDvHk2RG6HVOMs"
+  },
+  {
+    "id": 1791423616406,
+    "timestamp": "7/8/2026 12:43:28",
+    "nopol": "DK-1753-ACU",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1j0uwi-HuFz3MJJsmKzaZ3K1bgtJF0Xs-"
+  },
+  {
+    "id": 1791423616407,
+    "timestamp": "7/8/2026 12:12:48",
+    "nopol": "DK-1721-ACK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1F_rABARK3hJbASQUW7qZuu3wMK-SrAxP"
+  },
+  {
+    "id": 1791423616408,
+    "timestamp": "7/8/2026 12:10:24",
+    "nopol": "DK-1439-KS",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1tu-2ao-cDyPWJGhza-zGHicNzOx-N_Ew"
+  },
+  {
+    "id": 1791423616409,
+    "timestamp": "7/8/2026 11:42:51",
+    "nopol": "DK-1013-ADX",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1WRJjSG_uz7HiivzLhPsc3uinXhGyz6tY"
+  },
+  {
+    "id": 1791423616410,
+    "timestamp": "7/8/2026 11:35:06",
+    "nopol": "DK-354-L",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Z4TOYDQrBpQY1G4kFNUMtayQRXMyJZzg"
+  },
+  {
+    "id": 1791423616411,
+    "timestamp": "7/8/2026 11:33:44",
+    "nopol": "DK-1394-PP",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1IHUnZmOBuEsdklWIaM27yh7XMjt7QfaI"
+  },
+  {
+    "id": 1791423616412,
+    "timestamp": "7/8/2026 10:51:51",
+    "nopol": "DK-1439-KS",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Giwe98Q3QV0JRRq9sHPcxViGJKOLZbH0"
+  },
+  {
+    "id": 1791423616413,
+    "timestamp": "7/8/2026 10:19:46",
+    "nopol": "DK-1698-ACK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1_TDeeFc08kmJ73ExMwPflgDQhvbMhb9l"
+  },
+  {
+    "id": 1791423616414,
+    "timestamp": "7/8/2026 9:47:44",
+    "nopol": "DK-1516-LZ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=12sj7Kbk6k6W6Ab-u1aKd-Q_ScYesRxGA"
+  },
+  {
+    "id": 1791423616415,
+    "timestamp": "7/8/2026 9:42:26",
+    "nopol": "DK-1192-ACR",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=12xZMLknOKieFkftk7_zMxw4Cwrl9iBV0"
+  },
+  {
+    "id": 1791423616416,
+    "timestamp": "7/8/2026 9:41:24",
+    "nopol": "DK-1192-ACR",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616417,
+    "timestamp": "7/8/2026 9:35:36",
+    "nopol": "DK-45-M",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1FnQYxwNFTULvI14V7L9obnTEZc65eJja"
+  },
+  {
+    "id": 1791423616418,
+    "timestamp": "7/7/2026 16:41:47",
+    "nopol": "DK-1617-KA",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1PbBXwxHyZ8MettXWlU_rFZchUuEqwOir"
+  },
+  {
+    "id": 1791423616419,
+    "timestamp": "7/7/2026 15:47:58",
+    "nopol": "DK-1468-LE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1PqchHp_prqV873Jhi_DVaIDtbdsN3a6L"
+  },
+  {
+    "id": 1791423616420,
+    "timestamp": "7/7/2026 13:51:46",
+    "nopol": "DK-1490-KAD",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1OdpSnNh-jkaXFrc8_0eIpCMd40vf09Wp"
+  },
+  {
+    "id": 1791423616421,
+    "timestamp": "7/7/2026 13:47:47",
+    "nopol": "DK-1964-ACK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=156u_0syWBqirNwfBH_i8t0c2BXyoZi89"
+  },
+  {
+    "id": 1791423616422,
+    "timestamp": "7/7/2026 13:21:50",
+    "nopol": "DK-1276-KAA",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1nmAB_RHgQKh_VFWHQ5U53yu9qiMVgFsF"
+  },
+  {
+    "id": 1791423616423,
+    "timestamp": "7/7/2026 12:26:24",
+    "nopol": "DK-1281-MR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1hEjeQAN9cY6AzSEOSvHQndiKsfEjwmAg"
+  },
+  {
+    "id": 1791423616424,
+    "timestamp": "7/7/2026 11:52:58",
+    "nopol": "DK-1941-KH",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1AaOOTlmtDVFBtnQMNH9OZr0XgfP-00qj"
+  },
+  {
+    "id": 1791423616425,
+    "timestamp": "7/7/2026 11:35:02",
+    "nopol": "DK-1762-LU",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1QJ6PV6tcPKUs9SLSbfvkmnklt-1fybgk"
+  },
+  {
+    "id": 1791423616426,
+    "timestamp": "7/7/2026 11:22:21",
+    "nopol": "DK-1699-SW",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1nsS3OGYqImbUtyPpM50G4HzM5RrEZg7b"
+  },
+  {
+    "id": 1791423616427,
+    "timestamp": "7/7/2026 11:21:04",
+    "nopol": "DK-1523-AEC",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=14AWYCBarXzn6_R6ecYETlcU9W0MZbbr_"
+  },
+  {
+    "id": 1791423616428,
+    "timestamp": "7/7/2026 11:12:44",
+    "nopol": "DK-1417-LE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1LZx3PeJWdTanijuofo9kjx3NAklQ7klM"
+  },
+  {
+    "id": 1791423616429,
+    "timestamp": "7/7/2026 10:56:15",
+    "nopol": "DK-1690-KK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=18yEsiGm9HoQx-tIjC3y55nfLMYITBejj"
+  },
+  {
+    "id": 1791423616430,
+    "timestamp": "7/7/2026 10:15:53",
+    "nopol": "DK-333-NA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1J65wgwjGErvtyMcBFDNLTplLUqGbTneU"
+  },
+  {
+    "id": 1791423616431,
+    "timestamp": "7/7/2026 9:56:03",
+    "nopol": "DK-1217-LE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1HIAXF9YNQsQjAmzwYGyTE1vWcdpIV_NC"
+  },
+  {
+    "id": 1791423616432,
+    "timestamp": "7/7/2026 9:54:46",
+    "nopol": "DK-1429-PF",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1nIe8tXf_5JDEMEWKnsaGbK_AlBomfJbV"
+  },
+  {
+    "id": 1791423616433,
+    "timestamp": "7/7/2026 9:22:27",
+    "nopol": "DK-1393-ML",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1IWNAqmU4XiRPinEu9L8Uh8PT8TBHQ-n6"
+  },
+  {
+    "id": 1791423616434,
+    "timestamp": "7/6/2026 15:57:40",
+    "nopol": "DK-1279-KW",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1pA9bhP8iGRyFwKvJJn3UfpTPtW6AvUrG"
+  },
+  {
+    "id": 1791423616435,
+    "timestamp": "7/6/2026 14:51:45",
+    "nopol": "DK-1272-FCQ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=16F93jyCXle6D5_0WfqQn-OXq7vYgXaha"
+  },
+  {
+    "id": 1791423616436,
+    "timestamp": "7/6/2026 14:37:07",
+    "nopol": "DK-1568-MF",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1_F2ZjqMMoa8TP4cc-NiJi5DgAym8Np5f"
+  },
+  {
+    "id": 1791423616437,
+    "timestamp": "7/6/2026 14:32:01",
+    "nopol": "DK-1006-LG",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1n4cecSXoRX618pm2VNsNXF5vTyEvY3qX"
+  },
+  {
+    "id": 1791423616438,
+    "timestamp": "7/6/2026 14:16:48",
+    "nopol": "DK-1709-VK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1xMPGnFk-Xl6h9qK9eTHXKREV2N5dd9Ve"
+  },
+  {
+    "id": 1791423616439,
+    "timestamp": "7/6/2026 14:06:19",
+    "nopol": "DK-88-SH",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1YgHotbhoJ1lodmPHIITVoUQ2sfngIURl"
+  },
+  {
+    "id": 1791423616440,
+    "timestamp": "7/6/2026 13:45:11",
+    "nopol": "DK-1071-MQ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1NIrOavHS02c6mr91K2bXNxteRKzKNn5Y"
+  },
+  {
+    "id": 1791423616441,
+    "timestamp": "7/6/2026 13:17:52",
+    "nopol": "DK-8255-KE",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1xdKfVgCBK8rH5sgvrD3iYQhh9eM0eyLE"
+  },
+  {
+    "id": 1791423616442,
+    "timestamp": "7/6/2026 13:03:09",
+    "nopol": "DK-1102-PN",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1oW_zvk40Q0Tj5xNi1ZX3aEGqnDcgJe-0"
+  },
+  {
+    "id": 1791423616443,
+    "timestamp": "7/6/2026 12:04:15",
+    "nopol": "DK-1843-KI",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=19KEbsFpFxM6ORbbd6YZtXyLKD7YfESJw"
+  },
+  {
+    "id": 1791423616444,
+    "timestamp": "7/6/2026 11:58:40",
+    "nopol": "DK-1287-PI",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Dn2L8Tc09GXaUaBYpWJ-od2YEtNG7am1"
+  },
+  {
+    "id": 1791423616445,
+    "timestamp": "7/6/2026 11:35:23",
+    "nopol": "DK-1760-PE",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=18EbzVNMmbHIaJGAaKb-A-qpvabkBJKm-"
+  },
+  {
+    "id": 1791423616446,
+    "timestamp": "7/6/2026 11:29:43",
+    "nopol": "DK-7728-AF",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1yJYOIuNr0GI-qRyTVieFkX6_vOUZTKZn"
+  },
+  {
+    "id": 1791423616447,
+    "timestamp": "7/6/2026 11:15:42",
+    "nopol": "DK-1974-KR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1I-b6s8rZ2_zaZohbzFLGtmCdMjlFrKnP"
+  },
+  {
+    "id": 1791423616448,
+    "timestamp": "7/6/2026 10:32:51",
+    "nopol": "DK-1629-KJ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1NtPlPbICmBUusyEab1TMYlIVRF3Hi8mT"
+  },
+  {
+    "id": 1791423616449,
+    "timestamp": "7/6/2026 10:11:10",
+    "nopol": "DK-1615-KAB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1AM5xfLLNY1YakLDd31C3pQ3jW26ftb4s"
+  },
+  {
+    "id": 1791423616450,
+    "timestamp": "7/6/2026 9:38:06",
+    "nopol": "DK-1160-MS",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1WWZWtVEsCMavWNXuuGH_vB27lmqEvAdf"
+  },
+  {
+    "id": 1791423616451,
+    "timestamp": "7/6/2026 9:17:31",
+    "nopol": "DK-1729-KF",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1p8fXV50E1s5_vv2Spa2P1dNSbZcBOv8-"
+  },
+  {
+    "id": 1791423616452,
+    "timestamp": "7/5/2026 15:18:38",
+    "nopol": "DK-1132-FB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1g45MzK0k-y48x513xt5ZPHubeg6YC3RP"
+  },
+  {
+    "id": 1791423616453,
+    "timestamp": "7/5/2026 14:50:19",
+    "nopol": "DK-1730-LZ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1ep_7brspTHblb3SLSI70klUI2pplXDWl"
+  },
+  {
+    "id": 1791423616454,
+    "timestamp": "7/5/2026 14:28:00",
+    "nopol": "DK-1645-LD",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1rWgmX2cA3EcErFiMQ6CQRVO1EB8XU0vv"
+  },
+  {
+    "id": 1791423616455,
+    "timestamp": "7/5/2026 13:49:12",
+    "nopol": "DK-7537-FE",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1nu5M7tuPK552ogZZ3d-Fx5PNVwW4QD95"
+  },
+  {
+    "id": 1791423616456,
+    "timestamp": "7/5/2026 12:21:49",
+    "nopol": "DK-7537-FE",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1CTcAjWMzAe41RF_tyFso6GztLui1B7mJ"
+  },
+  {
+    "id": 1791423616457,
+    "timestamp": "7/5/2026 11:56:50",
+    "nopol": "DK-1077-SN",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1c9jDvvveoLLt1M7IVqV-bke-uUPyc19m"
+  },
+  {
+    "id": 1791423616458,
+    "timestamp": "7/5/2026 11:24:34",
+    "nopol": "DK-1792-KAB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1vBQpoiZu-YoeMnPs8MjaAk3DIlijpCiV"
+  },
+  {
+    "id": 1791423616459,
+    "timestamp": "7/5/2026 10:41:11",
+    "nopol": "DK-1733-KAB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1y4_kUio5tDQtu4vpUuSRxB8Nvqe2UGsS"
+  },
+  {
+    "id": 1791423616460,
+    "timestamp": "7/4/2026 16:17:22",
+    "nopol": "DK-1940-KI",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1AgIXgk_dvh5fSyAP43Epwng0I2GUvv-C"
+  },
+  {
+    "id": 1791423616461,
+    "timestamp": "7/4/2026 15:34:17",
+    "nopol": "DK-1941-FBR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1fxquIhQrISln3FjKwg1cfJvcqyWVlrX7"
+  },
+  {
+    "id": 1791423616462,
+    "timestamp": "7/4/2026 12:59:29",
+    "nopol": "DK-1557-RI",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1E3YKFnQi4V5cyEbpjjr56di70B9OtvCo"
+  },
+  {
+    "id": 1791423616463,
+    "timestamp": "7/4/2026 12:29:55",
+    "nopol": "DK-1663-MN",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1-zAWNd69_K0wrotCB4CyiVI0owurPfVA"
+  },
+  {
+    "id": 1791423616464,
+    "timestamp": "7/4/2026 12:10:28",
+    "nopol": "DK-1459-PL",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1juoZyS_R8dLj4aOAjAF8n2B4DHMxJMq0"
+  },
+  {
+    "id": 1791423616465,
+    "timestamp": "7/4/2026 11:30:28",
+    "nopol": "DK-1710-KDP",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1ddaGHPGzNCQM_iUogR95USSOT-XrULn2"
+  },
+  {
+    "id": 1791423616466,
+    "timestamp": "7/4/2026 9:43:11",
+    "nopol": "DK-1454-ABU",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1kiYrOpx9hVvbEZ-IYuoG35JBA4mYBHWv"
+  },
+  {
+    "id": 1791423616467,
+    "timestamp": "7/4/2026 9:27:29",
+    "nopol": "B-2595-RFP",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1TGrhbqAGD7u-BrAKmvEnhpqk-KM4bgrz"
+  },
+  {
+    "id": 1791423616468,
+    "timestamp": "7/4/2026 9:24:21",
+    "nopol": "DK-1003-AO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1YEy63NlXZnc2EW2TgHSfpDellGahnEcs"
+  },
+  {
+    "id": 1791423616469,
+    "timestamp": "7/3/2026 16:42:46",
+    "nopol": "DK-1399-ACK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1OPxfpcZRyN1IJfxC0J7aRAZd7tZaNzS8"
+  },
+  {
+    "id": 1791423616470,
+    "timestamp": "7/3/2026 15:28:54",
+    "nopol": "DK-1741-FBB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1FbMLnP2TWItrYvKXVGxvnyeHjHRH7Y8j"
+  },
+  {
+    "id": 1791423616471,
+    "timestamp": "7/3/2026 13:06:06",
+    "nopol": "DK-1526-SO",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1PZj5Ogi1aZuASxPa2kEJrIFLNTLzuSwX"
+  },
+  {
+    "id": 1791423616472,
+    "timestamp": "7/3/2026 12:24:52",
+    "nopol": "DK-1942-KD",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1MNGBGlc9Ealh4zAVgl5hg9L-Ar688QTe"
+  },
+  {
+    "id": 1791423616473,
+    "timestamp": "7/3/2026 11:56:05",
+    "nopol": "DK-1936-PK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1tH-84o5S0MvEKUcg91hqi2m1PAkGZyR3"
+  },
+  {
+    "id": 1791423616474,
+    "timestamp": "7/3/2026 11:48:46",
+    "nopol": "DK-1572-QT",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1e0F-_OvQsGtredSW7Ap1Ni3nq91fh_3s"
+  },
+  {
+    "id": 1791423616475,
+    "timestamp": "7/3/2026 11:26:37",
+    "nopol": "DK-1936-PK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616476,
+    "timestamp": "7/3/2026 11:22:07",
+    "nopol": "DK-1833-KO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1agJZtipXvvyIXT5qUX1lVMpItqFOoWJ2"
+  },
+  {
+    "id": 1791423616477,
+    "timestamp": "7/3/2026 10:41:37",
+    "nopol": "DK-1708-FCA",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1fIk-VeQCwYjahby-0U7s7xVDs3uEi4BW"
+  },
+  {
+    "id": 1791423616478,
+    "timestamp": "7/3/2026 10:27:04",
+    "nopol": "DK-1959-KO",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Q6b5OcT2cnC32Oi6i6kxT1hEM8BaGZQX"
+  },
+  {
+    "id": 1791423616479,
+    "timestamp": "7/2/2026 17:52:42",
+    "nopol": "DK-1939-KI",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1oenR-y-8DltPa4L58JHveDB-7W0y0vml"
+  },
+  {
+    "id": 1791423616480,
+    "timestamp": "7/2/2026 13:57:44",
+    "nopol": "B-1205-ROA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616481,
+    "timestamp": "7/2/2026 13:31:51",
+    "nopol": "DK-1576-SW",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1efTn3RaLf623HIJhmKq1UHScRKwKAqyg"
+  },
+  {
+    "id": 1791423616482,
+    "timestamp": "7/2/2026 13:30:55",
+    "nopol": "DK-1576-SW",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616483,
+    "timestamp": "7/2/2026 13:02:22",
+    "nopol": "DK-1498-KJ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Leamb5xuucjtz8wFnteTSa32KuGzg96H"
+  },
+  {
+    "id": 1791423616484,
+    "timestamp": "7/2/2026 12:04:56",
+    "nopol": "DK-1681-SF",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1BZlru2WeYl19DPiLZh_LTlhiKOUNmOqx"
+  },
+  {
+    "id": 1791423616485,
+    "timestamp": "7/2/2026 11:35:23",
+    "nopol": "DK-8431-KM",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1ygR5osNb_X875Rqy0OknFZEBTHDzHGnJ"
+  },
+  {
+    "id": 1791423616486,
+    "timestamp": "7/2/2026 11:23:33",
+    "nopol": "DK-45-BW",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Zk7wWkz3_MF_t9nZijxrS1wjdCrtfWiX"
+  },
+  {
+    "id": 1791423616487,
+    "timestamp": "7/2/2026 11:18:52",
+    "nopol": "DK-1296-FCE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1eSrfPrl0CnKm3KnOmB2DdvW1LBXhXChN"
+  },
+  {
+    "id": 1791423616488,
+    "timestamp": "7/2/2026 11:17:32",
+    "nopol": "DK-1314-EU",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1mgt77CRhoxGDx8FXEOPLoUC7uYDJe8zv"
+  },
+  {
+    "id": 1791423616489,
+    "timestamp": "7/2/2026 11:15:38",
+    "nopol": "DK-1485-KJ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1eTTq-njJ2fFpHNlJSozfojVWaKFtemhq"
+  },
+  {
+    "id": 1791423616490,
+    "timestamp": "7/2/2026 11:14:52",
+    "nopol": "DK-1355-FBE",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=16ZNWT8KXR1cRrUlPUoVOL46gJmcICQAr"
+  },
+  {
+    "id": 1791423616491,
+    "timestamp": "7/1/2026 15:38:59",
+    "nopol": "DK-1083-QK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1H1eNMAR1PVyIsIzvYrvuNMWcSs6QsHPg"
+  },
+  {
+    "id": 1791423616492,
+    "timestamp": "7/1/2026 15:10:25",
+    "nopol": "B-2833-UOR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1iEqBhxRDnoKjA6f4BgLxJbe0x6JG6Nay"
+  },
+  {
+    "id": 1791423616493,
+    "timestamp": "7/1/2026 14:32:26",
+    "nopol": "DK-1193-MS",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1KNLLouaOOmOErnKcCMQDYFC78m08t02D"
+  },
+  {
+    "id": 1791423616494,
+    "timestamp": "7/1/2026 14:06:10",
+    "nopol": "DK-1427-PN",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616495,
+    "timestamp": "7/1/2026 12:14:27",
+    "nopol": "DK-1057-PP",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1LacFN7RPuGhw8YYGESbNS7nVDo0l-AVc"
+  },
+  {
+    "id": 1791423616496,
+    "timestamp": "7/1/2026 11:57:31",
+    "nopol": "DK-1939-DE",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1UWK7OKg9arAZG-rdbk4YHH4B64YONKrK"
+  },
+  {
+    "id": 1791423616497,
+    "timestamp": "7/1/2026 11:56:24",
+    "nopol": "DK-1491-FBM",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1APAh0f4Ndevf_R_ivriNIXCiDEIKt4rr"
+  },
+  {
+    "id": 1791423616498,
+    "timestamp": "7/1/2026 10:27:16",
+    "nopol": "B-2932-UOS",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1OBS_G7qCH6v8PGwwPlLPwnqUQiPNal49"
+  },
+  {
+    "id": 1791423616499,
+    "timestamp": "7/1/2026 10:23:47",
+    "nopol": "DK-1708-LP",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1ldAKMOFTJkoliJVLLA0OAwhxn_pLyZVe"
+  },
+  {
+    "id": 1791423616500,
+    "timestamp": "7/1/2026 10:06:24",
+    "nopol": "DK-277-KA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1aorhTBQdVQ5hd9oH9-1CBmZMeEajQRuD"
+  },
+  {
+    "id": 1791423616501,
+    "timestamp": "6/30/2026 16:23:56",
+    "nopol": "DK-1281-FCQ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1V0eNcLs2Hj_UnzpusBZs0QVoyKbz9RsT"
+  },
+  {
+    "id": 1791423616502,
+    "timestamp": "6/30/2026 13:42:45",
+    "nopol": "DK-1848-FAA",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1X11SyK_Nwk41ugbhoiKQyePDmdWKqUkF"
+  },
+  {
+    "id": 1791423616503,
+    "timestamp": "6/30/2026 13:01:38",
+    "nopol": "DK-1638-SD",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1vv4VmePCGjQe442D39RjtEoe1HFlju4U"
+  },
+  {
+    "id": 1791423616504,
+    "timestamp": "6/30/2026 10:38:44",
+    "nopol": "DK-1638-SD",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1T4GfbSsK_eo7IjQiYeCT0cMIQhNXlLrS"
+  },
+  {
+    "id": 1791423616505,
+    "timestamp": "6/30/2026 10:38:00",
+    "nopol": "DK-1758-PM",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=12YVSz0qs4xoZyeDfQezH9wvF2PHi2QdU"
+  },
+  {
+    "id": 1791423616506,
+    "timestamp": "6/29/2026 15:34:36",
+    "nopol": "DK-1028-LT",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1KmGesNxCZ1bUXJYYrRqWyugEqJLncxkv"
+  },
+  {
+    "id": 1791423616507,
+    "timestamp": "6/29/2026 13:50:42",
+    "nopol": "DK-1578-SG",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1alNDXodBFa08bT8le2puE7hd2HaHC2Zw"
+  },
+  {
+    "id": 1791423616508,
+    "timestamp": "6/29/2026 12:06:41",
+    "nopol": "DK-1228-OS",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1R83CewHa9PoogduxYeeP4SUMs0i3wZWm"
+  },
+  {
+    "id": 1791423616509,
+    "timestamp": "6/29/2026 11:32:58",
+    "nopol": "DK-1272-JKA",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1SfOKpz8PYthpIMQsMldZ-3uIH8ms_ACE"
+  },
+  {
+    "id": 1791423616510,
+    "timestamp": "6/29/2026 10:32:37",
+    "nopol": "DK-1353-WM",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1kyrWAdGNZr-RD2s8jkp7JKYitm3vuGNG"
+  },
+  {
+    "id": 1791423616511,
+    "timestamp": "6/29/2026 10:26:33",
+    "nopol": "B-7-MF",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=16cKbIEydYbzybRoX243QcM2E7uaFtEFi"
+  },
+  {
+    "id": 1791423616512,
+    "timestamp": "6/29/2026 10:03:57",
+    "nopol": "DK-1670-SW",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1URvGsb-X196x8zouKezqpoEAs5MRzKIB"
+  },
+  {
+    "id": 1791423616513,
+    "timestamp": "6/26/2026 12:43:22",
+    "nopol": "DK-1023-SZ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1TzmphXoWRsGUyR7aBNyfxvOyEVPOVBo_"
+  },
+  {
+    "id": 1791423616514,
+    "timestamp": "6/26/2026 11:48:29",
+    "nopol": "DK-1468-LX",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1CTH06Ki4Uq5G-PTkO1gd67Pn9SzOaMe5"
+  },
+  {
+    "id": 1791423616515,
+    "timestamp": "6/26/2026 11:08:38",
+    "nopol": "DK-1403-KP",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1QiG2hxoLYNjllJ4-LYZWZbv5OAUTqpYt"
+  },
+  {
+    "id": 1791423616516,
+    "timestamp": "6/26/2026 10:37:47",
+    "nopol": "DK-1459-MR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1U4szT7z_189_Yd1tc5TiJgRpiU1NOPTu"
+  },
+  {
+    "id": 1791423616517,
+    "timestamp": "6/26/2026 9:32:07",
+    "nopol": "DK-1510-KG",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1pMCAQJMsVQKKkK3WQK9vzz_jB4p2Lzv_"
+  },
+  {
+    "id": 1791423616518,
+    "timestamp": "6/25/2026 16:01:20",
+    "nopol": "DK-1639-SO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=16oW_IXkyT8izl_ZGgi2EQ--Tv95dfYQp"
+  },
+  {
+    "id": 1791423616519,
+    "timestamp": "6/25/2026 16:00:13",
+    "nopol": "DK-1508-AAW",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616520,
+    "timestamp": "6/25/2026 15:17:42",
+    "nopol": "DK-1421-ABF",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1s_9aIBAOC0A4-fXxbaHQptUkapZAXwg4"
+  },
+  {
+    "id": 1791423616521,
+    "timestamp": "6/25/2026 15:14:09",
+    "nopol": "DK-1-BWU",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1DuS-F6k5PSoXkG0pbNT3M5bqx5or6saL"
+  },
+  {
+    "id": 1791423616522,
+    "timestamp": "6/25/2026 13:29:36",
+    "nopol": "DK-1364-PJ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1m5-P7eEr0GEniCfRxBPCyJxbAMS8TrYu"
+  },
+  {
+    "id": 1791423616523,
+    "timestamp": "6/25/2026 13:07:40",
+    "nopol": "DK-1887-KE",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=18gAGRUxxIjWTSd-bVhz4p-bUiMIGVme-"
+  },
+  {
+    "id": 1791423616524,
+    "timestamp": "6/25/2026 12:42:19",
+    "nopol": "DK-1613-LI",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1kW3MbDrx7k5SVduzDytnp9caDowLUvdi"
+  },
+  {
+    "id": 1791423616525,
+    "timestamp": "6/25/2026 12:38:47",
+    "nopol": "DK-1284-FCN",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616526,
+    "timestamp": "6/25/2026 12:38:19",
+    "nopol": "DK-1321-KAD",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=107YzAT5qSZWXnTNO7H5v-fE4RuS_WxGT"
+  },
+  {
+    "id": 1791423616527,
+    "timestamp": "6/25/2026 12:37:19",
+    "nopol": "DK-1774-KR",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1IgKA9OWhfwU134G187N2fgmIgSnthnJ9"
+  },
+  {
+    "id": 1791423616528,
+    "timestamp": "6/25/2026 12:24:34",
+    "nopol": "DK-1075-ACY",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1K7TpaeNACL9FgV6VdusJ9vUnTwXCQdQx"
+  },
+  {
+    "id": 1791423616529,
+    "timestamp": "6/25/2026 11:55:06",
+    "nopol": "DK-373-L",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1sWR8oT_8ebs7FM3R2Z0opDcVtmsQUgPx"
+  },
+  {
+    "id": 1791423616530,
+    "timestamp": "6/25/2026 11:35:17",
+    "nopol": "B-2143-UZW",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1e4xBJJzwAqGcCmEmZsse8F5B_Rgf6OMl"
+  },
+  {
+    "id": 1791423616531,
+    "timestamp": "6/25/2026 11:25:50",
+    "nopol": "DK-1887-KE",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1-xpFYuNfEImDdz1uyaV0nH30geA3W_6Z"
+  },
+  {
+    "id": 1791423616533,
+    "timestamp": "6/25/2026 10:51:32",
+    "nopol": "DK-1554-ACZ",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1t5x2v0CdGayO1R1XVyy21yNycC5NKZAz"
+  },
+  {
+    "id": 1791423616532,
+    "timestamp": "6/25/2026 10:51:32",
+    "nopol": "DK-1509-KP",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1hAFQ-CA1Bb-RzQ5BwBTA8haQuo6dtN2M"
+  },
+  {
+    "id": 1791423616534,
+    "timestamp": "6/25/2026 10:46:14",
+    "nopol": "DK-1629-KF",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=17lGJ_cHuFMXnOzISB3EVTuJqp_c0E5Kz"
+  },
+  {
+    "id": 1791423616535,
+    "timestamp": "6/25/2026 10:28:25",
+    "nopol": "DK-1872-SB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Z6TqajuCkZM9RdyqSl53xSgsDA0HUJy6"
+  },
+  {
+    "id": 1791423616536,
+    "timestamp": "6/25/2026 8:41:37",
+    "nopol": "DK-1548-SX",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1I20T5HH1adIQ_SzAT3bLSVWsqKJixISB"
+  },
+  {
+    "id": 1791423616537,
+    "timestamp": "6/24/2026 15:36:41",
+    "nopol": "DK-345",
+    "hasil": "Good Recharge",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616538,
+    "timestamp": "6/24/2026 15:27:09",
+    "nopol": "DK-1750-FAB",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1rj-FKiUPQsJFlewV-4tCt_PlwlJoFinj"
+  },
+  {
+    "id": 1791423616539,
+    "timestamp": "6/24/2026 13:51:06",
+    "nopol": "DK-1477-LF",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1FPh16JZxd3Uw4OOn7C--Ct21tcHPGD3o"
+  },
+  {
+    "id": 1791423616540,
+    "timestamp": "6/24/2026 13:34:38",
+    "nopol": "DK-1265-FBR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1CBkFF_UPKg9H96VMTxbbTSZaPvBG_Mws"
+  },
+  {
+    "id": 1791423616541,
+    "timestamp": "6/24/2026 13:16:39",
+    "nopol": "DK-1066-PO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=17OQ8wtyxoY1u7j020Rxp7g-ktRnEkrX7"
+  },
+  {
+    "id": 1791423616542,
+    "timestamp": "6/24/2026 12:07:54",
+    "nopol": "DK-1584-FCV",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1xbgnbJlV3YcmfPSq4So7t_Df17YF_ma0"
+  },
+  {
+    "id": 1791423616543,
+    "timestamp": "6/24/2026 11:40:59",
+    "nopol": "DK-1557-SY",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1P1gF2EwyxCm003RV-xKbClwEQolWNy6_"
+  },
+  {
+    "id": 1791423616544,
+    "timestamp": "6/24/2026 11:36:23",
+    "nopol": "DK-1587-MO",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616545,
+    "timestamp": "6/24/2026 11:35:38",
+    "nopol": "DK-1957-KO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1zwdzd_Uo3d0NB7HaX2OM4b4fNK06FMkg"
+  },
+  {
+    "id": 1791423616546,
+    "timestamp": "6/24/2026 10:41:25",
+    "nopol": "DK-1923-KO",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616547,
+    "timestamp": "6/24/2026 10:36:41",
+    "nopol": "DK-1358-LQ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1jtWJANQKZN_AoqxQSB9nXWgTGsoCmH_8"
+  },
+  {
+    "id": 1791423616548,
+    "timestamp": "6/24/2026 10:25:59",
+    "nopol": "DK-1685-ACK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1HuB46oBrjqNd4Nq3mnGOlTmmTFdP2GMa"
+  },
+  {
+    "id": 1791423616549,
+    "timestamp": "6/24/2026 10:12:04",
+    "nopol": "DK-1111-LA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616550,
+    "timestamp": "6/24/2026 10:00:34",
+    "nopol": "DK-7595-KN",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1hbhL4RF_e95BVArKvSuQiDf2jwq2P3Gr"
+  },
+  {
+    "id": 1791423616551,
+    "timestamp": "6/24/2026 9:40:46",
+    "nopol": "DK-1682-LA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1aR7d3Gt9ssUE0BJgVnfHU2LOOu5JI7Xa"
+  },
+  {
+    "id": 1791423616552,
+    "timestamp": "6/24/2026 9:34:35",
+    "nopol": "DK-1660-KAA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616553,
+    "timestamp": "6/24/2026 9:24:40",
+    "nopol": "DK-1877-AAM",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1pAAIJtFDaJp02QdYmtEBTvV-1r3dH7d9"
+  },
+  {
+    "id": 1791423616554,
+    "timestamp": "6/24/2026 8:38:12",
+    "nopol": "DK-1360-FCB",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616555,
+    "timestamp": "6/24/2026 8:19:04",
+    "nopol": "DK-1403-BK",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1VYeI8TASlkkWJ3wsKYPB-d-LqellHyCZ"
+  },
+  {
+    "id": 1791423616556,
+    "timestamp": "6/23/2026 22:21:25",
+    "nopol": "DK-1617-FR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616557,
+    "timestamp": "6/23/2026 22:20:55",
+    "nopol": "DK-1219-MR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1zyjia1GnR9ynjgvMneU-MFHjFgSmivpT"
+  },
+  {
+    "id": 1791423616558,
+    "timestamp": "6/23/2026 22:20:17",
+    "nopol": "DK-8509-MI",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616559,
+    "timestamp": "6/23/2026 22:19:37",
+    "nopol": "DK-1449-LG",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616560,
+    "timestamp": "6/23/2026 22:18:49",
+    "nopol": "DK-1381-FBT",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616561,
+    "timestamp": "6/23/2026 22:18:14",
+    "nopol": "DK-1678-FBR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Zmy5p45LavTpNCAMAiErrXr3Me83vEFc"
+  },
+  {
+    "id": 1791423616562,
+    "timestamp": "6/23/2026 18:26:19",
+    "nopol": "DK-1937-ADT",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1f29_SoCpHxXHS_gv2kbhnICuW7a2I6OF"
+  },
+  {
+    "id": 1791423616563,
+    "timestamp": "6/23/2026 18:25:29",
+    "nopol": "DK-1051-ACI",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1q086vpY9BQrlNtPoynkd-0vqEBLSxwfu"
+  },
+  {
+    "id": 1791423616564,
+    "timestamp": "6/23/2026 15:47:46",
+    "nopol": "DK-1227-LH",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1RWbVOKetUDgI_LuiFcWy0a_AvS00R1ky"
+  },
+  {
+    "id": 1791423616565,
+    "timestamp": "6/23/2026 15:30:27",
+    "nopol": "DK-216-L",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Sh27pwjp8u82ZpkzOs-emZ9M_9JIlwHU"
+  },
+  {
+    "id": 1791423616566,
+    "timestamp": "6/23/2026 13:27:02",
+    "nopol": "DK-1088-OO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1cnUUGdqgZrKt3Y7ZlYwVjQKdvn-ElHli"
+  },
+  {
+    "id": 1791423616567,
+    "timestamp": "6/23/2026 13:07:25",
+    "nopol": "DK-1360-FCG",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1U_lkht7J6jcIRJ6B4-g-Yf9yTlWdJ_dQ"
+  },
+  {
+    "id": 1791423616568,
+    "timestamp": "6/23/2026 12:35:33",
+    "nopol": "DK-1926-MQ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1b-IpViO7ymkrSXm4uB40AqBLejmMgMdu"
+  },
+  {
+    "id": 1791423616569,
+    "timestamp": "6/23/2026 12:09:03",
+    "nopol": "DK-1360-FCB",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": ""
+  },
+  {
+    "id": 1791423616570,
+    "timestamp": "6/23/2026 12:08:07",
+    "nopol": "DK-1529-AS",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1vygtk43Hqlb9DYI5QSpezs-aDxG4uUuu"
+  },
+  {
+    "id": 1791423616571,
+    "timestamp": "6/23/2026 12:03:08",
+    "nopol": "DK-1557-LT",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1AdM5K7KkKf3JyYf7I0zGg6YWiL_VmlAf"
+  },
+  {
+    "id": 1791423616572,
+    "timestamp": "6/23/2026 11:58:24",
+    "nopol": "DK-1320-KB",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1hxNOE4LsUtleHB0Tj2AiZ4dwgoG2wPkv"
+  },
+  {
+    "id": 1791423616573,
+    "timestamp": "6/23/2026 11:13:06",
+    "nopol": "DK-1547-P",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1nMMCFGrTxxfj1S4T_jYOG5eeLyMRcMTY"
+  },
+  {
+    "id": 1791423616574,
+    "timestamp": "6/23/2026 10:43:13",
+    "nopol": "DK-1068-SP",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1wDa3UYtMhOO8BMrWR_KZr-L2u_RloZju"
+  },
+  {
+    "id": 1791423616575,
+    "timestamp": "6/23/2026 9:57:50",
+    "nopol": "DK-1271-KQ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Wy9o5nSUM2aH-0lpupTGu3EksQe5W6LP"
+  },
+  {
+    "id": 1791423616576,
+    "timestamp": "6/23/2026 9:56:14",
+    "nopol": "DK-1150-WQ",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1kYYlbOMsbuXzLG6YrU7_0JZHlXTol8eu",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616577,
+    "timestamp": "6/23/2026 9:46:48",
+    "nopol": "DK-1770-KAA",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616578,
+    "timestamp": "6/23/2026 9:30:16",
+    "nopol": "DK-1088-OO",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1niXip9qO93-WXLDkw3GaKo-Hs2H57OqG",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616579,
+    "timestamp": "6/22/2026 15:01:17",
+    "nopol": "DK-1086-LR",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=15YQSp5ohOgtcDPkfXoh1SD-r7K_QFhry",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616580,
+    "timestamp": "6/22/2026 14:59:48",
+    "nopol": "DK-7109-GX",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1DaMx9-952OVM5EnhsbRXRXKf0zSYh0Wz",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616581,
+    "timestamp": "6/22/2026 14:09:16",
+    "nopol": "DK-1408-SF",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1juy2soU-alPma8yoBl6BIDeaj4kc8XNn",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616582,
+    "timestamp": "6/22/2026 13:51:17",
+    "nopol": "L-1306-SE",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1WtbKqJkrGQOUmu9ReGnv9cr2irwM8wI9",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616583,
+    "timestamp": "6/22/2026 13:33:07",
+    "nopol": "B-2475-TZH",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1SIlj6SqmBeHhNy7dduViAvgklywpquOk",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616584,
+    "timestamp": "6/22/2026 12:59:47",
+    "nopol": "DK-1173-LD",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1vtj2moZF6VvSK_QCgdA65Nn9YQd_GIZI",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616585,
+    "timestamp": "6/22/2026 11:52:42",
+    "nopol": "DK-1746-KD",
+    "hasil": "Good Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=17u4tmuu5idlNvOLUr66VLL5t_ELEEuTr",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616586,
+    "timestamp": "6/22/2026 11:19:01",
+    "nopol": "DK-1455-LG",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1sSPmhCokP0B-etHBF7Jg6razhE_X5emz",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616587,
+    "timestamp": "6/22/2026 10:26:07",
+    "nopol": "DK-1587-KAD",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616588,
+    "timestamp": "6/22/2026 10:14:17",
+    "nopol": "DK-1020-KZ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=16ad2fjxZgf4ZYexBG4qw4b9r6ikHiQr2",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616589,
+    "timestamp": "6/22/2026 8:57:44",
+    "nopol": "DK-1421-KV",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1yRhhb3e18U-ZPGBw6hWpEI2DWrvqYc0D",
+    "inputter": ""
+  },
+  {
+    "id": 1791423616590,
+    "timestamp": "6/22/2026 8:24:34",
+    "nopol": "DK-1709-FBZ",
+    "hasil": "Replaced Battery",
+    "sa": "Lainnya",
+    "photoUrl": "https://drive.google.com/open?id=1Ehzw6EpDSUx3bKRSvYQE-yI40szt4aje",
+    "inputter": ""
+  },
+  {
+    "id": 1793941512946,
+    "timestamp": "Thu Jun 11 2026 13:05:12 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1731",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793938370666,
+    "timestamp": "Thu Jun 11 2026 12:12:50 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-7084-JK",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "MAP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793930512086,
+    "timestamp": "Thu Jun 11 2026 10:01:52 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1554-LZ",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793928921098,
+    "timestamp": "Thu Jun 11 2026 09:35:21 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1482-PN",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793865645688,
+    "timestamp": "Mon May 11 2026 16:00:45 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-8077-OA",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793855716614,
+    "timestamp": "Mon May 11 2026 13:15:16 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1505-LX",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793851675740,
+    "timestamp": "Mon May 11 2026 12:07:55 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1269-SF",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793850787592,
+    "timestamp": "Mon May 11 2026 11:53:07 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1601-KAB",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793849146677,
+    "timestamp": "Mon May 11 2026 11:25:46 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1237-M",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793847834485,
+    "timestamp": "Mon May 11 2026 11:03:54 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1900-LY",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ASP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793846925030,
+    "timestamp": "Mon May 11 2026 10:48:44 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1638-FBN",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793846297231,
+    "timestamp": "Mon May 11 2026 10:38:17 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1479-KZ",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793841788446,
+    "timestamp": "Mon May 11 2026 09:23:08 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1558-SY",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793774886322,
+    "timestamp": "Sat Apr 11 2026 14:48:06 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "B-2885-PFG",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "ADT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793772958578,
+    "timestamp": "Sat Apr 11 2026 14:15:58 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1863-ME",
+    "hasil": "Replaced Battery",
+    "sa": "FIK",
+    "inputter": "PHW (FO)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793768977753,
+    "timestamp": "Sat Apr 11 2026 13:09:37 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1283-MR",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793767752870,
+    "timestamp": "Sat Apr 11 2026 12:49:12 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1419-KAD",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793765745196,
+    "timestamp": "Sat Apr 11 2026 12:15:45 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "B-1538-ZKX",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793764688736,
+    "timestamp": "Sat Apr 11 2026 11:58:08 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1194-KC",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "WPA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793763842037,
+    "timestamp": "Sat Apr 11 2026 11:44:01 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "B-1538-ZKX",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793758939823,
+    "timestamp": "Sat Apr 11 2026 10:22:19 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1185-MP",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793756596729,
+    "timestamp": "Sat Apr 11 2026 09:43:16 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1316-MM",
+    "hasil": "Replaced Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793691720982,
+    "timestamp": "Wed Mar 11 2026 15:42:00 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-8255-KE",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793689420076,
+    "timestamp": "Wed Mar 11 2026 15:03:40 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1297-MK",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793675847218,
+    "timestamp": "Wed Mar 11 2026 11:17:27 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1896-KAF",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793673611034,
+    "timestamp": "Wed Mar 11 2026 10:40:10 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1278-KO",
+    "hasil": "Good Battery",
+    "sa": "AJS",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793673529850,
+    "timestamp": "Wed Mar 11 2026 10:38:49 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "B-7298-EDA",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "KDW (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793667664425,
+    "timestamp": "Wed Mar 11 2026 09:01:04 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1299-MS",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "PHW (FO)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793599445518,
+    "timestamp": "Wed Feb 11 2026 14:04:05 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DN-8098-CH",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793591953625,
+    "timestamp": "Wed Feb 11 2026 11:59:13 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1895-KAF",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793588093966,
+    "timestamp": "Wed Feb 11 2026 10:54:53 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1877-LF",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "DWP (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793588022333,
+    "timestamp": "Wed Feb 11 2026 10:53:42 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "B-1107-HKJ",
+    "hasil": "Good Battery",
+    "sa": "WBN",
+    "inputter": "EDY (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793586035897,
+    "timestamp": "Wed Feb 11 2026 10:20:35 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1093-ACF",
+    "hasil": "Replaced Battery",
+    "sa": "WBN",
+    "inputter": "TAN (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793584596267,
+    "timestamp": "Wed Feb 11 2026 09:56:36 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1917-LI",
+    "hasil": "Good Battery",
+    "sa": "AYU",
+    "inputter": "SPT (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793584118462,
+    "timestamp": "Wed Feb 11 2026 09:48:38 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1799-FU",
+    "hasil": "Replaced Battery",
+    "sa": "AJS",
+    "inputter": "GNR (Teknisi)",
+    "photoUrl": ""
+  },
+  {
+    "id": 1793514673672,
+    "timestamp": "Sun Jan 11 2026 14:31:13 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1469-LL",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "EKA (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/tVIpJ9pziz"
+  },
+  {
+    "id": 1793507859655,
+    "timestamp": "Sun Jan 11 2026 12:37:39 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1196-AEH",
+    "hasil": "Good Recharge",
+    "sa": "FIK",
+    "inputter": "DWP (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/CWNh8lrpil"
+  },
+  {
+    "id": 1793506237969,
+    "timestamp": "Sun Jan 11 2026 12:10:37 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1921-HC",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "WPA (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/ZPLLKnResm"
+  },
+  {
+    "id": 1793506153833,
+    "timestamp": "Sun Jan 11 2026 12:09:13 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1921-HC",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "WPA (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/j2mnPgHX71"
+  },
+  {
+    "id": 1793498495999,
+    "timestamp": "Sun Jan 11 2026 10:01:35 GMT+0800 (Waktu Indonesia Tengah)",
+    "nopol": "DK-1260-MR",
+    "hasil": "Good Battery",
+    "sa": "FIK",
+    "inputter": "IKA (Teknisi)",
+    "photoUrl": "https://bytebin.lucko.me/fa7QXVBuWN"
+  },
+  {
+    "id": 169,
+    "timestamp": "1794378420201",
+    "nopol": "WEDNOV-112026142700-GMT-0800-WAKTUINDONESIATENGAH",
+    "hasil": "DK-1410-LN",
+    "sa": "WBN",
+    "inputter": "",
+    "photoUrl": "Good Recharge"
+  },
+  {
+    "id": 85,
+    "timestamp": "1793078202071",
+    "nopol": "10272026131642",
+    "hasil": "DK-1368-KX",
+    "sa": "WBN",
+    "inputter": "",
+    "photoUrl": "Replaced Battery"
+  }
+]
