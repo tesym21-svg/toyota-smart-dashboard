@@ -89,6 +89,12 @@
         <span>Pencapaian SA</span>
       </button>
 
+      <button onclick="switchTab('retensi'); toggleSidebar(false);" id="drawer-tab-retensi" class="drawer-nav-btn">
+        <i class="fa-solid fa-arrows-rotate w-6 text-center text-base"></i>
+        <span>Retensi</span>
+        <span class="ml-auto bg-emerald-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
+      </button>
+
       <button onclick="switchTab('daily-report'); toggleSidebar(false);" id="drawer-tab-daily-report" class="drawer-nav-btn">
         <i class="fa-solid fa-file-invoice-dollar w-6 text-center text-base"></i>
         <span>Laporan Harian WA</span>
@@ -3062,6 +3068,169 @@
 
     </div>
 
+    <!-- TAB: RETENSI SA & WORKSHOP (MULTI-TAHUN EVERGREEN) -->
+    <div id="view-retensi" class="tab-content hidden space-y-6">
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 rounded-3xl p-5 sm:p-6 text-white shadow-lg border border-blue-900/60">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-400 to-teal-500 text-slate-950 flex items-center justify-center text-xl font-black shadow-lg shrink-0">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">Analisa Retensi SA &amp; Workshop</h2>
+                <span id="retensi-period-badge" class="px-2.5 py-0.5 text-[10px] font-black bg-emerald-400 text-slate-950 rounded-full shadow-sm">2025 &rarr; 2026</span>
+              </div>
+              <p class="text-xs text-blue-200 font-medium mt-1 max-w-3xl">
+                Pelacakan No. Rangka (VIN) unit CPUS dari tahun lalu yang kembali servis di tahun berjalan — dipisahkan antara <strong class="text-emerald-300">Retensi SA Sama</strong>, <strong class="text-amber-300">Hanya Retensi Workshop (Pindah SA)</strong>, dan <strong class="text-rose-300">Belum Kembali</strong>. Data SA non-aktif tetap dihitung dalam Retensi Workshop.
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportRetensiToExcel()" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2 cursor-pointer">
+              <i class="fa-solid fa-file-excel text-sm"></i>
+              <span>Download Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Executive KPI Cards (Workshop Retention & Top SA) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="retensi-kpi-cards">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- 2 Interactive Charts: Bar Retensi per SA & Donut Retensi Workshop -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center">
+                <i class="fa-solid fa-chart-column text-blue-600 mr-2"></i>
+                <span id="retensi-sa-chart-title">Perbandingan Retensi per Inisial SA (%)</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 font-semibold">Khusus SA Aktif Tahun Berjalan • Retensi SA Murni vs Pindah SA (Workshop) vs Belum Balik</p>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chart-retensi-sa"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+          <div class="pb-3 mb-3 border-b border-slate-100">
+            <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center">
+              <i class="fa-solid fa-chart-pie text-emerald-600 mr-2"></i>
+              <span>Komposisi Retensi Workshop</span>
+            </h3>
+            <p class="text-[11px] text-slate-500 font-semibold" id="retensi-ws-chart-sub">Total Basis VIN Unik Bengkel (termasuk seluruh SA tahun lalu)</p>
+          </div>
+          <div class="relative h-56 w-full my-auto">
+            <canvas id="chart-retensi-workshop"></canvas>
+          </div>
+          <div id="retensi-ws-chart-legend" class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] font-bold text-slate-600 space-y-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Rekap Retensi per Inisial SA -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center">
+              <i class="fa-solid fa-table-list text-indigo-600 mr-2"></i>
+              <span id="retensi-table-title">Rekap Retensi per Inisial SA Aktif</span>
+            </h3>
+            <p class="text-[11px] text-slate-500 font-semibold mt-0.5">
+              Klik tombol <strong>Lihat VIN</strong> pada baris SA mana pun untuk langsung memfilter daftar No. Rangka di bawah.
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-black">
+            <i class="fa-solid fa-circle-info mr-1"></i>SA Non-Aktif Disembunyikan dari Daftar SA &amp; Tetap Dihitung di Total Workshop
+          </span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900 text-white uppercase font-black">
+              <tr>
+                <th class="py-3 px-3 text-center w-10">No</th>
+                <th class="py-3 px-3">Inisial SA</th>
+                <th class="py-3 px-3 text-right" id="th-retensi-basis">Basis VIN 2025</th>
+                <th class="py-3 px-3 text-right bg-emerald-900/60">Retensi SA (Murni)</th>
+                <th class="py-3 px-3 text-center bg-emerald-900/60 w-36">% Retensi SA</th>
+                <th class="py-3 px-3 text-right bg-amber-900/50">Hanya Retensi WS (SA Lain)</th>
+                <th class="py-3 px-3 text-right bg-blue-900/50">Total Balik Bengkel</th>
+                <th class="py-3 px-3 text-right bg-rose-900/50">Belum Balik</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="retensi-sa-table-body" class="divide-y divide-slate-200 font-semibold">
+              <!-- Populated via JS -->
+            </tbody>
+            <tfoot id="retensi-sa-table-foot" class="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-300">
+              <!-- Populated via JS -->
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Detail & Pencarian VIN untuk Follow-Up -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center">
+              <i class="fa-solid fa-magnifying-glass text-emerald-600 mr-2"></i>
+              <span>Detail No. Rangka (VIN) Retensi &amp; Potensi Follow-Up</span>
+            </h3>
+            <p class="text-[11px] text-slate-500 font-semibold mt-0.5">Filter berdasarkan Inisial SA, Status Retensi, atau cari No. Rangka / Nopol / Customer</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="retensi-filter-sa" onchange="onRetensiFilterChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer">
+              <option value="ALL">Semua Basis Workshop</option>
+            </select>
+            <select id="retensi-filter-status" onchange="onRetensiFilterChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer">
+              <option value="ALL">Semua Status</option>
+              <option value="RETENSI_SA">Retensi SA Sama (Murni)</option>
+              <option value="RETENSI_WS_ONLY">Hanya Retensi Workshop (Pindah SA)</option>
+              <option value="LOST">Belum Kembali (Follow-Up)</option>
+            </select>
+            <input type="text" id="retensi-search-input" oninput="onRetensiSearchInput()" placeholder="Cari VIN / Nopol / Customer..." class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 w-52 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-slate-900 text-white uppercase font-black">
+              <tr>
+                <th class="py-2.5 px-3 text-center w-10">No</th>
+                <th class="py-2.5 px-3">No. Rangka (VIN)</th>
+                <th class="py-2.5 px-3">No. Polisi</th>
+                <th class="py-2.5 px-3">Model</th>
+                <th class="py-2.5 px-3">Customer</th>
+                <th class="py-2.5 px-3 text-center" id="th-retensi-sa-prev">SA Tahun Lalu</th>
+                <th class="py-2.5 px-3 text-center" id="th-retensi-sa-cur">SA Tahun Ini</th>
+                <th class="py-2.5 px-3 text-center">Status Retensi</th>
+                <th class="py-2.5 px-3 text-center">Tgl Terakhir Servis</th>
+              </tr>
+            </thead>
+            <tbody id="retensi-vin-table-body" class="divide-y divide-slate-100 font-semibold">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 font-bold pt-1">
+          <div id="retensi-pagination-info">Menampilkan 0 data</div>
+          <div class="flex items-center space-x-1" id="retensi-pagination-controls">
+            <!-- Pagination buttons -->
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -3073,6 +3242,6 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261207_fastcache"></script>
+  <script src="js/app.js?v=20261208_retensi"></script>
 </body>
 </html>

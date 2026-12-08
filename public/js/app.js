@@ -491,6 +491,7 @@ const TAB_LABELS = {
   'overview': 'Overview AT GYR',
   'booking': 'Performance Booking',
   'sa-performance': 'Pencapaian SA',
+  'retensi': 'Retensi SA & Workshop',
   'daily-report': 'Laporan Harian WA',
   'wip': 'WIP',
   'tcare': 'Analisa T-Care',
@@ -619,6 +620,8 @@ function updateDashboardView() {
     renderSalesPerModelView();
   } else if (currentTab === 'vin-cpus') {
     renderVinCpusTab();
+  } else if (currentTab === 'retensi') {
+    renderRetensiTab();
   }
 }
 
@@ -14823,5 +14826,662 @@ function exportVinCpusToExcel() {
   const fileName = `TRACKING_CPUS_PER_VIN_${startDate}_sd_${endDate}.xlsx`;
   XLSX.writeFile(wb, fileName);
 }
+
+// =========================================================================
+// TAB BARU: RETENSI SA & WORKSHOP (MULTI-TAHUN EVERGREEN + CACHE O(1))
+// =========================================================================
+let chartRetensiSa = null;
+let chartRetensiWorkshop = null;
+let _retensiCache = null;
+let _retensiCacheMainRef = null;
+let _retensiCachePrevRef = null;
+let retensiVinPage = 1;
+const RETENSI_PAGE_SIZE = 50;
+let retensiSearchDebounce = null;
+const RETENSI_HIDDEN_SA_NAMES = new Set(['AAW']);
+
+function getRetensiData() {
+  if (!appData) return null;
+  const mainArr = appData.jobHistory || [];
+  const prevArr = appData.jobHistory2025 || [];
+  if (_retensiCache && _retensiCacheMainRef === mainArr && _retensiCachePrevRef === prevArr) {
+    return _retensiCache;
+  }
+
+  const curYear = getActiveYear();
+  const prevYear = curYear - 1;
+  const curPrefix = String(curYear);
+  const prevPrefix = String(prevYear);
+
+  const prevAllVins = new Set();
+  const curAllVins = new Set();
+  const prevSaToVins = new Map();
+  const curSaToVins = new Map();
+  const prevVinToSas = new Map();
+  const curVinToSas = new Map();
+  const vinMeta = new Map();
+  const activeSaSet = new Set();
+
+  const updateMeta = (j, vin) => {
+    let m = vinMeta.get(vin);
+    if (!m) {
+      m = { vin, nopol: '', model: '', customer: '', lastDate: '' };
+      vinMeta.set(vin, m);
+    }
+    if (j.policeNo && (!m.nopol || (j.invDate && j.invDate >= m.lastDate))) m.nopol = j.policeNo;
+    if (j.model && (!m.model || (j.invDate && j.invDate >= m.lastDate))) m.model = j.model;
+    if (j.customer && (!m.customer || (j.invDate && j.invDate >= m.lastDate))) m.customer = j.customer;
+    if (j.invDate && j.invDate > m.lastDate) m.lastDate = j.invDate;
+  };
+
+  const processPrevJob = (j) => {
+    if (!j || !j.invDate || !j.invDate.startsWith(prevPrefix) || !isCpusJob(j)) return;
+    const vin = (j.vin || '').toUpperCase().trim();
+    if (!vin) return;
+    prevAllVins.add(vin);
+    updateMeta(j, vin);
+
+    const sa = (j.sa || '').toUpperCase().trim();
+    if (sa) {
+      let sSet = prevSaToVins.get(sa);
+      if (!sSet) { sSet = new Set(); prevSaToVins.set(sa, sSet); }
+      sSet.add(vin);
+
+      let vSas = prevVinToSas.get(vin);
+      if (!vSas) { vSas = new Set(); prevVinToSas.set(vin, vSas); }
+      vSas.add(sa);
+    }
+  };
+
+  for (let i = 0; i < prevArr.length; i++) processPrevJob(prevArr[i]);
+  // Juga cek jika ada baris tahun lalu yang masih berada di sheet utama
+  for (let i = 0; i < mainArr.length; i++) {
+    const j = mainArr[i];
+    if (!j || !j.invDate || !isCpusJob(j)) continue;
+    if (j.invDate.startsWith(prevPrefix)) {
+      processPrevJob(j);
+      continue;
+    }
+    if (!j.invDate.startsWith(curPrefix)) continue;
+    const vin = (j.vin || '').toUpperCase().trim();
+    if (!vin) continue;
+    curAllVins.add(vin);
+    updateMeta(j, vin);
+
+    const sa = (j.sa || '').toUpperCase().trim();
+    if (sa) {
+      if (!RETENSI_HIDDEN_SA_NAMES.has(sa)) activeSaSet.add(sa);
+      let sSet = curSaToVins.get(sa);
+      if (!sSet) { sSet = new Set(); curSaToVins.set(sa, sSet); }
+      sSet.add(vin);
+
+      let vSas = curVinToSas.get(vin);
+      if (!vSas) { vSas = new Set(); curVinToSas.set(vin, vSas); }
+      vSas.add(sa);
+    }
+  }
+
+  // 1. Hitung Retensi Workshop (Total Bengkel — termasuk seluruh VIN eks SA non-aktif seperti AAW)
+  let wsTotalBase = prevAllVins.size;
+  let wsRetainedTotal = 0;
+  let wsRetainedSameSa = 0;
+  let wsRetainedOtherSaOnly = 0;
+  let wsLost = 0;
+  const workshopEntries = [];
+
+  prevAllVins.forEach(vin => {
+    const pSas = prevVinToSas.get(vin) || new Set();
+    const cSas = curVinToSas.get(vin) || new Set();
+    const returned = curAllVins.has(vin);
+
+    let hasSameActiveSa = false;
+    if (returned) {
+      pSas.forEach(s => {
+        if (activeSaSet.has(s) && cSas.has(s)) hasSameActiveSa = true;
+      });
+    }
+
+    let status = 'LOST';
+    if (returned) {
+      wsRetainedTotal++;
+      if (hasSameActiveSa) {
+        wsRetainedSameSa++;
+        status = 'RETENSI_SA';
+      } else {
+        wsRetainedOtherSaOnly++;
+        status = 'RETENSI_WS_ONLY';
+      }
+    } else {
+      wsLost++;
+    }
+
+    const meta = vinMeta.get(vin) || { vin, nopol: '-', model: '-', customer: '-', lastDate: '-' };
+    // Sembunyikan nama SA non-aktif (AAW) di tampilan, tapi VIN tetap masuk Retensi Workshop
+    const visiblePrevSas = Array.from(pSas).map(s => (RETENSI_HIDDEN_SA_NAMES.has(s) || !activeSaSet.has(s)) ? 'Eks SA' : s);
+    const dedupPrevSas = Array.from(new Set(visiblePrevSas));
+    const visibleCurSas = Array.from(cSas).filter(s => !RETENSI_HIDDEN_SA_NAMES.has(s));
+
+    workshopEntries.push({
+      vin,
+      nopol: meta.nopol || '-',
+      model: meta.model || '-',
+      customer: meta.customer || '-',
+      lastDate: meta.lastDate || '-',
+      prevSasSet: pSas,
+      curSasSet: cSas,
+      prevSasLabel: dedupPrevSas.length > 0 ? dedupPrevSas.join(', ') : '-',
+      curSasLabel: visibleCurSas.length > 0 ? visibleCurSas.join(', ') : '-',
+      wsStatus: status
+    });
+  });
+
+  // Unit baru di tahun berjalan (tidak ada di basis tahun lalu)
+  let curNewVinsCount = 0;
+  curAllVins.forEach(v => { if (!prevAllVins.has(v)) curNewVinsCount++; });
+
+  // 2. Hitung Retensi per SA Aktif (otomatis menghilangkan AAW dan SA non-aktif lainnya)
+  const saSummaryList = [];
+  activeSaSet.forEach(sa => {
+    const baseSet = prevSaToVins.get(sa) || new Set();
+    const curSet = curSaToVins.get(sa) || new Set();
+    const baseCount = baseSet.size;
+    if (baseCount === 0) return;
+
+    let retensiSa = 0;
+    let retensiWsOnly = 0;
+    let lost = 0;
+
+    baseSet.forEach(vin => {
+      if (curSet.has(vin)) {
+        retensiSa++;
+      } else if (curAllVins.has(vin)) {
+        retensiWsOnly++;
+      } else {
+        lost++;
+      }
+    });
+
+    const totalBackWs = retensiSa + retensiWsOnly;
+    saSummaryList.push({
+      sa,
+      baseCount,
+      retensiSa,
+      pctRetensiSa: Number(((retensiSa / baseCount) * 100).toFixed(1)),
+      retensiWsOnly,
+      pctRetensiWsOnly: Number(((retensiWsOnly / baseCount) * 100).toFixed(1)),
+      totalBackWs,
+      pctTotalBackWs: Number(((totalBackWs / baseCount) * 100).toFixed(1)),
+      lost,
+      pctLost: Number(((lost / baseCount) * 100).toFixed(1))
+    });
+  });
+
+  saSummaryList.sort((a, b) => b.pctRetensiSa - a.pctRetensiSa || b.retensiSa - a.retensiSa);
+
+  _retensiCacheMainRef = mainArr;
+  _retensiCachePrevRef = prevArr;
+  _retensiCache = {
+    curYear,
+    prevYear,
+    workshop: {
+      totalBase: wsTotalBase,
+      retainedTotal: wsRetainedTotal,
+      pctRetainedTotal: wsTotalBase > 0 ? Number(((wsRetainedTotal / wsTotalBase) * 100).toFixed(1)) : 0,
+      retainedSameSa: wsRetainedSameSa,
+      pctRetainedSameSa: wsTotalBase > 0 ? Number(((wsRetainedSameSa / wsTotalBase) * 100).toFixed(1)) : 0,
+      retainedOtherSaOnly: wsRetainedOtherSaOnly,
+      pctRetainedOtherSaOnly: wsTotalBase > 0 ? Number(((wsRetainedOtherSaOnly / wsTotalBase) * 100).toFixed(1)) : 0,
+      lost: wsLost,
+      pctLost: wsTotalBase > 0 ? Number(((wsLost / wsTotalBase) * 100).toFixed(1)) : 0,
+      curTotalVins: curAllVins.size,
+      curNewVinsCount
+    },
+    saSummaryList,
+    workshopEntries,
+    prevSaToVins,
+    curSaToVins,
+    curAllVins
+  };
+
+  return _retensiCache;
+}
+
+function renderRetensiTab() {
+  const data = getRetensiData();
+  if (!data) return;
+
+  const { curYear, prevYear, workshop, saSummaryList } = data;
+
+  // Update dynamic period labels
+  const badge = document.getElementById('retensi-period-badge');
+  if (badge) badge.textContent = `${prevYear} → ${curYear}`;
+  const thBasis = document.getElementById('th-retensi-basis');
+  if (thBasis) thBasis.textContent = `Basis VIN ${prevYear}`;
+  const thPrev = document.getElementById('th-retensi-sa-prev');
+  if (thPrev) thPrev.textContent = `SA ${prevYear}`;
+  const thCur = document.getElementById('th-retensi-sa-cur');
+  if (thCur) thCur.textContent = `SA ${curYear}`;
+  const saChartTitle = document.getElementById('retensi-sa-chart-title');
+  if (saChartTitle) saChartTitle.textContent = `Perbandingan Retensi per Inisial SA (${prevYear} → ${curYear})`;
+  const tblTitle = document.getElementById('retensi-table-title');
+  if (tblTitle) tblTitle.textContent = `Rekap Retensi per Inisial SA Aktif (${prevYear} → ${curYear})`;
+
+  // 1. Render 4 Executive KPI Cards
+  const kpiEl = document.getElementById('retensi-kpi-cards');
+  const topSa = saSummaryList.length > 0 ? saSummaryList[0] : null;
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Basis VIN Workshop (${prevYear})</p>
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm"><i class="fa-solid fa-car"></i></span>
+        </div>
+        <h4 class="text-2xl font-black text-slate-900 mt-1">${workshop.totalBase.toLocaleString('id-ID')} <span class="text-xs font-bold text-slate-500">VIN</span></h4>
+        <p class="text-[11px] font-bold text-slate-500 mt-1">Total unit unik CPUS seluruh bengkel ${prevYear}</p>
+      </div>
+
+      <div class="bg-gradient-to-br from-emerald-50 to-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider">Retensi Workshop (${curYear})</p>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-600 text-white">${workshop.pctRetainedTotal}%</span>
+        </div>
+        <h4 class="text-2xl font-black text-emerald-800 mt-1">${workshop.retainedTotal.toLocaleString('id-ID')} <span class="text-xs font-bold text-emerald-600">VIN Kembali</span></h4>
+        <p class="text-[11px] font-bold text-slate-600 mt-1">SA Sama: <b class="text-emerald-700">${workshop.retainedSameSa.toLocaleString('id-ID')}</b> &bull; Pindah SA: <b class="text-amber-700">${workshop.retainedOtherSaOnly.toLocaleString('id-ID')}</b></p>
+      </div>
+
+      <div class="bg-gradient-to-br from-rose-50 to-white p-4 rounded-2xl border border-rose-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-extrabold text-rose-700 uppercase tracking-wider">Belum Kembali (${curYear})</p>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-600 text-white">${workshop.pctLost}%</span>
+        </div>
+        <h4 class="text-2xl font-black text-rose-800 mt-1">${workshop.lost.toLocaleString('id-ID')} <span class="text-xs font-bold text-rose-600">VIN</span></h4>
+        <p class="text-[11px] font-bold text-slate-600 mt-1">Potensi follow-up MRA / SA &bull; Unit Baru ${curYear}: <b class="text-blue-700">${workshop.curNewVinsCount.toLocaleString('id-ID')}</b></p>
+      </div>
+
+      <div class="bg-gradient-to-br from-amber-50 to-white p-4 rounded-2xl border border-amber-300 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wider">Top Retensi SA</p>
+          <span class="w-8 h-8 rounded-xl bg-amber-200/80 text-amber-800 flex items-center justify-center text-sm"><i class="fa-solid fa-crown"></i></span>
+        </div>
+        <h4 class="text-2xl font-black text-amber-700 mt-1">${topSa ? topSa.sa : '-'} <span class="text-base font-black text-slate-900">(${topSa ? topSa.pctRetensiSa : 0}%)</span></h4>
+        <p class="text-[11px] font-bold text-slate-600 mt-1">${topSa ? `${topSa.retensiSa.toLocaleString('id-ID')} dari ${topSa.baseCount.toLocaleString('id-ID')} VIN kembali ke ${topSa.sa}` : 'Belum ada data'}</p>
+      </div>
+    `;
+  }
+
+  // 2. Render Bar Chart Retensi per SA (%)
+  const ctxSa = document.getElementById('chart-retensi-sa');
+  if (ctxSa) {
+    if (chartRetensiSa) chartRetensiSa.destroy();
+    chartRetensiSa = new Chart(ctxSa.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: saSummaryList.map(r => r.sa),
+        datasets: [
+          {
+            label: 'Retensi SA Murni (%)',
+            data: saSummaryList.map(r => r.pctRetensiSa),
+            backgroundColor: '#10b981',
+            borderRadius: 5
+          },
+          {
+            label: 'Hanya Retensi Workshop / Pindah SA (%)',
+            data: saSummaryList.map(r => r.pctRetensiWsOnly),
+            backgroundColor: '#f59e0b',
+            borderRadius: 5
+          },
+          {
+            label: 'Belum Kembali (%)',
+            data: saSummaryList.map(r => r.pctLost),
+            backgroundColor: '#e2e8f0',
+            borderRadius: 5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: true, position: 'top' },
+          tooltip: {
+            callbacks: {
+              label: (c) => {
+                const row = saSummaryList[c.dataIndex];
+                if (!row) return '';
+                if (c.datasetIndex === 0) return ` Retensi SA Murni: ${row.retensiSa.toLocaleString('id-ID')} VIN (${row.pctRetensiSa}%)`;
+                if (c.datasetIndex === 1) return ` Pindah SA (Workshop): ${row.retensiWsOnly.toLocaleString('id-ID')} VIN (${row.pctRetensiWsOnly}%)`;
+                return ` Belum Kembali: ${row.lost.toLocaleString('id-ID')} VIN (${row.pctLost}%)`;
+              },
+              afterBody: (items) => {
+                const row = saSummaryList[items[0].dataIndex];
+                return row ? [`▸ Total Basis ${prevYear}: ${row.baseCount.toLocaleString('id-ID')} VIN | Balik ke Bengkel: ${row.totalBackWs.toLocaleString('id-ID')} (${row.pctTotalBackWs}%)`] : [];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { stacked: true, ticks: { font: { weight: 'bold', size: 11 } } },
+          y: { stacked: true, max: 100, ticks: { callback: v => `${v}%` } }
+        }
+      }
+    });
+  }
+
+  // 3. Render Donut Chart Retensi Workshop
+  const ctxWs = document.getElementById('chart-retensi-workshop');
+  if (ctxWs) {
+    if (chartRetensiWorkshop) chartRetensiWorkshop.destroy();
+    chartRetensiWorkshop = new Chart(ctxWs.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Kembali ke SA Sama', 'Kembali Pindah SA (Workshop)', 'Belum Kembali'],
+        datasets: [{
+          data: [workshop.retainedSameSa, workshop.retainedOtherSaOnly, workshop.lost],
+          backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '58%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (c) => {
+                const pct = workshop.totalBase > 0 ? ((c.raw / workshop.totalBase) * 100).toFixed(1) : '0.0';
+                return ` ${c.label}: ${c.raw.toLocaleString('id-ID')} VIN (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  const wsLegendEl = document.getElementById('retensi-ws-chart-legend');
+  if (wsLegendEl) {
+    wsLegendEl.innerHTML = `
+      <div class="flex justify-between items-center"><span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span>Kembali ke SA Sama</span><span class="font-black text-emerald-700">${workshop.retainedSameSa.toLocaleString('id-ID')} (${workshop.pctRetainedSameSa}%)</span></div>
+      <div class="flex justify-between items-center"><span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5"></span>Pindah SA / Eks SA</span><span class="font-black text-amber-700">${workshop.retainedOtherSaOnly.toLocaleString('id-ID')} (${workshop.pctRetainedOtherSaOnly}%)</span></div>
+      <div class="flex justify-between items-center"><span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></span>Belum Kembali</span><span class="font-black text-rose-700">${workshop.lost.toLocaleString('id-ID')} (${workshop.pctLost}%)</span></div>
+    `;
+  }
+
+  // 4. Populate SA Filter Dropdown
+  const saSelect = document.getElementById('retensi-filter-sa');
+  if (saSelect) {
+    const prevSelected = saSelect.value || 'ALL';
+    saSelect.innerHTML = `<option value="ALL">Semua Basis Workshop (${workshop.totalBase.toLocaleString('id-ID')} VIN)</option>`;
+    saSummaryList.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r.sa;
+      opt.textContent = `SA ${r.sa} (Basis ${r.baseCount.toLocaleString('id-ID')} VIN)`;
+      saSelect.appendChild(opt);
+    });
+    if (Array.from(saSelect.options).some(o => o.value === prevSelected)) {
+      saSelect.value = prevSelected;
+    }
+  }
+
+  // 5. Render Tabel Rekap per SA Aktif + Baris Total Retensi Workshop
+  const tbody = document.getElementById('retensi-sa-table-body');
+  const tfoot = document.getElementById('retensi-sa-table-foot');
+  if (tbody) {
+    tbody.innerHTML = saSummaryList.map((r, idx) => {
+      const topBadge = idx === 0 ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-slate-950"><i class="fa-solid fa-crown mr-0.5"></i>TOP</span>` : '';
+      return `
+        <tr class="hover:bg-blue-50/40 transition-colors">
+          <td class="py-2.5 px-3 text-center font-bold text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-black text-slate-900">${r.sa}${topBadge}</td>
+          <td class="py-2.5 px-3 text-right font-extrabold text-slate-800">${r.baseCount.toLocaleString('id-ID')}</td>
+          <td class="py-2.5 px-3 text-right font-black text-emerald-700 bg-emerald-50/40">${r.retensiSa.toLocaleString('id-ID')}</td>
+          <td class="py-2.5 px-3 bg-emerald-50/40">
+            <div class="flex items-center space-x-2">
+              <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width:${Math.min(100, r.pctRetensiSa)}%"></div>
+              </div>
+              <span class="font-black text-emerald-800 w-11 text-right">${r.pctRetensiSa}%</span>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 text-right font-bold text-amber-700 bg-amber-50/30">${r.retensiWsOnly.toLocaleString('id-ID')} <span class="text-[10px] text-slate-500">(${r.pctRetensiWsOnly}%)</span></td>
+          <td class="py-2.5 px-3 text-right font-black text-blue-800 bg-blue-50/30">${r.totalBackWs.toLocaleString('id-ID')} <span class="text-[10px] text-blue-600">(${r.pctTotalBackWs}%)</span></td>
+          <td class="py-2.5 px-3 text-right font-bold text-rose-700 bg-rose-50/30">${r.lost.toLocaleString('id-ID')} <span class="text-[10px] text-slate-500">(${r.pctLost}%)</span></td>
+          <td class="py-2.5 px-3 text-center">
+            <button type="button" onclick="focusRetensiSa('${r.sa}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-[10px] font-black transition cursor-pointer">
+              Lihat VIN
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="2" class="py-3 px-3 uppercase tracking-wider text-slate-800">TOTAL RETENSI WORKSHOP (UNIK BENGKEL)</td>
+        <td class="py-3 px-3 text-right text-slate-900">${workshop.totalBase.toLocaleString('id-ID')} VIN</td>
+        <td class="py-3 px-3 text-right text-emerald-800 bg-emerald-100/60">${workshop.retainedSameSa.toLocaleString('id-ID')}</td>
+        <td class="py-3 px-3 text-center text-emerald-900 bg-emerald-100/60">${workshop.pctRetainedSameSa}% SA Sama</td>
+        <td class="py-3 px-3 text-right text-amber-800 bg-amber-100/50">${workshop.retainedOtherSaOnly.toLocaleString('id-ID')} (${workshop.pctRetainedOtherSaOnly}%)</td>
+        <td class="py-3 px-3 text-right text-blue-900 bg-blue-100/60">${workshop.retainedTotal.toLocaleString('id-ID')} (${workshop.pctRetainedTotal}%)</td>
+        <td class="py-3 px-3 text-right text-rose-800 bg-rose-100/60">${workshop.lost.toLocaleString('id-ID')} (${workshop.pctLost}%)</td>
+        <td class="py-3 px-3 text-center">
+          <button type="button" onclick="focusRetensiSa('ALL')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-black transition cursor-pointer">Semua</button>
+        </td>
+      </tr>
+    `;
+  }
+
+  renderRetensiVinTable();
+}
+
+function focusRetensiSa(saCode) {
+  const saSelect = document.getElementById('retensi-filter-sa');
+  if (saSelect) saSelect.value = saCode;
+  retensiVinPage = 1;
+  renderRetensiVinTable();
+  const searchEl = document.getElementById('retensi-search-input');
+  if (searchEl) searchEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function onRetensiFilterChange() {
+  retensiVinPage = 1;
+  renderRetensiVinTable();
+}
+
+function onRetensiSearchInput() {
+  clearTimeout(retensiSearchDebounce);
+  retensiSearchDebounce = setTimeout(() => {
+    retensiVinPage = 1;
+    renderRetensiVinTable();
+  }, 180);
+}
+
+function getFilteredRetensiEntries() {
+  const data = getRetensiData();
+  if (!data) return [];
+
+  const saFilter = document.getElementById('retensi-filter-sa')?.value || 'ALL';
+  const statusFilter = document.getElementById('retensi-filter-status')?.value || 'ALL';
+  const query = (document.getElementById('retensi-search-input')?.value || '').toUpperCase().trim();
+
+  const list = [];
+  const entries = data.workshopEntries;
+  const curSaSet = saFilter !== 'ALL' ? (data.curSaToVins.get(saFilter) || new Set()) : null;
+
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    let effectiveStatus = e.wsStatus;
+
+    if (saFilter !== 'ALL') {
+      if (!e.prevSasSet.has(saFilter)) continue;
+      if (curSaSet.has(e.vin)) effectiveStatus = 'RETENSI_SA';
+      else if (data.curAllVins.has(e.vin)) effectiveStatus = 'RETENSI_WS_ONLY';
+      else effectiveStatus = 'LOST';
+    }
+
+    if (statusFilter !== 'ALL' && effectiveStatus !== statusFilter) continue;
+
+    if (query) {
+      const hay = `${e.vin} ${e.nopol} ${e.model} ${e.customer} ${e.prevSasLabel} ${e.curSasLabel}`.toUpperCase();
+      if (!hay.includes(query)) continue;
+    }
+
+    list.push({ ...e, effectiveStatus });
+  }
+
+  return list;
+}
+
+function renderRetensiVinTable() {
+  const tbody = document.getElementById('retensi-vin-table-body');
+  const infoEl = document.getElementById('retensi-pagination-info');
+  const ctrlEl = document.getElementById('retensi-pagination-controls');
+  if (!tbody) return;
+
+  const filtered = getFilteredRetensiEntries();
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / RETENSI_PAGE_SIZE));
+  if (retensiVinPage > totalPages) retensiVinPage = totalPages;
+
+  const startIdx = (retensiVinPage - 1) * RETENSI_PAGE_SIZE;
+  const pageSlice = filtered.slice(startIdx, startIdx + RETENSI_PAGE_SIZE);
+
+  if (pageSlice.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 font-bold">Tidak ada data VIN yang cocok dengan filter.</td></tr>`;
+  } else {
+    tbody.innerHTML = pageSlice.map((e, idx) => {
+      let badge = '';
+      if (e.effectiveStatus === 'RETENSI_SA') {
+        badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">Retensi SA Sama</span>`;
+      } else if (e.effectiveStatus === 'RETENSI_WS_ONLY') {
+        badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200">Hanya Retensi WS</span>`;
+      } else {
+        badge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">Belum Kembali</span>`;
+      }
+
+      return `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-2 px-3 text-center text-slate-400 font-bold">${startIdx + idx + 1}</td>
+          <td class="py-2 px-3 font-black text-slate-900 font-mono text-[11px]">${e.vin}</td>
+          <td class="py-2 px-3 font-bold text-slate-700">${e.nopol}</td>
+          <td class="py-2 px-3 text-slate-700">${e.model}</td>
+          <td class="py-2 px-3 text-slate-800 max-w-[200px] truncate" title="${e.customer}">${e.customer}</td>
+          <td class="py-2 px-3 text-center font-extrabold text-indigo-800">${e.prevSasLabel}</td>
+          <td class="py-2 px-3 text-center font-extrabold text-emerald-700">${e.curSasLabel}</td>
+          <td class="py-2 px-3 text-center">${badge}</td>
+          <td class="py-2 px-3 text-center text-slate-600">${e.lastDate}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  if (infoEl) {
+    const showFrom = total === 0 ? 0 : startIdx + 1;
+    const showTo = Math.min(total, startIdx + RETENSI_PAGE_SIZE);
+    infoEl.textContent = `Menampilkan ${showFrom.toLocaleString('id-ID')}–${showTo.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} VIN (Halaman ${retensiVinPage}/${totalPages})`;
+  }
+
+  if (ctrlEl) {
+    ctrlEl.innerHTML = `
+      <button type="button" onclick="gotoRetensiPage(1)" ${retensiVinPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">«</button>
+      <button type="button" onclick="gotoRetensiPage(${retensiVinPage - 1})" ${retensiVinPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Prev</button>
+      <span class="px-2.5 py-1 font-black text-slate-800">${retensiVinPage} / ${totalPages}</span>
+      <button type="button" onclick="gotoRetensiPage(${retensiVinPage + 1})" ${retensiVinPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Next</button>
+      <button type="button" onclick="gotoRetensiPage(${totalPages})" ${retensiVinPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">»</button>
+    `;
+  }
+}
+
+function gotoRetensiPage(page) {
+  retensiVinPage = Math.max(1, page);
+  renderRetensiVinTable();
+}
+
+function exportRetensiToExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('Library Excel belum siap. Silakan refresh halaman.');
+    return;
+  }
+  const data = getRetensiData();
+  if (!data) return;
+
+  const { curYear, prevYear, workshop, saSummaryList } = data;
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Rekap Retensi SA & Workshop
+  const rekapAoa = [
+    [`REKAP RETENSI SA & WORKSHOP AGUNG TOYOTA GIANYAR (${prevYear} → ${curYear})`],
+    [],
+    ['NO', 'INISIAL SA', `BASIS VIN ${prevYear}`, 'RETENSI SA (MURNI)', '% RETENSI SA', 'HANYA RETENSI WS (PINDAH SA)', 'TOTAL BALIK BENGKEL', '% BALIK BENGKEL', 'BELUM KEMBALI']
+  ];
+
+  saSummaryList.forEach((r, idx) => {
+    rekapAoa.push([
+      idx + 1,
+      r.sa,
+      r.baseCount,
+      r.retensiSa,
+      `${r.pctRetensiSa}%`,
+      r.retensiWsOnly,
+      r.totalBackWs,
+      `${r.pctTotalBackWs}%`,
+      r.lost
+    ]);
+  });
+
+  rekapAoa.push([]);
+  rekapAoa.push([
+    '',
+    'TOTAL RETENSI WORKSHOP (UNIK BENGKEL)',
+    workshop.totalBase,
+    workshop.retainedSameSa,
+    `${workshop.pctRetainedSameSa}%`,
+    workshop.retainedOtherSaOnly,
+    workshop.retainedTotal,
+    `${workshop.pctRetainedTotal}%`,
+    workshop.lost
+  ]);
+
+  const wsRekap = XLSX.utils.aoa_to_sheet(rekapAoa);
+  wsRekap['!cols'] = [{ wch: 6 }, { wch: 36 }, { wch: 16 }, { wch: 18 }, { wch: 14 }, { wch: 26 }, { wch: 18 }, { wch: 15 }, { wch: 15 }];
+  XLSX.utils.book_append_sheet(wb, wsRekap, 'Rekap Retensi SA');
+
+  // Sheet 2: Daftar Detail VIN sesuai filter aktif
+  const filtered = getFilteredRetensiEntries();
+  const vinAoa = [
+    ['NO', 'NO. RANGKA (VIN)', 'NO. POLISI', 'MODEL', 'CUSTOMER', `SA ${prevYear}`, `SA ${curYear}`, 'STATUS RETENSI', 'TGL TERAKHIR SERVIS']
+  ];
+  filtered.forEach((e, idx) => {
+    const statusLabel = e.effectiveStatus === 'RETENSI_SA'
+      ? 'Retensi SA Sama'
+      : (e.effectiveStatus === 'RETENSI_WS_ONLY' ? 'Hanya Retensi Workshop (Pindah SA)' : 'Belum Kembali');
+    vinAoa.push([
+      idx + 1,
+      e.vin,
+      e.nopol,
+      e.model,
+      e.customer,
+      e.prevSasLabel,
+      e.curSasLabel,
+      statusLabel,
+      e.lastDate
+    ]);
+  });
+
+  const wsVin = XLSX.utils.aoa_to_sheet(vinAoa);
+  wsVin['!cols'] = [{ wch: 6 }, { wch: 22 }, { wch: 14 }, { wch: 18 }, { wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 30 }, { wch: 16 }];
+  XLSX.utils.book_append_sheet(wb, wsVin, 'Detail VIN Retensi');
+
+  const saFilter = document.getElementById('retensi-filter-sa')?.value || 'ALL';
+  const fileName = `RETENSI_SA_WORKSHOP_${prevYear}_vs_${curYear}_${saFilter}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+}
+
 
 
