@@ -2,6 +2,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const zlib = require('zlib');
+const { computePartPredictive } = require('./lib/partPredictiveEngine');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -19,6 +21,99 @@ const GID_WIP_MAIN = '2131957268';  // progress status < 40
 const GID_WIP_PLAN = '44824614';    // Planning Cetak SI OKTOBER
 const GID_WIP_TCARE = '1052469338'; // TCARE
 const GID_WIP_REPORT = '1595584966';// REPORT
+
+// Spreadsheet Part Predictive (Evergreen auto-discovers PART HYSTOR* & PENJUALAN SERVICE* tabs)
+const DOC_ID_PART_PREDICTIVE = '1DjmBMcQqj3aTsAE3ud1b4zHKhylIhdmKFjEH-nXxk2I';
+const FALLBACK_PP_PART_GIDS = [
+  { name: 'PART HYSTORY 2025', gid: '0' },
+  { name: 'PART HYSTORI 2026', gid: '2001556150' }
+];
+const FALLBACK_PP_SALES_GIDS = [
+  { name: 'PENJUALAN SERVICE 2025-2026', gid: '1358095648' }
+];
+const PART_PREDICTIVE_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+let partPredictiveCache = null;
+let partPredictiveCacheAt = 0;
+let partPredictiveCacheJson = null;
+let partPredictiveCacheGzip = null;
+let partPredictiveInFlight = null;
+
+async function fetchPartPredictiveData(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && partPredictiveCache && (now - partPredictiveCacheAt) < PART_PREDICTIVE_CACHE_TTL_MS) {
+    return {
+      data: partPredictiveCache,
+      jsonBuf: partPredictiveCacheJson,
+      gzipBuf: partPredictiveCacheGzip,
+      fromCache: true
+    };
+  }
+  if (!forceRefresh && partPredictiveInFlight) {
+    return partPredictiveInFlight;
+  }
+
+  const loadPromise = (async () => {
+    let partTabs = [];
+    let salesTabs = [];
+    try {
+      const html = await fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_PART_PREDICTIVE}/htmlview`);
+      const matches = [...html.matchAll(/name:\s*"([^"]+)"[^}]*?gid:\s*"?(\d+)"?/g)];
+      for (const m of matches) {
+        const name = m[1].trim();
+        const gid = m[2].trim();
+        const upper = name.toUpperCase();
+        if (upper.includes('PENJUALAN') || upper.includes('SERVICE SALES')) {
+          salesTabs.push({ name, gid });
+        } else if (upper.includes('PART')) {
+          partTabs.push({ name, gid });
+        }
+      }
+    } catch (e) {
+      console.warn('[Part Predictive] htmlview tab discovery fallback:', e.message);
+    }
+
+    if (!partTabs.length) partTabs = FALLBACK_PP_PART_GIDS;
+    if (!salesTabs.length) salesTabs = FALLBACK_PP_SALES_GIDS;
+
+    const fetchTabCsv = async (tab) => {
+      const url = `https://docs.google.com/spreadsheets/d/${DOC_ID_PART_PREDICTIVE}/export?format=csv&gid=${tab.gid}`;
+      const csv = await fetchUrl(url);
+      if (!csv || csv.trim().startsWith('<!DOCTYPE') || csv.trim().startsWith('<html')) {
+        throw new Error(`Sheet "${tab.name}" tidak bisa diakses (pastikan Share = Anyone with the link can view)`);
+      }
+      return csv;
+    };
+
+    const [salesCsvs, partCsvs] = await Promise.all([
+      Promise.all(salesTabs.map(fetchTabCsv)),
+      Promise.all(partTabs.map(fetchTabCsv))
+    ]);
+
+    const result = computePartPredictive(salesCsvs, partCsvs);
+    result.meta.tabsLoaded = {
+      sales: salesTabs.map(t => t.name),
+      parts: partTabs.map(t => t.name)
+    };
+
+    const payload = { success: true, data: result };
+    const jsonBuf = Buffer.from(JSON.stringify(payload), 'utf8');
+    const gzipBuf = zlib.gzipSync(jsonBuf, { level: 6 });
+
+    partPredictiveCache = result;
+    partPredictiveCacheAt = Date.now();
+    partPredictiveCacheJson = jsonBuf;
+    partPredictiveCacheGzip = gzipBuf;
+
+    return { data: result, jsonBuf, gzipBuf, fromCache: false };
+  })();
+
+  partPredictiveInFlight = loadPromise;
+  try {
+    return await loadPromise;
+  } finally {
+    if (partPredictiveInFlight === loadPromise) partPredictiveInFlight = null;
+  }
+}
 
 function fetchUrl(url) {
   return new Promise((resolve, reject) => {
@@ -1379,6 +1474,35 @@ const handleRequest = async (req, res) => {
       });
       return;
     }
+  }
+
+  if (pathname === '/api/part-predictive') {
+    const forceRefresh = parsedUrl.searchParams.get('refresh') === '1' || parsedUrl.searchParams.get('refresh') === 'true';
+    try {
+      const result = await fetchPartPredictiveData(forceRefresh);
+      const acceptEnc = String(req.headers['accept-encoding'] || '');
+      if (acceptEnc.includes('gzip') && result.gzipBuf) {
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Encoding': 'gzip',
+          'Cache-Control': 'no-cache',
+          'X-Part-Predictive-Cache': result.fromCache ? 'HIT' : 'MISS'
+        });
+        res.end(result.gzipBuf);
+      } else {
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache',
+          'X-Part-Predictive-Cache': result.fromCache ? 'HIT' : 'MISS'
+        });
+        res.end(result.jsonBuf);
+      }
+    } catch (err) {
+      console.error('[Part Predictive] API error:', err);
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
   }
 
   // Serve static files

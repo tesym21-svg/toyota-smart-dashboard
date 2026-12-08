@@ -95,6 +95,12 @@
         <span class="ml-auto bg-emerald-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
       </button>
 
+      <button onclick="switchTab('part-predictive'); toggleSidebar(false);" id="drawer-tab-part-predictive" class="drawer-nav-btn">
+        <i class="fa-solid fa-gears w-6 text-center text-base"></i>
+        <span>Part Predictive</span>
+        <span class="ml-auto bg-cyan-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
+      </button>
+
       <button onclick="switchTab('daily-report'); toggleSidebar(false);" id="drawer-tab-daily-report" class="drawer-nav-btn">
         <i class="fa-solid fa-file-invoice-dollar w-6 text-center text-base"></i>
         <span>Laporan Harian WA</span>
@@ -3231,6 +3237,297 @@
       </div>
     </div>
 
+    <!-- TAB: PART PREDICTIVE (AUTO-BEHAVIOR ENGINE — EVERGREEN MULTI-TAHUN) -->
+    <div id="view-part-predictive" class="tab-content hidden space-y-6">
+      <!-- Header Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-cyan-950 rounded-3xl p-5 sm:p-6 text-white shadow-lg border border-cyan-900/60">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-400 to-indigo-400 text-slate-950 flex items-center justify-center text-xl font-black shadow-lg shrink-0">
+              <i class="fa-solid fa-gears"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">Part Predictive</h2>
+                <span id="pp-period-badge" class="px-2.5 py-0.5 text-[10px] font-black bg-cyan-400 text-slate-950 rounded-full shadow-sm">Auto-Behavior Engine</span>
+                <span id="pp-cache-badge" class="hidden px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-cyan-200 border border-cyan-500/30 rounded-full"></span>
+              </div>
+              <p class="text-xs text-cyan-100/90 font-medium mt-1 max-w-3xl">
+                Membaca otomatis kebiasaan penggantian <strong class="text-cyan-300">9 kategori part</strong> langsung dari data historis AT Gianyar (<code class="text-amber-300">PART HYSTORY</code> &times; <code class="text-amber-300">PENJUALAN SERVICE</code> via Service Order), menghasilkan matriks <strong class="text-emerald-300">Potensi vs Ganti</strong>, tabel <strong class="text-amber-300">Auto-Behavior per Model</strong>, serta <strong class="text-white">Prediksi Part per VIN</strong> untuk funneling follow-up.
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="refreshPartPredictiveData()" id="pp-btn-refresh" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-cyan-200 border border-cyan-500/40 font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2 cursor-pointer">
+              <i class="fa-solid fa-rotate text-sm" id="pp-refresh-icon"></i>
+              <span>Refresh Sheet</span>
+            </button>
+            <button onclick="exportPartPredictiveToExcel()" id="pp-btn-export" class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2 cursor-pointer">
+              <i class="fa-solid fa-file-excel text-sm"></i>
+              <span>Download Excel (.xlsx)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="pp-loading-box" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center mx-auto text-2xl">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+        </div>
+        <h3 class="text-base font-black text-slate-900">Memuat &amp; Menganalisa Data Part Predictive...</h3>
+        <p class="text-xs text-slate-500 font-medium max-w-md mx-auto">
+          Sedang menarik data <span class="font-bold text-slate-700">PART HYSTORY</span> &amp; <span class="font-bold text-slate-700">PENJUALAN SERVICE</span> dari Google Spreadsheet dan mempelajari pola kebiasaan part per model. Pertama kali sekitar 10–25 detik (karena 100.000+ baris data), setelah itu tersimpan di cache (instan &lt;5 ms).
+        </p>
+      </div>
+
+      <!-- Error State -->
+      <div id="pp-error-box" class="hidden bg-rose-50 rounded-2xl border border-rose-200 p-6 text-center space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="text-base font-black text-rose-900">Gagal Memuat Data Part Predictive</h3>
+        <p id="pp-error-msg" class="text-xs text-rose-700 font-semibold max-w-lg mx-auto"></p>
+        <button onclick="refreshPartPredictiveData()" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-4 py-2 rounded-xl shadow-sm cursor-pointer">
+          Coba Muat Ulang
+        </button>
+      </div>
+
+      <!-- Main Content Container (shown after load) -->
+      <div id="pp-main-content" class="hidden space-y-6">
+        <!-- 4 Executive KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="pp-kpi-cards">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Sub-Tab Switcher -->
+        <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="switchPartPredictiveSubTab('matrix')" id="pp-subtab-matrix" class="pp-subtab-btn px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer bg-slate-900 text-white shadow-sm flex items-center space-x-2">
+              <i class="fa-solid fa-table-cells"></i>
+              <span>Potensi vs Ganti (Excel)</span>
+            </button>
+            <button onclick="switchPartPredictiveSubTab('behavior')" id="pp-subtab-behavior" class="pp-subtab-btn px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center space-x-2">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Auto-Behavior per Model</span>
+            </button>
+            <button onclick="switchPartPredictiveSubTab('vin')" id="pp-subtab-vin" class="pp-subtab-btn px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center space-x-2">
+              <i class="fa-solid fa-car-burst"></i>
+              <span>Prediksi per VIN (Follow-Up)</span>
+              <span id="pp-vin-count-pill" class="px-1.5 py-0.5 text-[10px] rounded-full bg-cyan-500 text-slate-950 font-black">0</span>
+            </button>
+          </div>
+          <div id="pp-year-filter-wrap" class="flex items-center gap-1.5 px-1">
+            <!-- Year buttons populated dynamically (Semua, 2025, 2026, ...) -->
+          </div>
+        </div>
+
+        <!-- SUB-TAB 1: POTENSI VS GANTI (FORMAT EXCEL) -->
+        <div id="pp-panel-matrix" class="space-y-6">
+          <!-- Chart + Yearly Conversion Summary -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Chart -->
+            <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <div>
+                  <h3 class="text-sm font-black text-slate-900 flex items-center">
+                    <i class="fa-solid fa-chart-column text-cyan-600 mr-2"></i>
+                    <span>Perbandingan Potensi vs Part Change (Ganti)</span>
+                  </h3>
+                  <p class="text-[11px] text-slate-500 font-medium" id="pp-chart-subtitle">Total seluruh periode tersedia</p>
+                </div>
+              </div>
+              <div class="relative flex-1 min-h-[300px]">
+                <canvas id="chart-pp-overview"></canvas>
+              </div>
+            </div>
+
+            <!-- Tabel Ringkasan Rasio Konversi Tahunan -->
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <div class="border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-percent text-emerald-600 mr-2"></i>
+                  <span>Rasio Konversi Part Change vs Potensi per Tahun</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 font-medium">% = Part Change &divide; Potensi (hanya bulan yang data Part History-nya tersedia).</p>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-xs text-left whitespace-nowrap">
+                  <thead id="pp-yearly-thead" class="bg-slate-900 text-white font-black"></thead>
+                  <tbody id="pp-yearly-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Matriks Bulanan Persis Excel: Potensi | Ganti | % -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-table text-indigo-600 mr-2"></i>
+                  <span>Matriks Bulanan: Potensi vs Penggantian Part (Format Excel)</span>
+                </h3>
+                <p class="text-xs text-slate-500 font-medium">
+                  Potensi = kunjungan non-PRT/non-TWC (1 VIN/bulan) yang sudah &ge; interval Auto-Behavior &minus; toleransi. Ganti = semua VIN mengganti part tsb (SO non-TWC, 1 VIN/part/bulan). Geser ke kanan untuk melihat seluruh bulan.
+                </p>
+              </div>
+              <span class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200" id="pp-matrix-range-label">-</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-[11px] text-right whitespace-nowrap border-collapse">
+                <thead id="pp-monthly-thead" class="bg-slate-900 text-white font-black"></thead>
+                <tbody id="pp-monthly-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabel Pembanding: Ganti dari Potensi (Sheet 2 Excel) -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-bullseye text-emerald-600 mr-2"></i>
+                  <span>Pembanding: Ganti dari Unit Potensi (Konversi Murni)</span>
+                </h3>
+                <p class="text-xs text-slate-500 font-medium">
+                  Jumlah unit yang mengganti part di bulan tsb dan memang berasal dari daftar unit Potensi (mengukur ketepatan prediksi Auto-Behavior).
+                </p>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-[11px] text-right whitespace-nowrap border-collapse">
+                <thead id="pp-gdp-thead" class="bg-emerald-950 text-white font-black"></thead>
+                <tbody id="pp-gdp-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Metode Info Card -->
+          <div class="bg-slate-900 text-slate-200 p-5 rounded-2xl border border-slate-800 text-xs space-y-1.5">
+            <div class="font-black text-cyan-300 flex items-center gap-2 mb-1">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>Ringkasan Metodologi Auto-Behavior (Otomatis dari Data AT Gianyar)</span>
+            </div>
+            <p><strong class="text-white">Sumber &amp; Join:</strong> Otomatis membaca seluruh sheet <code class="text-amber-300">PART HYSTORY</code> &amp; <code class="text-amber-300">PENJUALAN SERVICE</code> (evergreen 2025, 2026, 2027+), dicocokkan via <strong class="text-white">Service Order</strong> (Kolom B &harr; Kolom AT, cadangan No Invoice). SO <code class="text-rose-300">TWC</code>, kunjungan <code class="text-rose-300">PRT/PDI</code>, dan counter sales tanpa SO dikeluarkan.</p>
+            <p><strong class="text-white">Pembelajaran Interval Otomatis:</strong> Sistem menghitung kurva <em>Replacement Rate</em> di setiap rentang Umur (Accu &amp; Wiper) dan KM (7 part lain) per Model. Model dengan sampel cukup (&ge;15 penggantian) memakai kebiasaan model sendiri; sampel kecil fallback ke pola gabungan AT Gianyar. Toleransi &plusmn;5.000 km / &plusmn;3 bulan (maks 25% interval). Setelah tercatat ganti di AT Gianyar, siklus di-reset otomatis.</p>
+            <p id="pp-meta-footnote" class="text-slate-400 pt-1"></p>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: AUTO-BEHAVIOR PER MODEL -->
+        <div id="pp-panel-behavior" class="hidden space-y-6">
+          <!-- Interactive Replacement Rate Curve Chart -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-wave-square text-cyan-600 mr-2"></i>
+                  <span>Kurva Kebiasaan Penggantian Part (Replacement Rate Curve)</span>
+                </h3>
+                <p class="text-xs text-slate-500 font-medium">Menampilkan berapa % unit yang mengganti part di setiap rentang KM atau Umur Kendaraan — titik lonjakan kurva menjadi interval jatuh tempo otomatis.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="pp-curve-model" onchange="renderBehaviorCurveChart()" class="text-xs font-extrabold px-3 py-2 border border-slate-300 rounded-xl bg-white cursor-pointer">
+                  <option value="GLOBAL">SEMUA MODEL (Global AT Gianyar)</option>
+                </select>
+                <select id="pp-curve-part" onchange="renderBehaviorCurveChart()" class="text-xs font-extrabold px-3 py-2 border border-slate-300 rounded-xl bg-white cursor-pointer">
+                </select>
+              </div>
+            </div>
+            <div class="relative h-[300px]">
+              <canvas id="chart-pp-curve"></canvas>
+            </div>
+          </div>
+
+          <!-- Tabel Auto-Behavior per Model x 9 Part -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-brain text-indigo-600 mr-2"></i>
+                  <span>Tabel Interval Auto-Behavior Hasil Bacaan Data per Model</span>
+                </h3>
+                <p class="text-xs text-slate-500 font-medium">
+                  Badge <span class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 font-black">M</span> = dibaca langsung dari data model tersebut (&ge;15 sampel ganti); <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">G</span> = fallback pola gabungan AT Gianyar.
+                </p>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead id="pp-behavior-thead" class="bg-slate-900 text-white font-black"></thead>
+                <tbody id="pp-behavior-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 3: PREDIKSI PER VIN (SIAP FOLLOW-UP FUNNELING) -->
+        <div id="pp-panel-vin" class="hidden space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div>
+                <h3 class="text-base font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-clipboard-list text-cyan-600 mr-2"></i>
+                  <span>Prediksi Kebutuhan Part per No. Rangka (VIN) — Bahan Follow-Up</span>
+                </h3>
+                <p class="text-xs text-slate-500 font-medium" id="pp-vin-subtitle">Memetakan part yang diprediksi dibutuhkan setiap VIN berdasarkan Model, Umur, KM, dan riwayat ganti terakhir.</p>
+              </div>
+              <button onclick="exportFilteredVinPredictions()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
+                <i class="fa-solid fa-download"></i>
+                <span>Export Daftar VIN Ini (.xlsx)</span>
+              </button>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <input type="text" id="pp-vin-search" oninput="onPpVinSearchInput()" placeholder="🔍 Cari VIN / Nopol / Customer / SA..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-cyan-500">
+              <select id="pp-vin-filter-model" onchange="applyPpVinFilters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua Model</option>
+              </select>
+              <select id="pp-vin-filter-part" onchange="applyPpVinFilters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua Prediksi Part</option>
+              </select>
+              <select id="pp-vin-filter-status" onchange="applyPpVinFilters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua Status (Jatuh Tempo &amp; Mendekati)</option>
+                <option value="DUE">Hanya Jatuh Tempo (Due)</option>
+                <option value="SOON">Hanya Mendekati Jatuh Tempo (Soon)</option>
+              </select>
+              <select id="pp-vin-filter-month" onchange="applyPpVinFilters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua Bulan Kunjungan Terakhir</option>
+              </select>
+            </div>
+
+            <!-- VIN Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-[600px] overflow-y-auto">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead class="bg-slate-900 text-white uppercase font-black sticky top-0 z-10">
+                  <tr>
+                    <th class="py-2.5 px-3 text-center w-10">No</th>
+                    <th class="py-2.5 px-3">No. Rangka (VIN) / Nopol</th>
+                    <th class="py-2.5 px-3">Model</th>
+                    <th class="py-2.5 px-3 text-center">Umur (Bln)</th>
+                    <th class="py-2.5 px-3 text-right">KM Terakhir / Est. Kini</th>
+                    <th class="py-2.5 px-3">Prediksi Part Dibutuhkan</th>
+                    <th class="py-2.5 px-3 text-center">Last Service</th>
+                    <th class="py-2.5 px-3 text-center">SA</th>
+                    <th class="py-2.5 px-3">Customer &amp; Kontak WA</th>
+                  </tr>
+                </thead>
+                <tbody id="pp-vin-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 font-bold pt-1">
+              <div id="pp-vin-pagination-info">Menampilkan 0 data</div>
+              <div class="flex items-center space-x-1" id="pp-vin-pagination-controls"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -3242,6 +3539,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261208_retensi"></script>
+  <script src="js/app.js?v=20261208_pp1"></script>
+  <script src="js/part-predictive.js?v=20261208_pp1"></script>
 </body>
 </html>

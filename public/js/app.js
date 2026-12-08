@@ -492,6 +492,7 @@ const TAB_LABELS = {
   'booking': 'Performance Booking',
   'sa-performance': 'Pencapaian SA',
   'retensi': 'Retensi SA & Workshop',
+  'part-predictive': 'Part Predictive',
   'daily-report': 'Laporan Harian WA',
   'wip': 'WIP',
   'tcare': 'Analisa T-Care',
@@ -622,6 +623,8 @@ function updateDashboardView() {
     renderVinCpusTab();
   } else if (currentTab === 'retensi') {
     renderRetensiTab();
+  } else if (currentTab === 'part-predictive') {
+    if (typeof renderPartPredictiveTab === 'function') renderPartPredictiveTab();
   }
 }
 
