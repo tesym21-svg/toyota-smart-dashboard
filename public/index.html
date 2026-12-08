@@ -101,6 +101,12 @@
         <span class="ml-auto bg-cyan-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
       </button>
 
+      <button onclick="switchTab('at-gyr-remind'); toggleSidebar(false);" id="drawer-tab-at-gyr-remind" class="drawer-nav-btn">
+        <i class="fa-solid fa-bell w-6 text-center text-base"></i>
+        <span>AT GYR REMIND</span>
+        <span class="ml-auto bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full">NEW</span>
+      </button>
+
       <button onclick="switchTab('daily-report'); toggleSidebar(false);" id="drawer-tab-daily-report" class="drawer-nav-btn">
         <i class="fa-solid fa-file-invoice-dollar w-6 text-center text-base"></i>
         <span>Laporan Harian WA</span>
@@ -3528,6 +3534,55 @@
       </div>
     </div>
 
+    <!-- TAB: AT GYR REMIND (PENGINGAT ULANG TAHUN, SAMSAT H-3, ASURANSI H-3 & NEXT SERVICE H-5) -->
+    <div id="view-at-gyr-remind" class="tab-content hidden space-y-3">
+      <!-- Compact Toolbar -->
+      <div class="bg-gradient-to-r from-slate-900 via-rose-950 to-slate-900 rounded-2xl px-4 py-3 text-white shadow-md border border-rose-900/50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-400 text-slate-950 flex items-center justify-center text-lg font-black shadow-md shrink-0">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-black tracking-tight text-white">AT GYR REMIND</h2>
+              <span class="px-2 py-0.5 text-[10px] font-black bg-amber-400 text-slate-950 rounded-full">Customer Care &amp; Auto-Pilot WA/Email</span>
+            </div>
+            <p class="text-[11px] text-rose-100/90 font-medium">
+              Pengingat Otomatis Ulang Tahun Pelanggan &amp; PIC, Samsat H-3, Asuransi H-3, dan Next Service H-5 — terintegrasi penuh dalam Dashboard AT GYR.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="reloadAtGyrRemindFrame()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-rose-100 border border-rose-400/30 font-black text-xs px-3 py-2 rounded-xl transition flex items-center space-x-1.5 cursor-pointer">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Muat Ulang</span>
+          </button>
+          <a href="/remind/" target="_blank" rel="noopener" class="bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-up-right-from-square"></i>
+            <span>Layar Penuh</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Embedded App Container (Lazy-Loaded on first click) -->
+      <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-lg bg-white">
+        <div id="at-gyr-remind-loader" class="absolute inset-0 bg-white/95 z-10 flex flex-col items-center justify-center p-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+          </div>
+          <div class="text-sm font-black text-slate-900">Membuka AT GYR REMIND...</div>
+          <p class="text-xs text-slate-500 font-medium">Menyiapkan data pelanggan, antrean pengingat hari ini, dan koneksi Auto-Pilot.</p>
+        </div>
+        <iframe
+          id="at-gyr-remind-frame"
+          data-src="/remind/"
+          title="AT GYR REMIND - Sistem Pengingat Otomatis WA & Email"
+          class="w-full h-[calc(100vh-195px)] min-h-[780px] border-0 bg-white block"
+          onload="onAtGyrRemindFrameLoaded()"
+        ></iframe>
+      </div>
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -3539,7 +3594,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261208_pp1"></script>
-  <script src="js/part-predictive.js?v=20261208_pp1"></script>
+  <script src="js/app.js?v=20261208_remind"></script>
+  <script src="js/part-predictive.js?v=20261208_remind"></script>
 </body>
 </html>

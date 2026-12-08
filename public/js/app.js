@@ -493,6 +493,7 @@ const TAB_LABELS = {
   'sa-performance': 'Pencapaian SA',
   'retensi': 'Retensi SA & Workshop',
   'part-predictive': 'Part Predictive',
+  'at-gyr-remind': 'AT GYR REMIND',
   'daily-report': 'Laporan Harian WA',
   'wip': 'WIP',
   'tcare': 'Analisa T-Care',
@@ -625,6 +626,8 @@ function updateDashboardView() {
     renderRetensiTab();
   } else if (currentTab === 'part-predictive') {
     if (typeof renderPartPredictiveTab === 'function') renderPartPredictiveTab();
+  } else if (currentTab === 'at-gyr-remind') {
+    renderAtGyrRemindTab();
   }
 }
 
@@ -15485,6 +15488,41 @@ function exportRetensiToExcel() {
   const fileName = `RETENSI_SA_WORKSHOP_${prevYear}_vs_${curYear}_${saFilter}.xlsx`;
   XLSX.writeFile(wb, fileName);
 }
+
+// ============================================================================
+// TAB: AT GYR REMIND (LAZY-LOADED SUB-APP EMBED)
+// ============================================================================
+let _atGyrRemindLoaded = false;
+
+function renderAtGyrRemindTab() {
+  const frame = document.getElementById('at-gyr-remind-frame');
+  const loader = document.getElementById('at-gyr-remind-loader');
+  if (!frame) return;
+  if (!_atGyrRemindLoaded || !frame.getAttribute('src')) {
+    if (loader) loader.classList.remove('hidden');
+    frame.setAttribute('src', frame.getAttribute('data-src') || '/remind/');
+    _atGyrRemindLoaded = true;
+  }
+}
+
+function onAtGyrRemindFrameLoaded() {
+  const frame = document.getElementById('at-gyr-remind-frame');
+  const loader = document.getElementById('at-gyr-remind-loader');
+  if (frame && frame.getAttribute('src') && loader) {
+    loader.classList.add('hidden');
+  }
+}
+
+function reloadAtGyrRemindFrame() {
+  const frame = document.getElementById('at-gyr-remind-frame');
+  const loader = document.getElementById('at-gyr-remind-loader');
+  if (!frame) return;
+  if (loader) loader.classList.remove('hidden');
+  const base = frame.getAttribute('data-src') || '/remind/';
+  frame.setAttribute('src', `${base}?t=${Date.now()}`);
+  _atGyrRemindLoaded = true;
+}
+
 
 
 

@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agung Toyota Gianyar — Sistem Pengingat Otomatis WA &amp; Email | Design by MDP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261030_clean">
+  <script>
+    // Bulletproof Early Functions for Sidebar & Tabs
+    function toggleSidebar(forceState) {
+      var sidebar = document.getElementById('appSidebar');
+      var backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar) return;
+      var isOpen = sidebar.classList.contains('open');
+      var targetState = forceState !== undefined ? forceState : !isOpen;
+      if (targetState) {
+        sidebar.classList.add('open');
+        if (backdrop) {
+          backdrop.classList.add('open');
+          backdrop.classList.add('active');
+          backdrop.style.display = 'block';
+        }
+        document.body.classList.add('sidebar-locked');
+      } else {
+        sidebar.classList.remove('open');
+        if (backdrop) {
+          backdrop.classList.remove('open');
+          backdrop.classList.remove('active');
+          backdrop.style.display = 'none';
+        }
+        document.body.classList.remove('sidebar-locked');
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(function(p) {
+        p.classList.toggle('active', p.id === tabId);
+      });
+      document.querySelectorAll('.sidebar-nav-item[data-tab-nav]').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-tab-nav') === tabId);
+      });
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDatabaseModal() {
+      toggleSidebar(false);
+      var dlg = document.getElementById('dialogDatabaseMenu');
+      if (dlg) {
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.style.display = 'block';
+      }
+    }
+
+    function openTestSendModal() {
+      toggleSidebar(false);
+      var dlg = document.getElementById('dialogTestSend');
+      if (dlg) {
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.style.display = 'block';
+      }
+    }
+
+    window.toggleSidebar = toggleSidebar;
+    window.switchTab = switchTab;
+    window.openDatabaseModal = openDatabaseModal;
+    window.openTestSendModal = openTestSendModal;
+  </script>
+</head>
+<body>
+  <!-- ==================== ACCUCARE STYLE SIDEBAR DRAWER (MATCHING IMAGE 3) ==================== -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+  <aside id="appSidebar" class="app-sidebar">
+    <div class="sidebar-inner">
+      <!-- Sidebar Header (Official Agung Toyota Logo from Image 3) -->
+      <div class="sidebar-header">
+        <div class="sidebar-brand-box">
+          <div class="sidebar-logo-badge">
+            <img src="images/agung-toyota-logo.png" alt="Agung Toyota" class="sidebar-brand-logo-img">
+          </div>
+          <div>
+            <h3 class="sidebar-brand-title">Agung Toyota Gianyar</h3>
+            <p class="sidebar-brand-sub">Customer Care &amp; Reminder</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-sidebar" id="btnCloseSidebar" onclick="toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
+      </div>
+
+      <!-- Navigation Menu Items -->
+      <div class="sidebar-nav-section-title">MENU UTAMA</div>
+      <nav class="sidebar-nav-list">
+        <button type="button" class="sidebar-nav-item active" data-tab-nav="tab-excel" onclick="switchTab('tab-excel')">
+          <span class="nav-item-left">
+            <span class="nav-icon">👥</span>
+            <span>Data Pelanggan</span>
+          </span>
+          <span class="nav-badge badge-amber" id="sidebarBadgeCustomers">0</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" data-tab-nav="tab-today" onclick="switchTab('tab-today')">
+          <span class="nav-item-left">
+            <span class="nav-icon">🔔</span>
+            <span>Antrean Pengingat Hari Ini</span>
+          </span>
+          <span class="nav-badge badge-red" id="sidebarBadgePending">0</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" data-tab-nav="tab-autopilot" onclick="switchTab('tab-autopilot')">
+          <span class="nav-item-left">
+            <span class="nav-icon">🤖</span>
+            <span>Mesin Auto-Pilot &amp; WA QR</span>
+          </span>
+          <span class="nav-badge badge-emerald" id="sidebarBadgeWa">QR</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" id="sidebarMenuBtnTestSend" onclick="openTestSendModal()">
+          <span class="nav-item-left">
+            <span class="nav-icon">⚡</span>
+            <span>Tes Kirim WA &amp; Gmail</span>
+          </span>
+          <span class="nav-badge badge-emerald">Uji Coba</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" id="sidebarMenuBtnDatabase" onclick="openDatabaseModal()">
+          <span class="nav-item-left">
+            <span class="nav-icon">📊</span>
+            <span>Database Spreadsheet &amp; Excel</span>
+          </span>
+          <span class="nav-badge badge-sky" id="sidebarBadgeGsheet">2-Arah</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" data-tab-nav="tab-connection" onclick="switchTab('tab-connection')">
+          <span class="nav-item-left">
+            <span class="nav-icon">📱</span>
+            <span>Pengaturan WA &amp; Gmail</span>
+          </span>
+          <span class="nav-chevron">›</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" data-tab-nav="tab-templates" onclick="switchTab('tab-templates')">
+          <span class="nav-item-left">
+            <span class="nav-icon">✍️</span>
+            <span>Template Pesan &amp; Jam WITA</span>
+          </span>
+          <span class="nav-chevron">›</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-item" data-tab-nav="tab-logs" onclick="switchTab('tab-logs')">
+          <span class="nav-item-left">
+            <span class="nav-icon">📜</span>
+            <span>Riwayat Terkirim</span>
+          </span>
+          <span class="nav-chevron">›</span>
+        </button>
+      </nav>
+      <!-- Quick Actions in Drawer -->
+      <div class="sidebar-nav-section-title" style="margin-top: 18px;">AKSI CEPAT</div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 4px; margin-bottom: 16px;">
+        <button type="button" class="btn btn-wa btn-sm" onclick="openTestSendModal();" style="justify-content: center; font-size: 12.5px; padding: 8px 12px; font-weight: 700;">
+          ⚡ Tes Kirim WA &amp; Gmail
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('dialogCustomerForm').showModal(); toggleSidebar(false);" style="justify-content: center; font-size: 12.5px; padding: 8px 12px;">
+          ➕ Tambah Pelanggan Baru
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="executeGoogleSheetsPull(); toggleSidebar(false);" style="justify-content: center; font-size: 12.5px; padding: 8px 12px;">
+          🔄 Tarik Data Google Sheets
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer (Watermark text removed as requested) -->
+    <div class="sidebar-footer">
+      <div class="footer-dealer">Sistem Bengkel Resmi</div>
+      <div class="footer-branch">Agung Toyota Gianyar</div>
+      <div class="footer-watermark"><span class="highlight-mdp">Design by MDP</span></div>
+    </div>
+  </aside>
+
+  <!-- TOP SLIM MODERN NAVBAR (ACCUCARE COMPACT STYLE) -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button type="button" class="btn-topbar-hamburger" id="btnOpenSidebar" onclick="toggleSidebar(true)" title="Buka Menu Samping (☰)">
+          <span style="font-size: 17px; line-height: 1;">☰</span>
+          <span>Menu</span>
+        </button>
+        <div class="brand-emblem-mini" aria-hidden="true">
+          <img src="images/agung-toyota-logo.png" alt="Agung Toyota" class="brand-logo-topbar-img">
+        </div>
+        <div class="brand-titles-slim">
+          <div class="brand-title-line">
+            <h1 class="brand-main-title-slim">Agung Toyota Gianyar</h1>
+            <span class="mdp-badge-slim">Design by MDP</span>
+          </div>
+          <p class="brand-subtitle-slim">Customer Care &amp; Smart Reminder</p>
+        </div>
+      </div>
+
+      <!-- LIVE WITA CLOCK SLIM BADGE -->
+      <div class="header-status-slim">
+        <span class="live-clock-pill" id="liveWitaClock">--:--:-- WITA</span>
+        <span class="live-date-pill" id="liveWitaDate">22 Okt 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- SLEEK COMPACT 5-CARD KPI BAR -->
+    <section class="kpi-grid" aria-label="Ringkasan Pengingat Hari Ini">
+      <article class="kpi-card kpi-total">
+        <div class="kpi-top-row">
+          <span class="kpi-icon" aria-hidden="true">👥</span>
+          <span class="kpi-tag tag-total">DATABASE</span>
+        </div>
+        <div class="kpi-main-row">
+          <strong class="kpi-number" id="statTotalCustomers">0</strong>
+          <div class="kpi-text-group">
+            <span class="kpi-label">Total Pelanggan</span>
+            <span class="kpi-sub">Data Aktif Excel / Sheets</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-birthday">
+        <div class="kpi-top-row">
+          <span class="kpi-icon" aria-hidden="true">🎂</span>
+          <span class="kpi-tag tag-bday">HARI H</span>
+        </div>
+        <div class="kpi-main-row">
+          <strong class="kpi-number" id="statBirthday">0</strong>
+          <div class="kpi-text-group">
+            <span class="kpi-label">Ulang Tahun</span>
+            <span class="kpi-sub">Ucapan tepat di Hari H</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-samsat">
+        <div class="kpi-top-row">
+          <span class="kpi-icon" aria-hidden="true">🚗</span>
+          <span class="kpi-tag tag-samsat">H-3</span>
+        </div>
+        <div class="kpi-main-row">
+          <strong class="kpi-number" id="statSamsat">0</strong>
+          <div class="kpi-text-group">
+            <span class="kpi-label">Pajak / Samsat</span>
+            <span class="kpi-sub">3 hari sebelum STNK</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-asuransi">
+        <div class="kpi-top-row">
+          <span class="kpi-icon" aria-hidden="true">🛡️</span>
+          <span class="kpi-tag tag-asuransi">H-3</span>
+        </div>
+        <div class="kpi-main-row">
+          <strong class="kpi-number" id="statAsuransi">0</strong>
+          <div class="kpi-text-group">
+            <span class="kpi-label">Polis Asuransi</span>
+            <span class="kpi-sub">3 hari sebelum expired</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-service">
+        <div class="kpi-top-row">
+          <span class="kpi-icon" aria-hidden="true">🔧</span>
+          <span class="kpi-tag tag-service">H-5</span>
+        </div>
+        <div class="kpi-main-row">
+          <strong class="kpi-number" id="statService">0</strong>
+          <div class="kpi-text-group">
+            <span class="kpi-label">Next Service</span>
+            <span class="kpi-sub">5 hari sebelum servis</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 1: DATA PELANGGAN & EXCEL (HALAMAN UTAMA BERSIH & RAPI - TANPA CARD MENU LUAR) -->
+    <section id="tab-excel" class="tab-panel active">
+
+      <!-- Search & Filter Table -->
+      <div class="table-toolbar">
+        <div class="search-box">
+          <label for="searchCustomerInput" class="visually-hidden">Cari Pelanggan, Plat Nomor, Sales, atau SA</label>
+          <input type="search" id="searchCustomerInput" name="q" placeholder="🔍 Cari nama pelanggan, plat nomor (DK ...), tipe mobil, nama Sales, atau SA..." class="input-control">
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-sm btn-outline" id="btnResetSampleData">✨ Muat Ulang Contoh Data Uji Coba</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 36px; text-align: center;">No</th>
+              <th>Nama Pelanggan &amp; Kontak</th>
+              <th>Kendaraan</th>
+              <th>🎂 Ultah</th>
+              <th>🚗 Samsat</th>
+              <th>🛡️ Asuransi</th>
+              <th>🔧 Next Service</th>
+              <th>Sales &amp; SA</th>
+              <th>Status</th>
+              <th style="text-align: center; width: 140px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody">
+            <!-- Populated compactly by app.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINASI MODERN (MENANGANI RIBUAN DATA DENGAN RINGAN & BERSIH) -->
+      <div class="pagination-bar">
+        <div class="pagination-info" id="paginationInfo">Menampilkan 0 data</div>
+        <div class="pagination-controls">
+          <label for="selectPageSize" style="font-size:12px;color:var(--slate-600);margin-right:4px;">Baris per hal:</label>
+          <select id="selectPageSize" class="page-size-select">
+            <option value="15" selected>15</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="ALL">Semua</option>
+          </select>
+          <button type="button" class="page-btn" id="btnPrevPage" disabled>◀ Sebelumnya</button>
+          <span id="paginationPages" style="display:inline-flex;gap:4px;"></span>
+          <button type="button" class="page-btn" id="btnNextPage" disabled>Berikutnya ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PENGINGAT HARI INI -->
+    <section id="tab-today" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Daftar Antrean Pengingat Otomatis Hari Ini</h2>
+          <p class="panel-desc">
+            Daftar di bawah ini <strong>dikirim secara otomatis oleh sistem</strong> pada jam pengiriman WA (<strong>10:00 – 14:00 WITA</strong>) begitu WhatsApp sudah terhubung. Tombol di bawah hanya cadangan jika Anda ingin memicu lebih awal.
+          </p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-outline" id="btnQuickUpload">📂 Upload Excel Baru</button>
+          <button type="button" class="btn btn-secondary" id="btnResetTodayFlags" title="Reset tanda sudah terkirim hari ini untuk keperluan uji coba">
+            🔄 Reset Status Kirim Hari Ini
+          </button>
+          <button type="button" class="btn btn-primary" id="btnSendAllPending">
+            🚀 Paksa Kirim Semua Sekarang (Tanpa Tunggu Jam)
+          </button>
+        </div>
+      <!-- NOTIFIKASI KENDALA PENGIRIMAN & REASON (TIDAK DIKIRIM ULANG OTOMATIS) -->
+      <div id="alertDeliveryIssuesContainer" class="hidden" style="margin-bottom: 16px;">
+        <!-- Populated dynamically via app.js -->
+      </div>
+
+      <!-- Filter Pills for 4 Types -->
+      <div class="type-filter-bar">
+        <button type="button" class="filter-chip active" data-type-filter="ALL">Semua Tipe (4 Pengingat)</button>
+        <button type="button" class="filter-chip chip-bday" data-type-filter="ULTAH">🎂 Ulang Tahun (Hari H)</button>
+        <button type="button" class="filter-chip chip-samsat" data-type-filter="SAMSAT">🚗 Samsat Kendaraan (H-3)</button>
+        <button type="button" class="filter-chip chip-asuransi" data-type-filter="ASURANSI">🛡️ Asuransi Mobil (H-3)</button>
+        <button type="button" class="filter-chip chip-service" data-type-filter="SERVICE">🔧 Next Service (H-5)</button>
+      </div>
+
+      <div id="todayRemindersContainer" class="reminder-cards-grid">
+        <!-- Populated dynamically via app.js -->
+      </div>
+    </section>
+
+    <!-- TAB KHUSUS: MESIN AUTO-PILOT & WA QR (DIPINDAHKAN DARI HALAMAN UTAMA AGAR CLEAN) -->
+    <section id="tab-autopilot" class="tab-panel">
+      <div class="autopilot-hero-card" aria-label="Panel Mesin Auto-Pilot WhatsApp dan Email" style="margin-top: 0;">
+        <div class="autopilot-left">
+          <div class="autopilot-title-row">
+            <span class="autopilot-live-badge" id="mainAutoPilotBadge">🤖 MESIN AUTO-PILOT AKTIF</span>
+            <span class="wa-status-chip" id="mainWaStatusChip">Memuat Status WA...</span>
+            <span class="wa-status-chip" id="mainGmailStatusChip" style="background: #2563eb;">Memuat Status Gmail...</span>
+          </div>
+          <h2 style="margin: 6px 0 4px; font-size: 19px;">Sistem Pengiriman 100% Otomatis (WhatsApp &amp; Gmail)</h2>
+          <p id="mainAutoPilotStatusText" style="margin: 0 0 12px; font-size: 13.5px; color: var(--slate-600);">
+            Memeriksa status koneksi WhatsApp, Gmail, dan jadwal pengiriman otomatis WITA...
+          </p>
+
+          <!-- Quick WA + Email Test Form -->
+          <form id="formQuickTestWa" class="quick-test-wa-form" action="/api/remind/wa/test-direct" method="POST">
+            <label for="inputQuickTestPhone"><strong>📱✉️ Tes Kirim WA &amp; Gmail:</strong></label>
+            <input type="tel" id="inputQuickTestPhone" name="phone" class="input-control" placeholder="Ketik No. WA (cth: 082237563999)">
+            <input type="email" id="inputQuickTestEmail" name="email" class="input-control" placeholder="Ketik Email Gmail (cth: tesym21@gmail.com)">
+            <button type="submit" class="btn btn-wa">⚡ Tes Kirim WA &amp; Gmail</button>
+            <button type="button" class="btn btn-outline" id="btnExtendWindowNow" title="Klik ini untuk membuka jam kirim otomatis 08:00–18:00 WITA hari ini">
+              🕒 Buka Jam Auto-Pilot (08:00–18:00 WITA)
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Side: Instant QR Code Box -->
+        <div class="autopilot-qr-box" id="mainQrContainer">
+          <div id="mainQrNotConnected">
+            <div style="font-size: 12px; font-weight: 800; color: var(--toyota-red-dark); margin-bottom: 6px;">
+              📲 SCAN QR WA KANTOR (CUKUP 1X SAJA)
+            </div>
+            <img id="mainWaQrImage" src="" alt="Scan QR Code WhatsApp Agung Toyota Gianyar" class="main-qr-img hidden">
+            <div id="mainWaQrLoading" style="font-size: 12px; color: var(--slate-600); padding: 18px 8px;">
+              ⏳ Sedang membuat QR Code WhatsApp...
+            </div>
+            <div style="font-size: 11px; color: var(--slate-600); margin-top: 4px;">
+              Buka WA di HP &rarr; <strong>Perangkat Tertaut</strong> &rarr; Scan QR ini. Begitu terhubung, semua pengingat langsung terkirim otomatis!
+            </div>
+          </div>
+          <div id="mainQrConnectedBox" class="hidden" style="text-align: center; padding: 14px;">
+            <div style="font-size: 32px;">✅</div>
+            <strong style="color: var(--wa-green); font-size: 14px; display: block;">WhatsApp &amp; Gmail Aktif!</strong>
+            <span id="mainWaConnectedNumber" style="font-size: 12px; color: var(--slate-600); display: block; margin-top: 2px;"></span>
+            <span id="mainGmailConnectedAccount" style="font-size: 11.5px; color: #1d4ed8; font-weight: 700; display: block; margin-top: 4px;"></span>
+            <div style="margin-top: 8px; font-size: 11.5px; background: var(--wa-green-soft); color: #14532d; padding: 6px 10px; border-radius: 8px; font-weight: 600;">
+              Auto-Pilot siap mengirim WA &amp; Email otomatis!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KONEKSI WHATSAPP (SCAN QR) & GMAIL -->
+    <section id="tab-connection" class="tab-panel">
+      <div class="two-col-grid">
+        <!-- WHATSAPP CONNECTION CARD -->
+        <div class="settings-card">
+          <div class="card-badge-header">
+            <span class="status-pill" id="waConnectionPill">Memeriksa Status...</span>
+            <h3>📱 Koneksi WhatsApp Otomatis (Gratis Scan QR)</h3>
+          </div>
+          <p class="card-help">
+            Gunakan fitur ini untuk menautkan WhatsApp Admin / Customer Care <strong>Agung Toyota Gianyar</strong>. Selama jam kerja (08:00–16:00 WITA), sistem otomatis mengirimkan WA pada rentang pukul <strong>10:00–14:00 WITA</strong>.
+          </p>
+
+          <div class="qr-stage" id="waQrStage">
+            <div class="qr-placeholder" id="waQrPlaceholder">
+              <div class="qr-icon">📲</div>
+              <p id="waStatusDescription">Klik tombol <strong>"Tampilkan QR Code WhatsApp"</strong> di bawah, lalu scan menggunakan menu <em>Perangkat Tertaut (Linked Devices)</em> di HP WhatsApp kantor.</p>
+              <img id="waQrImage" src="" alt="QR Code WhatsApp Agung Toyota Gianyar" class="qr-image hidden">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnConnectWa">📷 Tampilkan / Hubungkan QR WhatsApp</button>
+            <button type="button" class="btn btn-danger" id="btnDisconnectWa">🔌 Putuskan Sesi WA</button>
+          </div>
+
+          <hr class="divider">
+
+          <form id="formWaGateway" action="/api/remind/config" method="POST">
+            <fieldset class="form-fieldset">
+              <legend>Opsional: Gunakan WhatsApp Gateway API (Fonnte / Wablas)</legend>
+              <p class="field-hint">Jika suatu saat Anda ingin menggunakan token WA Gateway pihak ketiga selain Scan QR lokal:</p>
+              <div class="checkbox-row">
+                <input type="checkbox" id="chkWaGatewayEnabled" name="waGatewayEnabled">
+                <label for="chkWaGatewayEnabled">Aktifkan Pengiriman via WA Gateway API</label>
+              </div>
+              <div class="form-group">
+                <label for="inputWaGatewayUrl">URL Endpoint API</label>
+                <input type="url" id="inputWaGatewayUrl" name="waGatewayUrl" class="input-control" placeholder="https://api.fonnte.com/send">
+              </div>
+              <div class="form-group">
+                <label for="inputWaGatewayToken">Token API Gateway</label>
+                <input type="text" id="inputWaGatewayToken" name="waGatewayToken" class="input-control" placeholder="Masukkan token API jika menggunakan Fonnte">
+              </div>
+              <button type="submit" class="btn btn-secondary">💾 Simpan Pengaturan WA Gateway</button>
+            </fieldset>
+          </form>
+        </div>
+
+        <!-- GMAIL SMTP CONNECTION CARD -->
+        <div class="settings-card">
+          <div class="card-badge-header">
+            <span class="status-pill" id="smtpConnectionPill">Mode Simulasi</span>
+            <h3>✉️ Pengaturan Pengirim Email Otomatis (Gmail)</h3>
+          </div>
+          <p class="card-help">
+            Email akan dikirim dengan desain kartu HTML eksklusif berlogo <strong>Agung Toyota Gianyar — Design by MDP</strong> baik ke Pelanggan maupun ke Sales &amp; SA.
+          </p>
+
+          <form id="formSmtpConfig" action="/api/remind/config" method="POST">
+            <fieldset class="form-fieldset">
+              <legend>Kredensial Akun Gmail Pengirim</legend>
+
+              <div class="checkbox-row">
+                <input type="checkbox" id="chkSmtpEnabled" name="smtpEnabled">
+                <label for="chkSmtpEnabled"><strong>Aktifkan Pengiriman Email Gmail Otomatis</strong></label>
+              </div>
+
+              <div class="form-group">
+                <label for="inputSmtpFromName">Nama Pengirim di Inbox Pelanggan</label>
+                <input type="text" id="inputSmtpFromName" name="fromName" class="input-control" placeholder="Agung Toyota Gianyar - Customer Care" required>
+              </div>
+
+              <div class="form-group">
+                <label for="inputSmtpUser">Alamat Email Gmail Pengirim</label>
+                <input type="email" id="inputSmtpUser" name="smtpUser" class="input-control" autocomplete="username" placeholder="customercare.gianyar@gmail.com">
+              </div>
+
+              <div class="form-group">
+                <label for="inputSmtpPass">Sandi Aplikasi Gmail (16 Digit Google App Password)</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="inputSmtpPass" name="smtpPass" class="input-control" autocomplete="current-password" placeholder="xxxx xxxx xxxx xxxx">
+                  <button type="button" id="btnToggleSmtpPass" class="btn-toggle-pass" aria-pressed="false" aria-label="Tampilkan sandi aplikasi">
+                    👁️ Lihat
+                  </button>
+                </div>
+                <small class="field-hint">
+                  💡 <strong>Cara mendapatkan App Password Gmail:</strong> Buka Pengaturan Akun Google &rarr; Keamanan &rarr; Verifikasi 2 Langkah &rarr; <em>Sandi Aplikasi (App Passwords)</em> &rarr; Buat sandi baru bernama "Agung Toyota Reminder".
+                </small>
+              </div>
+
+              <button type="submit" class="btn btn-primary">💾 Simpan Pengaturan Gmail</button>
+            </fieldset>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEMPLATE PESAN & JAM PENGIRIMAN WITA -->
+    <section id="tab-templates" class="tab-panel">
+      <form id="formScheduleAndTemplates" action="/api/remind/config" method="POST">
+        <div class="settings-card mb-24">
+          <fieldset class="form-fieldset">
+            <legend>⏰ Pengaturan Jam Operasional &amp; Jadwal Kirim WA Otomatis (WITA)</legend>
+            <p class="card-help">
+              Sesuai permintaan Anda: WhatsApp kantor aktif pukul <strong>08:00 – 16:00 WITA</strong>, dan pengiriman WA otomatis dieksekusi pada rentang <strong>10:00 – 14:00 WITA</strong>.
+            </p>
+
+            <div class="four-col-grid">
+              <div class="form-group">
+                <label for="inputOpStart">Jam Mulai Aktif Kantor (WITA)</label>
+                <input type="time" id="inputOpStart" name="operationalStart" class="input-control" value="08:00" required>
+              </div>
+              <div class="form-group">
+                <label for="inputOpEnd">Jam Selesai Kantor (WITA)</label>
+                <input type="time" id="inputOpEnd" name="operationalEnd" class="input-control" value="16:00" required>
+              </div>
+              <div class="form-group">
+                <label for="inputWaStart">Mulai Kirim WA Otomatis (WITA)</label>
+                <input type="time" id="inputWaStart" name="waWindowStart" class="input-control" value="10:00" required>
+              </div>
+              <div class="form-group">
+                <label for="inputWaEnd">Batas Akhir Kirim WA (WITA)</label>
+                <input type="time" id="inputWaEnd" name="waWindowEnd" class="input-control" value="14:00" required>
+              </div>
+            </div>
+
+            <div class="four-col-grid mt-16">
+              <div class="form-group">
+                <label for="inputSamsatDays">Pengingat Samsat (H- Berapa Hari?)</label>
+                <input type="number" id="inputSamsatDays" name="samsatAdvanceDays" class="input-control" min="1" max="30" value="3" required>
+              </div>
+              <div class="form-group">
+                <label for="inputAsuransiDays">Pengingat Asuransi (H- Berapa Hari?)</label>
+                <input type="number" id="inputAsuransiDays" name="asuransiAdvanceDays" class="input-control" min="1" max="30" value="3" required>
+              </div>
+              <div class="form-group">
+                <label for="inputServiceDays">Pengingat Next Service (H- Berapa Hari?)</label>
+                <input type="number" id="inputServiceDays" name="serviceAdvanceDays" class="input-control" min="1" max="30" value="5" required>
+              </div>
+              <div class="form-group">
+                <label for="inputDelaySec">Jeda Aman Antar Pesan WA (Detik)</label>
+                <input type="number" id="inputDelaySec" name="delaySecondsBetweenMessages" class="input-control" min="2" max="120" value="8" required>
+              </div>
+            </div>
+
+            <div class="checkbox-row mt-12">
+              <input type="checkbox" id="chkAutoSendEnabled" name="autoSendEnabled" checked>
+              <label for="chkAutoSendEnabled"><strong>Aktifkan Penjadwalan Otomatis Harian pada Jam 10:00 – 14:00 WITA</strong></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- PENGATURAN TAHUN OPERASIONAL & SIKLUS TAHUNAN (MULTI-YEAR SUPPORT) -->
+        <div class="settings-card mb-24" id="cardOperationalYear">
+          <fieldset class="form-fieldset">
+            <legend>⚙️ Pengaturan Tahun Operasional &amp; Siklus Tahunan (Multi-Year Engine)</legend>
+            <p class="card-help">
+              Aplikasi ini dirancang untuk dapat Anda gunakan <strong>tanpa batas tahun (perpetual multi-year)</strong>: 2026, 2027, 2028, 2029, 2030, dan seterusnya. Anda dapat membiarkannya berjalan <strong>Otomatis (Ikuti Kalender Nyata WITA)</strong> atau mengatur tahun operasional secara <strong>Manual</strong> untuk keperluan simulasi/arsip.
+            </p>
+
+            <div class="two-col-grid">
+              <div class="form-group">
+                <label for="selectOperationalYearMode"><strong>Mode Kalender Tahun Operasional:</strong></label>
+                <select id="selectOperationalYearMode" name="operationalYearMode" class="input-control">
+                  <option value="AUTO">🌐 Otomatis (Ikuti Kalender Nyata WITA - Disarankan)</option>
+                  <option value="MANUAL">🛠️ Manual Override (Atur Tahun Manual Tertentu)</option>
+                </select>
+                <p class="field-hint">Dalam mode otomatis, sistem secara otomatis berganti tahun sendiri setiap tahun baru tiba tanpa Anda perlu setting ulang.</p>
+              </div>
+
+              <div class="form-group" id="groupManualYear">
+                <label for="inputManualOperationalYear"><strong>Tahun Operasional Manual:</strong></label>
+                <input type="number" id="inputManualOperationalYear" name="manualOperationalYear" class="input-control" min="2020" max="2050" value="2026" placeholder="cth: 2027">
+                <p class="field-hint">Hanya digunakan apabila Mode Kalender diatur ke Manual Override.</p>
+              </div>
+            </div>
+
+            <div class="checkbox-row mt-12">
+              <input type="checkbox" id="chkAutoYearRollover" name="autoYearRollover" checked>
+              <label for="chkAutoYearRollover">
+                <strong>🔄 Aktifkan Siklus Tahunan Otomatis (Auto-Rollover Samsat &amp; Ulang Tahun)</strong>
+                <span style="display:block; font-size:11.5px; color:var(--slate-500); font-weight:normal; margin-top:2px;">
+                  Jika aktif, untuk pengingat tahunan (Ulang Tahun &amp; Pajak Samsat tahunan), sistem otomatis mencocokkan tanggal &amp; bulan (MM-DD) dengan tahun berjalan, sehingga pengingat tetap bekerja tanpa henti di tahun-tahun berikutnya meskipun tahun di data spreadsheet belum sempat diperbarui oleh staf.
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="settings-card">
+          <fieldset class="form-fieldset">
+            <legend>✍️ Kustomisasi Template Pesan (4 Tipe Pengingat: Pelanggan &amp; Sales/SA)</legend>
+            <p class="card-help">
+              Variabel otomatis yang bisa digunakan: <code>{nama_pelanggan}</code>, <code>{wa_pelanggan}</code>, <code>{tipe_mobil}</code>, <code>{no_polisi}</code>, <code>{tgl_samsat_indo}</code>, <code>{tgl_asuransi_indo}</code>, <code>{tgl_service_indo}</code>, <code>{nama_sales}</code>, <code>{wa_sales}</code>, <code>{nama_sa}</code>, <code>{wa_sa}</code>, <code>{nama_pic}</code>, <code>{peran_pic}</code>.
+            </p>
+
+            <div class="two-col-grid">
+              <div class="form-group">
+                <label for="tplBdayCustomer">🎂 1A. Pesan Ulang Tahun (Ke Pelanggan)</label>
+                <textarea id="tplBdayCustomer" name="birthdayCustomer" rows="8" class="input-control"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="tplBdayStaff">🎂 1B. Notifikasi Ulang Tahun (Ke Sales &amp; SA)</label>
+                <textarea id="tplBdayStaff" name="birthdayStaff" rows="8" class="input-control"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="tplSamsatCustomer">🚗 2A. Pengingat H-3 Samsat (Ke Pelanggan)</label>
+                <textarea id="tplSamsatCustomer" name="samsatCustomer" rows="8" class="input-control"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="tplSamsatStaff">🚗 2B. Notifikasi H-3 Samsat (Ke Sales &amp; SA)</label>
+                <textarea id="tplSamsatStaff" name="samsatStaff" rows="8" class="input-control"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="tplAsuransiCustomer">🛡️ 3A. Pengingat H-3 Asuransi (Ke Pelanggan)</label>
+                <textarea id="tplAsuransiCustomer" name="asuransiCustomer" rows="8" class="input-control"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="tplAsuransiStaff">🛡️ 3B. Notifikasi H-3 Asuransi (Ke Sales &amp; SA)</label>
+                <textarea id="tplAsuransiStaff" name="asuransiStaff" rows="8" class="input-control"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="tplServiceCustomer">🔧 4A. Pengingat H-5 Next Service (Ke Pelanggan)</label>
+                <textarea id="tplServiceCustomer" name="serviceCustomer" rows="8" class="input-control"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="tplServiceStaff">🔧 4B. Notifikasi H-5 Next Service (Ke Sales &amp; SA)</label>
+                <textarea id="tplServiceStaff" name="serviceStaff" rows="8" class="input-control"></textarea>
+              </div>
+            </div>
+
+            <div class="btn-row mt-16">
+              <button type="submit" class="btn btn-primary">💾 Simpan Semua Jadwal &amp; Template Pesan</button>
+            </div>
+          </fieldset>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 5: RIWAYAT & LAPORAN ANALITIK PENGIRIMAN -->
+    <section id="tab-logs" class="tab-panel">
+      <!-- Header Laporan dengan Switcher Periode & Tombol Aksi -->
+      <div class="report-header-card">
+        <div class="report-header-left">
+          <div class="report-badge-row">
+            <span class="report-tag-accent">📊 MODUL ANALITIK &amp; REKAP</span>
+            <span class="report-tag-mdp">Design by MDP</span>
+          </div>
+          <h2 class="report-main-title">📜 Riwayat &amp; Laporan Analitik Pengiriman</h2>
+          <p class="panel-desc">
+            Statistik dan evaluasi efektivitas pengiriman pesan pengingat WA &amp; Gmail dengan rincian status sukses, kendala, dan grafik performa.
+          </p>
+        </div>
+
+        <div class="report-header-right">
+          <!-- Toggle Periode: Harian / Mingguan / Bulanan -->
+          <div class="report-period-toggle">
+            <button type="button" class="period-btn active" id="btnReportPeriodDaily" onclick="setReportPeriod('daily')">
+              📅 Harian
+            </button>
+            <button type="button" class="period-btn" id="btnReportPeriodWeekly" onclick="setReportPeriod('weekly')">
+              📊 Mingguan
+            </button>
+            <button type="button" class="period-btn" id="btnReportPeriodMonthly" onclick="setReportPeriod('monthly')">
+              📈 Bulanan
+            </button>
+          </div>
+          <div class="report-header-actions">
+            <button type="button" class="btn btn-sm btn-outline" id="btnDownloadReportExcel" title="Download Laporan ke File Excel (.xlsx)">
+              📥 Download Excel
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnRefreshReport" title="Refresh Laporan">
+              🔄 Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== LAPORAN HARIAN ==================== -->
+      <div id="reportSectionDaily" class="report-section active">
+        <!-- Filter Tanggal Harian -->
+        <div class="report-filter-bar">
+          <div class="filter-left">
+            <label for="inputReportDailyDate" class="filter-label">PILIH TANGGAL:</label>
+            <input type="date" id="inputReportDailyDate" class="input-control report-date-picker">
+            <span class="filter-status-pill" id="dailyReportDateLabel">Hari Ini (WITA)</span>
+          </div>
+        </div>
+
+        <!-- 4 KPI Card Harian -->
+        <div class="report-kpi-grid">
+          <div class="report-kpi-card">
+            <span class="kpi-micro-title">TOTAL ANTREAN</span>
+            <div class="kpi-huge-number text-slate" id="kpiDailyTotal">0</div>
+            <span class="kpi-micro-sub">Pesan terjadwal</span>
+          </div>
+          <div class="report-kpi-card kpi-card-success">
+            <div class="kpi-top-row">
+              <span class="kpi-micro-title">BERHASIL TERKIRIM</span>
+              <span class="kpi-percent-badge badge-green" id="kpiDailySuccessRate">100%</span>
+            </div>
+            <div class="kpi-huge-number text-green" id="kpiDailySent">0</div>
+            <span class="kpi-micro-sub text-green" id="kpiDailySentSub">Pelanggan menerima pesan</span>
+          </div>
+          <div class="report-kpi-card kpi-card-danger">
+            <div class="kpi-top-row">
+              <span class="kpi-micro-title">GAGAL / KENDALA</span>
+              <span class="kpi-percent-badge badge-red" id="kpiDailyFailedRate">0%</span>
+            </div>
+            <div class="kpi-huge-number text-red" id="kpiDailyFailed">0</div>
+            <span class="kpi-micro-sub text-red" id="kpiDailyFailedSub">Perlu perbaikan data</span>
+          </div>
+          <div class="report-kpi-card kpi-card-info">
+            <span class="kpi-micro-title">TEMBUSAN STAFF</span>
+            <div class="kpi-huge-number text-blue" id="kpiDailyStaff">0</div>
+            <span class="kpi-micro-sub text-blue">Sales &amp; Service Advisor</span>
+          </div>
+        </div>
+
+        <!-- Layout 2 Kolom: Grafik Kategori Harian & Tabel Reason -->
+        <div class="report-grid-two-col">
+          <!-- Grafik Kategori Harian -->
+          <div class="settings-card report-chart-card">
+            <div class="card-badge-header">
+              <h3>📊 Grafik Kategori Hari Ini</h3>
+            </div>
+            <p class="card-help">Perbandingan jumlah pengingat yang diproses berdasarkan 4 kategori:</p>
+            <div class="category-progress-list" id="dailyCategoryBars">
+              <!-- Rendered dynamically -->
+            </div>
+            <div class="chart-footer-summary">
+              <div>
+                <span class="micro-label">Terkirim</span>
+                <strong class="micro-val text-green" id="dailyChartFooterSent">0 Pesan</strong>
+              </div>
+              <div class="divider-vertical"></div>
+              <div>
+                <span class="micro-label">Gagal</span>
+                <strong class="micro-val text-red" id="dailyChartFooterFailed">0 Pesan</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rincian Pesan & Reason / Keterangan Kendala -->
+          <div class="settings-card report-table-card">
+            <div class="card-badge-header">
+              <h3>📋 Rincian Pesan &amp; Reason (Alasan Kendala)</h3>
+              <span class="badge-mini-danger hidden" id="dailyAttentionBadge">0 Kendala</span>
+            </div>
+            <div class="table-responsive">
+              <table class="report-data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 75px;">Waktu</th>
+                    <th>Pelanggan &amp; Unit</th>
+                    <th style="width: 90px;">Kategori</th>
+                    <th style="width: 85px; text-align: center;">Status</th>
+                    <th>Reason / Keterangan Masalah</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyReportTableBody">
+                  <!-- Populated by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== LAPORAN MINGGUAN ==================== -->
+      <div id="reportSectionWeekly" class="report-section hidden">
+        <div class="settings-card mb-16">
+          <div class="card-badge-header">
+            <div>
+              <h3>📊 Grafik Tren 7 Hari Terakhir (Senin – Minggu)</h3>
+              <p class="card-help" style="margin-top:2px;">Perbandingan pengiriman berhasil (batang hijau) dan gagal (batang merah) setiap harinya.</p>
+            </div>
+            <div class="weekly-stat-badge" id="weeklyTotalSummaryBadge">Total Minggu Ini: 0 Pesan</div>
+          </div>
+
+          <!-- VISUAL BAR CHART 7 HARI -->
+          <div class="weekly-chart-canvas" id="weeklyBarsContainer">
+            <!-- Rendered dynamically with 7 day bars -->
+          </div>
+
+          <!-- Chart Legend -->
+          <div class="chart-legend-row">
+            <span class="legend-item"><span class="legend-dot bg-green"></span> Berhasil Terkirim (<strong id="weeklyLegendSent">0</strong>)</span>
+            <span class="legend-item"><span class="legend-dot bg-red"></span> Gagal / Kendala (<strong id="weeklyLegendFailed">0</strong>)</span>
+          </div>
+        </div>
+
+        <!-- Top Failure Reasons Mingguan -->
+        <div class="settings-card">
+          <div class="card-badge-header">
+            <h3>⚠️ Top Penyebab Pesan Tidak Terkirim Minggu Ini</h3>
+          </div>
+          <div class="top-reasons-grid" id="weeklyTopReasonsContainer">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== LAPORAN BULANAN ==================== -->
+      <div id="reportSectionMonthly" class="report-section hidden">
+        <div class="settings-card">
+          <div class="card-badge-header">
+            <div>
+              <h3 id="monthlyReportTitle">📈 Laporan Akumulasi Bulanan</h3>
+              <p class="card-help" style="margin-top:2px;">Rekapitulasi total efisiensi dan distribusi kategori pengingat otomatis Agung Toyota Gianyar.</p>
+            </div>
+            <div class="report-month-selector">
+              <div class="report-select-group">
+                <label for="inputReportMonthPicker" style="font-size: 12.5px; font-weight: 700; color: var(--slate-700);">📅 Pilih Kalender:</label>
+                <input type="month" id="inputReportMonthPicker" class="input-control" style="width: auto; padding: 6px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;">
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btnReportThisMonth" style="font-size: 11.5px; padding: 6px 12px;" title="Kembali ke Bulan & Tahun Berjalan">
+                📅 Bulan Ini
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Card Bulanan -->
+          <div class="report-kpi-grid mb-16">
+            <div class="report-kpi-card">
+              <span class="kpi-micro-title">TOTAL BULAN INI</span>
+              <div class="kpi-huge-number text-slate" id="kpiMonthlyTotal">0</div>
+              <span class="kpi-micro-sub">Reminder dieksekusi</span>
+            </div>
+            <div class="report-kpi-card kpi-card-success">
+              <span class="kpi-micro-title">SUKSES TERKIRIM</span>
+              <div class="kpi-huge-number text-green" id="kpiMonthlySent">0</div>
+              <span class="kpi-micro-sub text-green" id="kpiMonthlySentRate">Tingkat keberhasilan: 100%</span>
+            </div>
+            <div class="report-kpi-card kpi-card-danger">
+              <span class="kpi-micro-title">GAGAL / KENDALA</span>
+              <div class="kpi-huge-number text-red" id="kpiMonthlyFailed">0</div>
+              <span class="kpi-micro-sub text-red" id="kpiMonthlyFailedRate">0% dari total</span>
+            </div>
+            <div class="report-kpi-card kpi-card-info">
+              <span class="kpi-micro-title">ESTIMASI UNIT SERVICE MASUK</span>
+              <div class="kpi-huge-number text-blue" id="kpiMonthlyServiceUnits">0</div>
+              <span class="kpi-micro-sub text-blue">Dari pengingat H-5</span>
+            </div>
+          </div>
+
+          <!-- Distribusi Kategori Bulanan -->
+          <div class="monthly-category-box">
+            <h4 style="margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--slate-700);">
+              Distribusi Pengingat Berdasarkan 4 Kategori Utama:
+            </h4>
+            <div class="category-progress-list" id="monthlyCategoryBars">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARSIP LENGKAP SEMUA LOG MENTAH (ACCORDION / DETAIL) -->
+      <details class="raw-logs-details mt-16">
+        <summary class="raw-logs-summary">
+          <span>📜 Tampilkan Arsip Riwayat Seluruh Log Pengiriman Mentah</span>
+          <span class="summary-arrow">▼</span>
+        </summary>
+        <div id="logsContainer" class="logs-list mt-12">
+          <!-- Populated by app.js -->
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- FOOTER BRANDING -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>AGUNG TOYOTA GIANYAR</strong> — Sistem Pengingat Ulang Tahun, Samsat, Asuransi &amp; Next Service Otomatis
+      </div>
+      <div class="footer-credit">
+        Crafted with precision • <span class="credit-highlight">Design by MDP</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: UPLOAD EXCEL (.XLSX) -->
+  <dialog id="dialogUploadExcel" closedby="any" aria-labelledby="titleUploadExcel" class="app-dialog">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3 id="titleUploadExcel">📤 Upload File Excel Pelanggan (.xlsx)</h3>
+        <button type="button" class="btn-close-dialog" data-close-dialog="dialogUploadExcel" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formUploadExcel" action="/api/remind/excel/upload" method="POST">
+        <fieldset class="form-fieldset">
+          <legend>Pilih File Excel &amp; Mode Import</legend>
+          <div class="upload-dropzone" id="excelDropzone">
+            <input type="file" id="inputExcelFile" name="excelFile" accept=".xlsx,.xls,.csv" class="visually-hidden" required>
+            <label for="inputExcelFile" class="dropzone-label">
+              <span class="dropzone-icon">📊</span>
+              <strong id="selectedFileName">Klik di sini untuk memilih file Excel (.xlsx)</strong>
+              <span>Pastikan terdapat kolom: Nama Pelanggan, No. WA Pelanggan, Email Pelanggan, Tipe Mobil, No. Polisi, Tgl Ulang Tahun, Tgl Habis Samsat, Tgl Expired Asuransi, Tgl Next Service, beserta data Sales &amp; SA.</span>
+            </label>
+          </div>
+
+          <div class="form-group mt-16">
+            <label for="selectUploadMode">Mode Penyimpanan Data:</label>
+            <select id="selectUploadMode" name="mode" class="input-control">
+              <option value="replace">Ganti seluruh daftar pelanggan dengan isi Excel baru ini</option>
+              <option value="append">Tambahkan ke daftar pelanggan yang sudah ada</option>
+            </select>
+          </div>
+
+          <div class="dialog-footer">
+            <a href="/api/remind/excel/template" class="btn btn-outline">📥 Unduh Contoh Template Excel</a>
+            <button type="submit" class="btn btn-primary">✅ Proses &amp; Simpan File Excel</button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2: ADD / EDIT CUSTOMER -->
+  <dialog id="dialogCustomerForm" closedby="any" aria-labelledby="titleCustomerModal" class="app-dialog dialog-lg">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3 id="titleCustomerModal">➕ Tambah / Edit Data Pelanggan</h3>
+        <button type="button" class="btn-close-dialog" data-close-dialog="dialogCustomerForm" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formCustomerData" action="/api/remind/customers" method="POST">
+        <input type="hidden" id="custId" name="id">
+        <fieldset class="form-fieldset">
+          <legend>Data Pelanggan &amp; Kendaraan</legend>
+          <div class="three-col-grid">
+            <div class="form-group">
+              <label for="custNama">Nama Pelanggan *</label>
+              <input type="text" id="custNama" name="namaPelanggan" class="input-control" autocomplete="name" required placeholder="Contoh: I Wayan Sudarma">
+            </div>
+            <div class="form-group">
+              <label for="custWa">No. WhatsApp Pelanggan *</label>
+              <input type="tel" id="custWa" name="waPelanggan" class="input-control" required placeholder="081236xxxxxx / 62812xxx">
+            </div>
+            <div class="form-group">
+              <label for="custEmail">Email Pelanggan</label>
+              <input type="email" id="custEmail" name="emailPelanggan" class="input-control" placeholder="pelanggan@email.com">
+            </div>
+          </div>
+
+          <div class="two-col-grid mt-12">
+            <div class="form-group">
+              <label for="custMobil">Tipe Mobil Toyota *</label>
+              <input type="text" id="custMobil" name="tipeMobil" class="input-control" required placeholder="Contoh: Toyota Innova Zenix Hybrid">
+            </div>
+            <div class="form-group">
+              <label for="custNopol">Nomor Polisi (Plat) *</label>
+              <input type="text" id="custNopol" name="noPolisi" class="input-control" required placeholder="Contoh: DK 1288 KA">
+            </div>
+          </div>
+
+          <div class="four-col-grid mt-12">
+            <div class="form-group">
+              <label for="custUltah">🎂 Tgl Ulang Tahun (Hari H)</label>
+              <input type="date" id="custUltah" name="tglUlangTahun" class="input-control">
+            </div>
+            <div class="form-group">
+              <label for="custSamsat">🚗 Tgl Habis Samsat (H-3)</label>
+              <input type="date" id="custSamsat" name="tglSamsat" class="input-control">
+            </div>
+            <div class="form-group">
+              <label for="custAsuransi">🛡️ Expired Asuransi (H-3)</label>
+              <input type="date" id="custAsuransi" name="tglAsuransi" class="input-control">
+            </div>
+            <div class="form-group">
+              <label for="custService">🔧 Tgl Next Service (H-5)</label>
+              <input type="date" id="custService" name="tglService" class="input-control">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-fieldset mt-16">
+          <legend>Data PIC Sales &amp; Service Advisor (SA) — Penerima Notifikasi Follow-Up</legend>
+          <div class="three-col-grid">
+            <div class="form-group">
+              <label for="custNamaSales">👨‍💼 Nama Sales</label>
+              <input type="text" id="custNamaSales" name="namaSales" class="input-control" placeholder="Nama Sales">
+            </div>
+            <div class="form-group">
+              <label for="custWaSales">No. WA Sales</label>
+              <input type="tel" id="custWaSales" name="waSales" class="input-control" placeholder="081338xxxxxx">
+            </div>
+            <div class="form-group">
+              <label for="custEmailSales">Email Sales</label>
+              <input type="email" id="custEmailSales" name="emailSales" class="input-control" placeholder="sales@agungtoyota.com">
+            </div>
+          </div>
+
+          <div class="three-col-grid mt-12">
+            <div class="form-group">
+              <label for="custNamaSA">🔧 Nama Service Advisor (SA)</label>
+              <input type="text" id="custNamaSA" name="namaSA" class="input-control" placeholder="Nama SA">
+            </div>
+            <div class="form-group">
+              <label for="custWaSA">No. WA SA</label>
+              <input type="tel" id="custWaSA" name="waSA" class="input-control" placeholder="081999xxxxxx">
+            </div>
+            <div class="form-group">
+              <label for="custEmailSA">Email SA</label>
+              <input type="email" id="custEmailSA" name="emailSA" class="input-control" placeholder="sa@agungtoyota.com">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="dialog-footer">
+          <button type="button" class="btn btn-outline" data-close-dialog="dialogCustomerForm">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan ke Excel</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: PREVIEW PESAN PELANGGAN + SALES + SA -->
+  <dialog id="dialogPreviewMessage" closedby="any" aria-labelledby="titlePreviewModal" class="app-dialog dialog-xl">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3 id="titlePreviewModal">👁️ Preview Pesan WA &amp; Email (Pelanggan, Sales &amp; SA)</h3>
+        <button type="button" class="btn-close-dialog" data-close-dialog="dialogPreviewMessage" aria-label="Tutup">✕</button>
+      </div>
+      <div id="previewModalBody" class="preview-modal-body">
+        <!-- Populated by app.js -->
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-outline" data-close-dialog="dialogPreviewMessage">Tutup</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmSendFromPreview">🚀 Kirim Otomatis Sekarang (WA &amp; Email)</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: MENU DATABASE & SINKRONISASI (TOMBOL GARIS 3 ☰) -->
+  <dialog id="dialogDatabaseMenu" closedby="any" aria-labelledby="titleDatabaseMenu" class="app-dialog dialog-lg">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3 id="titleDatabaseMenu">☰ Menu Pengaturan Database &amp; Sinkronisasi File</h3>
+        <button type="button" class="btn-close-dialog" data-close-dialog="dialogDatabaseMenu" aria-label="Tutup">✕</button>
+      </div>
+      <div class="dialog-body-scroll" style="display: flex; flex-direction: column; gap: 18px; max-height: 72vh; overflow-y: auto; padding: 4px 2px;">
+        <!-- 1. GOOGLE SPREADSHEET 2-WAY DATABASE INTEGRATION (ACCU CARE PATTERN) -->
+        <div class="gsheet-panel">
+          <div class="gsheet-panel-header">
+            <div class="gsheet-badge-title">
+              <span class="gsheet-logo-icon">📊</span>
+              <div>
+                <h3>Database Utama: Google Spreadsheet (Sinkronisasi 2-Arah)</h3>
+                <p class="gsheet-desc">
+                  Solusi permanen (sama seperti Accu Care). Data tersimpan abadi di Google Sheets Anda, aman dari reset Vercel dan bisa diedit langsung di spreadsheet!
+                </p>
+              </div>
+            </div>
+            <div class="gsheet-status-wrap">
+              <span id="gsheetStatusPill" class="gsheet-pill disconnected">⚪ Belum Terhubung (Penyimpanan Lokal / Excel)</span>
+            </div>
+          </div>
+
+          <div class="gsheet-content-body">
+            <form id="formSaveGoogleSheetUrl" class="gsheet-url-form">
+              <div class="gsheet-input-group">
+                <label for="inputGoogleSheetApiUrl"><strong>URL Web App Google Apps Script (/exec):</strong></label>
+                <div class="gsheet-input-wrapper">
+                  <input type="url" id="inputGoogleSheetApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="input-control" autocomplete="off">
+                  <button type="submit" class="btn btn-primary" id="btnSaveGSheetUrl">💾 Simpan &amp; Hubungkan</button>
+                </div>
+                <small class="text-muted" style="display:block;margin-top:4px;font-size:12px;color:var(--slate-500);">
+                  💡 Pasang skrip Apps Script sekali di Google Spreadsheet Anda, lalu tempel URL Web App-nya di sini.
+                </small>
+              </div>
+            </form>
+
+            <div class="gsheet-actions-bar">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnPullFromGSheet">
+                🔄 Tarik Data dari Spreadsheet (Pull)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnPushToGSheet">
+                ☁️ Unggah Semua Data ke Spreadsheet (Push Backup)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnOpenGoogleScriptModal">
+                📋 Panduan Setup &amp; Kode Script (1-Klik)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. KELOLA DATA PELANGGAN VIA FILE EXCEL (.xlsx) -->
+        <div class="excel-Control-banner" style="margin-bottom: 0;">
+          <div class="excel-banner-left">
+            <h2>Kelola Data Pelanggan via File Excel (.xlsx)</h2>
+            <p>Unduh template resmi, isi di Excel sesuai urutan kolom, lalu upload kembali ke aplikasi.</p>
+          </div>
+          <div class="excel-banner-actions">
+            <a href="/api/remind/excel/template" class="btn btn-outline btn-sm">📥 Download Template Excel (.xlsx)</a>
+            <a href="/api/remind/excel/download" class="btn btn-secondary btn-sm">💾 Export Data Excel Saat Ini</a>
+            <button type="button" class="btn btn-primary btn-sm" id="btnOpenExcelModal">📤 Upload File Excel (.xlsx)</button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-outline" data-close-dialog="dialogDatabaseMenu">Tutup Menu</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 5: PANDUAN & KODE GOOGLE APPS SCRIPT -->
+  <dialog id="dialogGoogleScript" closedby="any" aria-labelledby="titleGoogleScriptModal" class="app-dialog dialog-xl">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3 id="titleGoogleScriptModal">📋 Panduan Setup Integrasi Google Spreadsheet (2-Arah)</h3>
+        <button type="button" class="btn-close-dialog" data-close-dialog="dialogGoogleScript" aria-label="Tutup">✕</button>
+      </div>
+      <div class="script-modal-body">
+        <div class="script-instructions-steps">
+          <h4>🚀 Cara Pasang dalam 3 Menit (Sama persis seperti Accu Care):</h4>
+          <ol>
+            <li>Buka <strong>Google Spreadsheet baru</strong> di Google Drive Anda (beri nama misal: <em>Database Agung Toyota Gianyar</em>).</li>
+            <li>Klik menu atas: <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
+            <li>Hapus semua teks yang ada di editor Apps Script, lalu <strong>salin seluruh kode di bawah</strong> dan tempel di sana.</li>
+            <li>Klik ikon <strong>💾 Simpan (Save)</strong> (Ctrl+S).</li>
+            <li>Klik tombol biru <strong>Terapkan (Deploy) &rarr; Penerapan baru (New deployment)</strong> di kanan atas:
+              <ul>
+                <li>Klik ikon roda gigi di samping "Pilih jenis" &rarr; pilih <strong>Aplikasi Web (Web app)</strong>.</li>
+                <li>Deskripsi: <code>Agung Toyota API</code></li>
+                <li>Jalankan sebagai (Execute as): <strong>Saya (email Anda)</strong></li>
+                <li>Yang memiliki akses (Who has access): <strong>Siapa saja (Anyone)</strong> <em>(PENTING agar web app dapat membaca &amp; menulis data)</em></li>
+              </ul>
+            </li>
+            <li>Klik <strong>Terapkan (Deploy)</strong>, klik <strong>Berikan Akses (Authorize access)</strong> dengan akun Google Anda, lalu salin <strong>URL Aplikasi Web (yang berakhiran <code>/exec</code>)</strong>.</li>
+            <li>Kembali ke aplikasi ini, tempelkan URL tersebut ke kolom <strong>URL Web App Google Apps Script</strong> lalu klik <strong>"💾 Simpan &amp; Hubungkan"</strong>. Selesai! Data Anda langsung tersambung 2-arah.</li>
+          </ol>
+        </div>
+
+        <div class="script-code-container">
+          <div class="script-code-header">
+            <span><strong>Kode Google Apps Script (google-apps-script.gs)</strong></span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnCopyGoogleScript">📋 Salin Seluruh Kode</button>
+          </div>
+          <textarea id="googleAppsScriptCodeArea" class="script-textarea" readonly rows="16"></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-outline" data-close-dialog="dialogGoogleScript">Tutup</button>
+        <button type="button" class="btn btn-primary" id="btnCopyGoogleScript2">📋 Salin Kode &amp; Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 6: TES KIRIM WA & GMAIL (UJI COBA MANDIRI) -->
+  <dialog id="dialogTestSend" closedby="any" aria-labelledby="titleTestSendModal" class="app-dialog dialog-md">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h3 id="titleTestSendModal">⚡ Uji Coba Pengiriman WA &amp; Gmail</h3>
+        <button type="button" class="btn-close-dialog" data-close-dialog="dialogTestSend" aria-label="Tutup">✕</button>
+      </div>
+      <form id="formModalQuickTestWa" action="/api/remind/wa/test-direct" method="POST">
+        <div style="padding: 16px 20px;">
+          <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--slate-600); line-height: 1.5;">
+            Gunakan menu ini untuk menguji pengiriman pesan WhatsApp resmi dan Email Gmail sebelum sistem mengirim otomatis ke data pelanggan Anda.
+          </p>
+
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label for="modalInputQuickTestPhone" style="font-weight: 700; color: #0f172a; display: block; margin-bottom: 6px;">
+              📱 Nomor WhatsApp Tujuan:
+            </label>
+            <input type="tel" id="modalInputQuickTestPhone" name="phone" class="input-control" placeholder="Contoh: 082237563999 atau 6281805411412" style="font-size: 14px; padding: 10px 12px; width: 100%;">
+            <small class="field-hint" style="color: var(--slate-600); font-size: 11.5px; margin-top: 4px; display: block;">
+              Ketik nomor HP yang terpasang WhatsApp aktif untuk menerima tes pesan otomatis.
+            </small>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="modalInputQuickTestEmail" style="font-weight: 700; color: #0f172a; display: block; margin-bottom: 6px;">
+              ✉️ Alamat Email Gmail Tujuan:
+            </label>
+            <input type="email" id="modalInputQuickTestEmail" name="email" class="input-control" placeholder="Contoh: namaanda@gmail.com" style="font-size: 14px; padding: 10px 12px; width: 100%;">
+            <small class="field-hint" style="color: var(--slate-600); font-size: 11.5px; margin-top: 4px; display: block;">
+              Ketik alamat email Anda untuk menerima tes kartu email resmi Agung Toyota Gianyar.
+            </small>
+          </div>
+
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 8px; font-size: 12px; color: #1e40af; line-height: 1.4;">
+            💡 <strong>Info:</strong> Anda dapat mengisi No. WA saja, Email saja, atau keduanya sekaligus untuk diuji bersamaan.
+          </div>
+        </div>
+
+        <div class="dialog-footer" style="display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc;">
+          <button type="button" class="btn btn-outline" data-close-dialog="dialogTestSend">Tutup</button>
+          <button type="submit" class="btn btn-wa" style="font-weight: 700; padding: 8px 18px;">⚡ Kirim Tes Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js?v=20261030_scheduledtomorrow"></script>
+</body>
+</html>

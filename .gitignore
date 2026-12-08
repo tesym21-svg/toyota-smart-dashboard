@@ -2,5 +2,7 @@ node_modules
 .DS_Store
 *.log
 .vercel
-
-.vercel
+remind/data/wa_auth/
+remind/data/baileys_auth/
+remind/data/config.json
+remind/data/logs.json

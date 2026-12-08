@@ -38,6 +38,15 @@ let partPredictiveCacheJson = null;
 let partPredictiveCacheGzip = null;
 let partPredictiveInFlight = null;
 
+// Lazy-loader for AT GYR REMIND sub-app (zero startup cost until opened)
+let _remindAppInstance = null;
+function getRemindApp() {
+  if (!_remindAppInstance) {
+    _remindAppInstance = require('./remind/remindApp');
+  }
+  return _remindAppInstance;
+}
+
 async function fetchPartPredictiveData(forceRefresh = false) {
   const now = Date.now();
   if (!forceRefresh && partPredictiveCache && (now - partPredictiveCacheAt) < PART_PREDICTIVE_CACHE_TTL_MS) {
@@ -1505,8 +1514,30 @@ const handleRequest = async (req, res) => {
     return;
   }
 
+  // AT GYR REMIND Sub-App API proxy (/api/remind/* -> /api/*)
+  if (pathname === '/api/remind' || pathname.startsWith('/api/remind/')) {
+    try {
+      const remindApp = getRemindApp();
+      req.url = req.url.replace(/^\/api\/remind/, '/api');
+      return remindApp(req, res);
+    } catch (err) {
+      console.error('[AT GYR REMIND] Route error:', err);
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+      return;
+    }
+  }
+
+  // Redirect /remind -> /remind/ so relative assets resolve properly
+  if (pathname === '/remind') {
+    res.writeHead(302, { Location: '/remind/' });
+    res.end();
+    return;
+  }
+
   // Serve static files
-  let filePath = path.join(PUBLIC_DIR, pathname === '/' ? 'index.html' : pathname);
+  let relPath = pathname === '/' ? 'index.html' : (pathname === '/remind/' ? 'remind/index.html' : pathname);
+  let filePath = path.join(PUBLIC_DIR, relPath);
   const ext = path.extname(filePath).toLowerCase();
   const contentType = mimeTypes[ext] || 'application/octet-stream';
 

@@ -3,6 +3,10 @@
   "functions": {
     "api/part-predictive.js": {
       "maxDuration": 60
+    },
+    "api/remind/[...slug].js": {
+      "maxDuration": 60,
+      "includeFiles": "remind/data/**"
     }
   }
 }
