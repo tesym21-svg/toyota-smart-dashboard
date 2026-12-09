@@ -15567,7 +15567,7 @@ function reloadAccuCareFrame() {
 // TAB: SBE OIL FUNNELING (LAZY-LOADED + MONTHLY SPREADSHEET & WEBHOOK UPDATER)
 // ============================================================================
 const SBE_DEFAULT_BASE_URL = 'https://sbe-oil-funneling-app-xb1l.vercel.app';
-const SBE_DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1WLIefjzJjN7twi6yPQEHXfMadBBaccXvvvTRUQJ4Vyk/edit?usp=sharing';
+const SBE_DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1pzU88mCqSm2Qk-N6YolO7vrRDJ6bmaWsxGg_RaNZwVQ/edit?usp=sharing';
 const SBE_DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby7_8pSV2OV6CyyACQCEZMYRm5bn__eVNPmq7NJbDpq2qxF7pIOua7N3Kqc6lD3os-4eQ/exec';
 const SBE_LEGACY_WEBHOOK_ID = 'AKfycbzHNyxp7tyw0QyWJIQzkgNxyD1PgxXg2xXXs5lSMydx5RSvxc0v5DLBSOWMBDs79DZFSw';
 let _sbeOilFunnelingLoaded = false;
