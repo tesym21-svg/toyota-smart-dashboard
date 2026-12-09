@@ -48,14 +48,15 @@ function cleanNopol(nopol) {
     .replace(/([0-9]+)([A-Z]+)/g, '$1-$2');
 }
 
-// Lock timezone strictly to WITA (GMT+8 / Asia/Makassar)
-function getWitaTimestamp() {
-  const d = new Date();
+// Format any Date or epoch ms strictly in WITA (GMT+8) as unambiguous YYYY-MM-DD HH:mm:ss
+function formatEpochToWita(epochOrDate = Date.now()) {
+  const d = epochOrDate instanceof Date ? epochOrDate : new Date(Number(epochOrDate));
+  if (isNaN(d.getTime())) return '';
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Makassar',
     year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -65,7 +66,32 @@ function getWitaTimestamp() {
     acc[part.type] = part.value;
     return acc;
   }, {});
-  return `${parts.month}/${parts.day}/${parts.year} ${parts.hour}:${parts.minute}:${parts.second}`;
+  const hh = parts.hour === '24' ? '00' : parts.hour;
+  return `${parts.year}-${parts.month}-${parts.day} ${hh}:${parts.minute}:${parts.second}`;
+}
+
+// Lock timezone strictly to WITA (GMT+8 / Asia/Makassar) in ISO-safe YYYY-MM-DD HH:mm:ss
+function getWitaTimestamp() {
+  return formatEpochToWita(Date.now());
+}
+
+// Heal Nov/Dec rows whose MM/DD/YYYY string was day/month-swapped by Indonesian-locale Google Sheets
+function healRecordTimestamp(record) {
+  if (!record) return record;
+  const ts = String(record.timestamp || record.time || '').trim();
+  const idNum = Number(record.id);
+  if (idNum >= 1793462400000 && idNum <= 2100000000000 && (ts.includes('GMT') || ts.includes('Waktu Indonesia') || !ts)) {
+    return { ...record, timestamp: formatEpochToWita(idNum) };
+  }
+  return record;
+}
+
+function getAccuRecordKey(r) {
+  const idNum = Number(r && r.id);
+  if (idNum >= 1793462400000 && idNum <= 2100000000000) {
+    return `id:${idNum}`;
+  }
+  return `${cleanNopol(r.nopol)}|${String(r.timestamp || r.time || '').trim()}`;
 }
 
 // Robust date parser to YYYY-MM-DD for date-range filtering
@@ -221,102 +247,82 @@ const GOOGLE_SHEET_API = 'https://script.google.com/macros/s/AKfycbyyxz8AztYgV09
 const CLOUD_BIN_BASE = `https://bytebin.lucko.me`;
 
 const cloudCache = {
-  wip: { data: Array.isArray(bundledWip) ? bundledWip : [], ts: 0, fetching: false },
-  fir: { data: Array.isArray(bundledFir) ? bundledFir : [], ts: 0, fetching: false },
+  wip: { data: null, ts: 0, fetching: false },
+  fir: { data: null, ts: 0, fetching: false },
   accu_rt: { data: null, ts: 0, fetching: false },
-  options: { data: defaultOptions, ts: 0, fetching: false }
+  options: { data: null, ts: 0, fetching: false }
 };
 
-// Background asynchronous synchronization: NEVER blocks HTTP response
-function triggerBackgroundSync(collection) {
-  if (!cloudCache[collection]) return;
-  if (cloudCache[collection].fetching) return;
-  // Limit background sync to at most once every 30 seconds
-  if (cloudCache[collection].ts > 0 && Date.now() - cloudCache[collection].ts < 30000) return;
+const CLOUD_CACHE_TTL_MS = 15000; // 15 detik fresh cache setelah live fetch berhasil
 
-  cloudCache[collection].fetching = true;
-  const actionName = collection === 'accu_rt' ? 'accu' : collection;
-
+async function fetchGoogleSheetJson(url, options = {}, timeoutMs = 12000) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 7000);
-
-  fetch(`${GOOGLE_SHEET_API}?action=${actionName}&t=${Date.now()}`, { signal: controller.signal })
-    .then(res => res.json())
-    .then(json => {
-      clearTimeout(timeoutId);
-      if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
-        if (collection === 'wip') {
-          const clean = deduplicateWipArray(json.data);
-          cloudCache.wip.data = clean;
-          inMemoryWipRecords = clean;
-        } else if (collection === 'fir') {
-          const clean = deduplicateFirArray(json.data);
-          cloudCache.fir.data = clean;
-          inMemoryFirRecords = clean;
-        } else if (collection === 'accu_rt') {
-          cloudCache.accu_rt.data = json.data;
-        }
-        cloudCache[collection].ts = Date.now();
-      }
-    })
-    .catch(() => {
-      clearTimeout(timeoutId);
-    })
-    .finally(() => {
-      cloudCache[collection].fetching = false;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      cache: 'no-store',
+      ...options,
+      signal: controller.signal
     });
+    clearTimeout(timeoutId);
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (!text || text.trim().startsWith('<')) return null;
+    return JSON.parse(text);
+  } catch (err) {
+    clearTimeout(timeoutId);
+    console.warn('[AccuCare Sheet Sync]', err.message);
+    return null;
+  }
 }
 
 async function cloudSave(collection, data) {
   cloudCache[collection] = { data, ts: Date.now(), fetching: false };
   try {
     if (collection === 'wip' && Array.isArray(data)) {
-      fetch(GOOGLE_SHEET_API, {
+      await fetchGoogleSheetJson(GOOGLE_SHEET_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'sync_wip', items: data })
-      }).catch(() => {});
+      }, 12000);
       return;
     }
 
     if (collection === 'fir' && Array.isArray(data)) {
-      fetch(GOOGLE_SHEET_API, {
+      await fetchGoogleSheetJson(GOOGLE_SHEET_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'sync_fir', items: data })
-      }).catch(() => {});
+      }, 12000);
       return;
     }
 
-    const jsonStr = JSON.stringify(data);
-    fetch(`${CLOUD_BIN_BASE}/post`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: jsonStr
-    }).catch(() => {});
+    if (collection === 'options') {
+      const jsonStr = JSON.stringify(data);
+      await fetch(`${CLOUD_BIN_BASE}/post`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: jsonStr
+      }).catch(() => {});
+    }
   } catch (err) {}
 }
 
-async function cloudLoad(collection) {
-  if (cloudCache[collection]?.data) {
-    triggerBackgroundSync(collection);
-    return cloudCache[collection].data;
+async function cloudLoad(collection, forceLive = false) {
+  const entry = cloudCache[collection];
+  if (!forceLive && entry?.data && entry.ts > 0 && (Date.now() - entry.ts < CLOUD_CACHE_TTL_MS)) {
+    return entry.data;
   }
-  // If cache is empty, fetch live data with a fast timeout
-  try {
-    const actionName = collection === 'accu_rt' ? 'accu' : collection;
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(`${GOOGLE_SHEET_API}?action=${actionName}&t=${Date.now()}`, { signal: controller.signal });
-    clearTimeout(timeoutId);
-    if (res.ok) {
-      const json = await res.json();
-      if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
-        cloudCache[collection] = { data: json.data, ts: Date.now(), fetching: false };
-        return json.data;
-      }
-    }
-  } catch (e) {}
+  const actionName = collection === 'accu_rt' ? 'accu' : collection;
+  const json = await fetchGoogleSheetJson(`${GOOGLE_SHEET_API}?action=${actionName}&t=${Date.now()}`, {}, 12000);
+  if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
+    cloudCache[collection] = { data: json.data, ts: Date.now(), fetching: false };
+    return json.data;
+  }
+  if (entry?.data) return entry.data;
+  if (collection === 'wip' && Array.isArray(bundledWip)) return bundledWip;
+  if (collection === 'fir' && Array.isArray(bundledFir)) return bundledFir;
   return null;
 }
 
@@ -367,24 +373,32 @@ let inMemoryRuntimeRecords = [];
 // Parse date strings to millisecond timestamps for newest-first sorting
 function parseRecordTimestamp(str) {
   if (!str) return 0;
-  const m = String(str).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?/);
-  if (m) {
-    const month = parseInt(m[1], 10) - 1;
-    const day = parseInt(m[2], 10);
-    const year = parseInt(m[3], 10);
-    const hour = parseInt(m[4] || '0', 10);
-    const minute = parseInt(m[5] || '0', 10);
-    const second = parseInt(m[6] || '0', 10);
-    return new Date(year, month, day, hour, minute, second).getTime();
+  const s = String(str).trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (iso) {
+    const h = (iso[4] || '00').padStart(2, '0');
+    const mi = (iso[5] || '00').padStart(2, '0');
+    const sec = (iso[6] || '00').padStart(2, '0');
+    return new Date(`${iso[1]}-${iso[2]}-${iso[3]}T${h}:${mi}:${sec}+08:00`).getTime();
   }
-  const d = new Date(str);
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?/);
+  if (m) {
+    const month = m[1].padStart(2, '0');
+    const day = m[2].padStart(2, '0');
+    const year = m[3];
+    const hour = (m[4] || '00').padStart(2, '0');
+    const minute = (m[5] || '00').padStart(2, '0');
+    const second = (m[6] || '00').padStart(2, '0');
+    return new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}+08:00`).getTime();
+  }
+  const d = new Date(s);
   return !isNaN(d.getTime()) ? d.getTime() : 0;
 }
 
-async function getRecords() {
+async function getRecords(forceLive = false) {
   let runtimeRecords = [];
   try {
-    const cloudRt = await cloudLoad('accu_rt');
+    const cloudRt = await cloudLoad('accu_rt', forceLive);
     if (Array.isArray(cloudRt) && cloudRt.length > 0) {
       runtimeRecords = cloudRt;
       inMemoryRuntimeRecords = cloudRt;
@@ -397,18 +411,20 @@ async function getRecords() {
 
   const finalMap = new Map();
 
-  // 1. Masukkan data bundel historis (Bulan 6, 7, 8, dan data Oktober yang tersimpan)
-  bundledRecords.forEach(r => {
+  // 1. Masukkan data bundel historis (Bulan 6, 7, 8, dan data historis tersimpan)
+  bundledRecords.forEach(raw => {
+    const r = healRecordTimestamp(raw);
     if (r && r.nopol) {
-      const key = `${cleanNopol(r.nopol)}|${(r.timestamp || '').trim()}`;
+      const key = getAccuRecordKey(r);
       finalMap.set(key, { ...r, nopol: cleanNopol(r.nopol) });
     }
   });
 
   // 2. Masukkan data in-memory runtime (jangan menimpa photoUrl yang sudah ada dengan string kosong)
-  inMemoryRuntimeRecords.forEach(r => {
+  inMemoryRuntimeRecords.forEach(raw => {
+    const r = healRecordTimestamp(raw);
     if (r && r.nopol) {
-      const key = `${cleanNopol(r.nopol)}|${(r.timestamp || '').trim()}`;
+      const key = getAccuRecordKey(r);
       const existing = finalMap.get(key);
       const photoUrl = (r.photoUrl && r.photoUrl.trim()) || (existing && existing.photoUrl) || '';
       finalMap.set(key, {
@@ -420,10 +436,11 @@ async function getRecords() {
     }
   });
 
-  // 3. Masukkan data dari Google Spreadsheet (jangan menimpa photoUrl yang sudah ada jika sheet mengembalikan kosong)
-  runtimeRecords.forEach(r => {
+  // 3. Masukkan data live dari Google Spreadsheet (termasuk inputan terbaru hari ini)
+  runtimeRecords.forEach(raw => {
+    const r = healRecordTimestamp(raw);
     if (r && r.nopol) {
-      const key = `${cleanNopol(r.nopol)}|${(r.timestamp || '').trim()}`;
+      const key = getAccuRecordKey(r);
       const existing = finalMap.get(key);
       const photoUrl = (r.photoUrl && r.photoUrl.trim()) || (existing && existing.photoUrl) || '';
       finalMap.set(key, {
@@ -435,7 +452,7 @@ async function getRecords() {
     }
   });
 
-  // Urutkan strictly berdasarkan tanggal terbaru di paling atas (Bulan 10, Bulan 8, Bulan 7, Bulan 6)
+  // Urutkan strictly berdasarkan tanggal terbaru di paling atas
   const allRecords = Array.from(finalMap.values()).sort((a, b) => {
     const timeA = parseRecordTimestamp(a.timestamp || a.time);
     const timeB = parseRecordTimestamp(b.timestamp || b.time);
@@ -464,15 +481,15 @@ async function saveRuntimeRecords(newEntry) {
     fs.writeFileSync(RUNTIME_DB_FILE, JSON.stringify(runtimeRecords, null, 2));
   } catch (err) {}
 
-  try {
-    fetch(GOOGLE_SHEET_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'add_accu', item: newEntry })
-    }).catch(err => console.warn('Google Sheet add_accu warning:', err.message));
-  } catch(e) {}
+  // WAJIB await sebelum response selesai agar Vercel serverless tidak memutus POST ke Google Sheets!
+  const sheetRes = await fetchGoogleSheetJson(GOOGLE_SHEET_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'add_accu', item: newEntry })
+  }, 12000);
 
-  await cloudSave('accu_rt', runtimeRecords);
+  cloudCache.accu_rt = { data: runtimeRecords, ts: Date.now(), fetching: false };
+  return Boolean(sheetRes && (sheetRes.success || sheetRes.ok));
 }
 
 // WIP Records Handlers
@@ -564,7 +581,8 @@ app.get('/api/accu', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
-  const records = await getRecords();
+  const forceLive = req.query.force === '1' || req.query.force === 'true';
+  const records = await getRecords(forceLive);
   res.json({ success: true, count: records.length, data: records, branch: 'Agung Toyota Gianyar' });
 });
 
@@ -611,9 +629,9 @@ app.post('/api/accu', upload.single('photo'), async (req, res) => {
       photoUrl: photoUrl
     };
 
-    await saveRuntimeRecords(newEntry);
+    const sheetSynced = await saveRuntimeRecords(newEntry);
 
-    res.json({ success: true, message: 'Data berhasil disimpan!', data: newEntry });
+    res.json({ success: true, sheetSynced, message: sheetSynced ? 'Data berhasil disimpan ke Google Spreadsheet!' : 'Data tersimpan di server!', data: newEntry });
   } catch (error) {
     console.error('Error saving accu record:', error);
     res.status(500).json({ success: false, message: 'Gagal menyimpan data server' });

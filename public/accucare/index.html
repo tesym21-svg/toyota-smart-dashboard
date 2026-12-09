@@ -1428,14 +1428,15 @@
       setInterval(updateClock, 1000);
     }
 
-    // Client-side formatted timestamp locked strictly to WITA (GMT+8)
-    function getClientWitaTimestamp() {
-      const d = new Date();
+    // Client-side formatted timestamp locked strictly to WITA (GMT+8) as ISO-safe YYYY-MM-DD HH:mm:ss
+    function formatEpochToWita(epochOrDate = Date.now()) {
+      const d = epochOrDate instanceof Date ? epochOrDate : new Date(Number(epochOrDate));
+      if (isNaN(d.getTime())) return '';
       const formatter = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Makassar',
         year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -1445,7 +1446,52 @@
         acc[part.type] = part.value;
         return acc;
       }, {});
-      return `${parts.month}/${parts.day}/${parts.year} ${parts.hour}:${parts.minute}:${parts.second}`;
+      const hh = parts.hour === '24' ? '00' : parts.hour;
+      return `${parts.year}-${parts.month}-${parts.day} ${hh}:${parts.minute}:${parts.second}`;
+    }
+
+    function getClientWitaTimestamp() {
+      return formatEpochToWita(Date.now());
+    }
+
+    function healRecordTimestamp(record) {
+      if (!record) return record;
+      const ts = String(record.timestamp || record.time || '').trim();
+      const idNum = Number(record.id);
+      if (idNum >= 1793462400000 && idNum <= 2100000000000 && (ts.includes('GMT') || ts.includes('Waktu Indonesia') || !ts)) {
+        return { ...record, timestamp: formatEpochToWita(idNum) };
+      }
+      return record;
+    }
+
+    function getAccuRecordKey(r) {
+      const idNum = Number(r && r.id);
+      if (idNum >= 1793462400000 && idNum <= 2100000000000) return 'id:' + idNum;
+      return `${cleanNopol(r.nopol)}|${String(r.timestamp || r.time || '').trim()}`;
+    }
+
+    function parseRecordTimestamp(str) {
+      if (!str) return 0;
+      const s = String(str).trim();
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (iso) {
+        const h = (iso[4] || '00').padStart(2, '0');
+        const mi = (iso[5] || '00').padStart(2, '0');
+        const sec = (iso[6] || '00').padStart(2, '0');
+        return new Date(`${iso[1]}-${iso[2]}-${iso[3]}T${h}:${mi}:${sec}+08:00`).getTime();
+      }
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?/);
+      if (m) {
+        const month = m[1].padStart(2, '0');
+        const day = m[2].padStart(2, '0');
+        const year = m[3];
+        const hour = (m[4] || '00').padStart(2, '0');
+        const minute = (m[5] || '00').padStart(2, '0');
+        const second = (m[6] || '00').padStart(2, '0');
+        return new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}+08:00`).getTime();
+      }
+      const d = new Date(s);
+      return !isNaN(d.getTime()) ? d.getTime() : 0;
     }
 
     // Robust Date to YYYY-MM-DD converter
@@ -2368,10 +2414,10 @@
     }
 
     async function loadRecords(force = false) {
-      // Auto-purge stale cache if version is older than v_nov_609
-      if (localStorage.getItem('accucare_version') !== 'v_nov_609') {
+      // Auto-purge stale cache if version is older than v_dec_live_sync
+      if (localStorage.getItem('accucare_version') !== 'v_dec_live_sync') {
         localStorage.removeItem('accucare_records');
-        localStorage.setItem('accucare_version', 'v_nov_609');
+        localStorage.setItem('accucare_version', 'v_dec_live_sync');
       }
 
       let localRecords = [];
@@ -2385,7 +2431,7 @@
       }
 
       try {
-        const res = await fetch('/api/accucare/accu?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch('/api/accucare/accu?t=' + Date.now() + (force ? '&force=1' : ''), { cache: 'no-store' });
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
           let serverRecords = json.data;
@@ -2432,25 +2478,27 @@
         console.warn('Backend API offline, using local mode:', err);
       }
 
-      // Background direct sync dari Google Sheet Apps Script (memastikan data bulan 11 & terbaru selalu up-to-date)
+      // Background direct sync dari Google Sheet Apps Script (memastikan data terbaru selalu up-to-date)
       try {
         fetch('https://script.google.com/macros/s/AKfycbyyxz8AztYgV09BgivCNvY3_5CDZfUp5WtC7jyBPpSL48EgKzn9MKirGoBITDtUNSdVrw/exec?action=accu&t=' + Date.now())
           .then(r => r.json())
           .then(json => {
             if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
               const liveMap = new Map();
-              dbData.forEach(r => {
+              dbData.forEach(raw => {
+                const r = healRecordTimestamp(raw);
                 if (r && r.nopol) {
-                  liveMap.set(`${cleanNopol(r.nopol)}|${(r.timestamp || r.time || '').trim()}`, r);
+                  liveMap.set(getAccuRecordKey(r), { ...r, nopol: cleanNopol(r.nopol) });
                 }
               });
               let added = 0;
-              json.data.forEach(r => {
+              json.data.forEach(raw => {
+                const r = healRecordTimestamp(raw);
                 if (r && r.nopol) {
-                  const key = `${cleanNopol(r.nopol)}|${(r.timestamp || r.time || '').trim()}`;
+                  const key = getAccuRecordKey(r);
                   if (!liveMap.has(key)) {
                     added++;
-                    liveMap.set(key, r);
+                    liveMap.set(key, { ...r, nopol: cleanNopol(r.nopol) });
                   }
                 }
               });
@@ -2466,7 +2514,7 @@
               }
             }
           })
-          .catch(() => {});
+          .catch((e) => console.warn('Direct sheet sync warning:', e));
       } catch (e) {}
     }
 
