@@ -75,12 +75,11 @@ function getWitaTimestamp() {
   return formatEpochToWita(Date.now());
 }
 
-// Heal Nov/Dec rows whose MM/DD/YYYY string was day/month-swapped by Indonesian-locale Google Sheets
+// Heal Nov/Dec+ rows using their exact WITA epoch ID so MM/DD vs DD/MM never swaps dates
 function healRecordTimestamp(record) {
   if (!record) return record;
-  const ts = String(record.timestamp || record.time || '').trim();
   const idNum = Number(record.id);
-  if (idNum >= 1793462400000 && idNum <= 2100000000000 && (ts.includes('GMT') || ts.includes('Waktu Indonesia') || !ts)) {
+  if (idNum >= 1793462400000 && idNum <= 2100000000000) {
     return { ...record, timestamp: formatEpochToWita(idNum) };
   }
   return record;
@@ -243,6 +242,8 @@ async function getOptions() {
 }
 
 // ==================== CLOUD PERSISTENCE ENGINE (GOOGLE SPREADSHEET AS PERMANENT DB) ====================
+const GOOGLE_SHEET_ID = '1OA4SVjed1364WTER1AkjZ6_mGLWBC4iaLIb57w3jgu8';
+const ACCU_SHEET_GID = '510157981';
 const GOOGLE_SHEET_API = 'https://script.google.com/macros/s/AKfycbyyxz8AztYgV09BgivCNvY3_5CDZfUp5WtC7jyBPpSL48EgKzn9MKirGoBITDtUNSdVrw/exec';
 const CLOUD_BIN_BASE = `https://bytebin.lucko.me`;
 
@@ -255,7 +256,87 @@ const cloudCache = {
 
 const CLOUD_CACHE_TTL_MS = 15000; // 15 detik fresh cache setelah live fetch berhasil
 
-async function fetchGoogleSheetJson(url, options = {}, timeoutMs = 12000) {
+function parseSimpleCsv(text) {
+  const rows = [];
+  let row = [], cur = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = false;
+      } else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur);
+        rows.push(row);
+        row = []; cur = '';
+      } else cur += ch;
+    }
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+// Ultra-fast direct Google Sheets gviz reader (~0.8s instead of 15.6s Apps Script) skipping bloated base64 cells
+async function fetchAccuFastFromSheet(timeoutMs = 8000) {
+  const baseUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${ACCU_SHEET_GID}`;
+  const mainUrl = `${baseUrl}&tq=${encodeURIComponent('select A,B,C,D,E,F')}&t=${Date.now()}`;
+  const photoUrlQ = `${baseUrl}&tq=${encodeURIComponent("select A,G where G starts with 'http'")}&t=${Date.now()}`;
+
+  const fetchCsv = async (u) => {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(u, { redirect: 'follow', cache: 'no-store', signal: controller.signal });
+      clearTimeout(tid);
+      if (!res.ok) return null;
+      const txt = await res.text();
+      if (!txt || txt.trim().startsWith('<')) return null;
+      return parseSimpleCsv(txt);
+    } catch (err) {
+      clearTimeout(tid);
+      return null;
+    }
+  };
+
+  const [mainRows, photoRows] = await Promise.all([fetchCsv(mainUrl), fetchCsv(photoUrlQ)]);
+  if (!Array.isArray(mainRows) || mainRows.length < 2) return null;
+
+  const photoMap = new Map();
+  if (Array.isArray(photoRows) && photoRows.length > 1) {
+    for (let i = 1; i < photoRows.length; i++) {
+      const pid = String(photoRows[i][0] || '').trim();
+      const purl = String(photoRows[i][1] || '').trim();
+      if (pid && purl.startsWith('http')) photoMap.set(pid, purl);
+    }
+  }
+
+  const out = [];
+  for (let i = 1; i < mainRows.length; i++) {
+    const r = mainRows[i];
+    if (!r || r.length < 3) continue;
+    const idStr = String(r[0] || '').trim();
+    const nopol = cleanNopol(r[2] || '');
+    if (!nopol) continue;
+    const idNum = Number(idStr) || (Date.now() - i);
+    out.push({
+      id: idNum,
+      timestamp: String(r[1] || '').trim(),
+      nopol,
+      hasil: String(r[3] || '').trim() || 'Good Battery',
+      sa: String(r[4] || '').trim() || '-',
+      inputter: String(r[5] || '').trim(),
+      photoUrl: photoMap.get(idStr) || ''
+    });
+  }
+  return out.length > 0 ? out : null;
+}
+
+async function fetchGoogleSheetJson(url, options = {}, timeoutMs = 25000) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -285,7 +366,7 @@ async function cloudSave(collection, data) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'sync_wip', items: data })
-      }, 12000);
+      }, 25000);
       return;
     }
 
@@ -294,7 +375,7 @@ async function cloudSave(collection, data) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'sync_fir', items: data })
-      }, 12000);
+      }, 25000);
       return;
     }
 
@@ -314,8 +395,15 @@ async function cloudLoad(collection, forceLive = false) {
   if (!forceLive && entry?.data && entry.ts > 0 && (Date.now() - entry.ts < CLOUD_CACHE_TTL_MS)) {
     return entry.data;
   }
+  if (collection === 'accu_rt') {
+    const fastData = await fetchAccuFastFromSheet(8000);
+    if (Array.isArray(fastData) && fastData.length > 0) {
+      cloudCache.accu_rt = { data: fastData, ts: Date.now(), fetching: false };
+      return fastData;
+    }
+  }
   const actionName = collection === 'accu_rt' ? 'accu' : collection;
-  const json = await fetchGoogleSheetJson(`${GOOGLE_SHEET_API}?action=${actionName}&t=${Date.now()}`, {}, 12000);
+  const json = await fetchGoogleSheetJson(`${GOOGLE_SHEET_API}?action=${actionName}&t=${Date.now()}`, {}, 25000);
   if (json && json.success && Array.isArray(json.data) && json.data.length > 0) {
     cloudCache[collection] = { data: json.data, ts: Date.now(), fetching: false };
     return json.data;
@@ -481,12 +569,20 @@ async function saveRuntimeRecords(newEntry) {
     fs.writeFileSync(RUNTIME_DB_FILE, JSON.stringify(runtimeRecords, null, 2));
   } catch (err) {}
 
+  // Avoid bloating Google Sheet cells with raw 50KB+ base64 images
+  const sheetSafeItem = {
+    ...newEntry,
+    photoUrl: (newEntry.photoUrl && String(newEntry.photoUrl).startsWith('data:image') && String(newEntry.photoUrl).length > 2000)
+      ? ''
+      : (newEntry.photoUrl || '')
+  };
+
   // WAJIB await sebelum response selesai agar Vercel serverless tidak memutus POST ke Google Sheets!
   const sheetRes = await fetchGoogleSheetJson(GOOGLE_SHEET_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'add_accu', item: newEntry })
-  }, 12000);
+    body: JSON.stringify({ action: 'add_accu', item: sheetSafeItem })
+  }, 25000);
 
   cloudCache.accu_rt = { data: runtimeRecords, ts: Date.now(), fetching: false };
   return Boolean(sheetRes && (sheetRes.success || sheetRes.ok));
