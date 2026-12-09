@@ -246,6 +246,47 @@ const GOOGLE_SHEET_ID = '1OA4SVjed1364WTER1AkjZ6_mGLWBC4iaLIb57w3jgu8';
 const ACCU_SHEET_GID = '510157981';
 const GOOGLE_SHEET_API = 'https://script.google.com/macros/s/AKfycbyyxz8AztYgV09BgivCNvY3_5CDZfUp5WtC7jyBPpSL48EgKzn9MKirGoBITDtUNSdVrw/exec';
 const CLOUD_BIN_BASE = `https://bytebin.lucko.me`;
+const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || 'z7rwmbqn';
+const CLOUDINARY_UPLOAD_PRESET = process.env.CLOUDINARY_UPLOAD_PRESET || 'accucare_gyr';
+
+async function uploadImageToCloudinary(fileDataUriOrPath, publicIdHint = '') {
+  try {
+    let dataUri = '';
+    if (typeof fileDataUriOrPath === 'string' && fileDataUriOrPath.startsWith('data:image')) {
+      dataUri = fileDataUriOrPath;
+    } else if (fileDataUriOrPath && fs.existsSync(fileDataUriOrPath)) {
+      const buf = fs.readFileSync(fileDataUriOrPath);
+      dataUri = `data:image/jpeg;base64,${buf.toString('base64')}`;
+    }
+    if (!dataUri) return '';
+
+    const payload = {
+      file: dataUri,
+      upload_preset: CLOUDINARY_UPLOAD_PRESET
+    };
+    if (publicIdHint) {
+      payload.public_id = `${publicIdHint}_${Date.now()}`;
+    }
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 15000);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    clearTimeout(tid);
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.secure_url) return json.secure_url;
+    } else {
+      console.warn('Cloudinary upload HTTP', res.status);
+    }
+  } catch (err) {
+    console.warn('Cloudinary upload error:', err.message);
+  }
+  return '';
+}
 
 const cloudCache = {
   wip: { data: null, ts: 0, fetching: false },
@@ -691,26 +732,14 @@ app.post('/api/accu', upload.single('photo'), async (req, res) => {
     }
 
     let photoUrl = req.body.photoUrl || '';
+    const cleanedNopolHint = `accu_${cleanNopol(nopol).replace(/[^A-Z0-9]/g, '') || 'unit'}`;
 
     if (req.file) {
-      photoUrl = `/api/accucare/uploads/${req.file.filename}`;
-    } else if (photoBase64 && photoBase64.startsWith('data:image')) {
-      try {
-        const base64Data = photoBase64.replace(/^data:image\/\w+;base64,/, '');
-        const buf = Buffer.from(base64Data, 'base64');
-        const binRes = await fetch('https://bytebin.lucko.me/post', {
-          method: 'POST',
-          headers: { 'Content-Type': 'image/jpeg' },
-          body: buf
-        });
-        if (binRes.ok) {
-          const binJson = await binRes.json();
-          photoUrl = `https://bytebin.lucko.me/${binJson.key}`;
-        }
-      } catch (e) {
-        console.warn('Bytebin upload error:', e.message);
-      }
-      if (!photoUrl) photoUrl = photoBase64;
+      const cloudUrl = await uploadImageToCloudinary(req.file.path, cleanedNopolHint);
+      photoUrl = cloudUrl || `/api/accucare/uploads/${req.file.filename}`;
+    } else if (!photoUrl && photoBase64 && photoBase64.startsWith('data:image')) {
+      const cloudUrl = await uploadImageToCloudinary(photoBase64, cleanedNopolHint);
+      photoUrl = cloudUrl || photoBase64;
     }
 
     const formattedWitaDate = req.body.timestamp || getWitaTimestamp();
@@ -751,6 +780,23 @@ app.delete('/api/accu/:id', async (req, res) => {
     }
   } catch (e) {}
   res.json({ success: true, message: 'Data berhasil dihapus' });
+});
+
+app.post('/api/upload-image', async (req, res) => {
+  try {
+    const { imageBase64, nameHint } = req.body || {};
+    if (!imageBase64 || !String(imageBase64).startsWith('data:image')) {
+      return res.status(400).json({ success: false, message: 'Gambar tidak valid' });
+    }
+    const safeHint = String(nameHint || 'img').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'img';
+    const url = await uploadImageToCloudinary(imageBase64, safeHint);
+    if (!url) {
+      return res.status(502).json({ success: false, message: 'Upload ke Cloudinary gagal' });
+    }
+    return res.json({ success: true, url });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
 });
 
 // CSV / Excel Export endpoint with Date Range Filter
