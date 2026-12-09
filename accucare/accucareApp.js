@@ -79,7 +79,7 @@ function getWitaTimestamp() {
 function healRecordTimestamp(record) {
   if (!record) return record;
   const idNum = Number(record.id);
-  if (idNum >= 1793462400000 && idNum <= 2100000000000) {
+  if (idNum >= 1793462400000 && idNum <= 4102444800000) {
     return { ...record, timestamp: formatEpochToWita(idNum) };
   }
   return record;
@@ -87,7 +87,7 @@ function healRecordTimestamp(record) {
 
 function getAccuRecordKey(r) {
   const idNum = Number(r && r.id);
-  if (idNum >= 1793462400000 && idNum <= 2100000000000) {
+  if (idNum >= 1793462400000 && idNum <= 4102444800000) {
     return `id:${idNum}`;
   }
   return `${cleanNopol(r.nopol)}|${String(r.timestamp || r.time || '').trim()}`;

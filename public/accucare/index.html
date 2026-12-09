@@ -1474,7 +1474,7 @@
       if (!record) return record;
       const ts = String(record.timestamp || record.time || '').trim();
       const idNum = Number(record.id);
-      if (idNum >= 1793462400000 && idNum <= 2100000000000 && (ts.includes('GMT') || ts.includes('Waktu Indonesia') || !ts)) {
+      if (idNum >= 1793462400000 && idNum <= 4102444800000 && (ts.includes('GMT') || ts.includes('Waktu Indonesia') || !ts)) {
         return { ...record, timestamp: formatEpochToWita(idNum) };
       }
       return record;
@@ -1482,7 +1482,7 @@
 
     function getAccuRecordKey(r) {
       const idNum = Number(r && r.id);
-      if (idNum >= 1793462400000 && idNum <= 2100000000000) return 'id:' + idNum;
+      if (idNum >= 1793462400000 && idNum <= 4102444800000) return 'id:' + idNum;
       return `${cleanNopol(r.nopol)}|${String(r.timestamp || r.time || '').trim()}`;
     }
 
