@@ -15,12 +15,12 @@ const GID_JOB_HISTORY = '1425998962';
 const GID_STO = '669300407';
 const GID_JOB_HISTORY_2025 = '229849563';
 
-// Spreadsheet WIP (Work In Progress)
+// Spreadsheet WIP (Work In Progress — Evergreen auto-discovers tabs by name)
 const DOC_ID_WIP = '1PoXWBRJafxE3fYr479k-ZczgBTd4uOS_cFRs6Xi5PJs';
-const GID_WIP_MAIN = '2131957268';  // progress status < 40
-const GID_WIP_PLAN = '44824614';    // Planning Cetak SI OKTOBER
-const GID_WIP_TCARE = '1052469338'; // TCARE
-const GID_WIP_REPORT = '1595584966';// REPORT
+const GID_WIP_MAIN = '1691318476';  // fallback: progress status < 40
+const GID_WIP_PLAN = '1364811298';  // fallback: Planning Cetak SI
+const GID_WIP_TCARE = '1424740884'; // fallback: TCARE
+const GID_WIP_REPORT = '984170393'; // fallback: REPORT
 
 // Spreadsheet CR7 (Saran Perbaikan Setelah Servis)
 const DOC_ID_CR7 = '1Ji1MPCuOVvZ-j-udU-upzv46xBIiUXhnQnUEGGGVmnc';
@@ -1286,14 +1286,34 @@ async function fetchWipFromSheet() {
   const checkedAt = new Date().toISOString();
   let sheetError = '';
   try {
+    let gidMain = GID_WIP_MAIN;
+    let gidPlan = GID_WIP_PLAN;
+    let gidTcare = GID_WIP_TCARE;
+    let gidReport = GID_WIP_REPORT;
+
+    // Auto-discover tab GIDs by name so monthly/yearly tab recreations never break WIP sync
+    try {
+      const wipHtml = await fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/htmlview`);
+      const matches = [...wipHtml.matchAll(/name:\s*"([^"]+)"[^}]*?gid:\s*"?(\d+)"?/g)];
+      for (const m of matches) {
+        const rawName = m[1].replace(/\\x3c/gi, '<').replace(/\\u003c/gi, '<').trim();
+        const upper = rawName.toUpperCase();
+        const gid = m[2].trim();
+        if (upper.includes('PROGRESS STATUS')) gidMain = gid;
+        else if (upper.includes('PLANNING CETAK SI')) gidPlan = gid;
+        else if (upper === 'TCARE' || upper.includes('TCARE')) gidTcare = gid;
+        else if (upper === 'REPORT' || upper.includes('REPORT')) gidReport = gid;
+      }
+    } catch (_) {}
+
     const [mainCsv, planCsv, tcareCsv, reportCsv] = await Promise.all([
-      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${GID_WIP_MAIN}`),
-      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${GID_WIP_PLAN}`),
-      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${GID_WIP_TCARE}`),
-      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${GID_WIP_REPORT}`)
+      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${gidMain}`),
+      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${gidPlan}`).catch(() => ''),
+      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${gidTcare}`).catch(() => ''),
+      fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${gidReport}`).catch(() => '')
     ]);
 
-    if (mainCsv && mainCsv.length > 200 && !mainCsv.includes('<!DOCTYPE html>') && !mainCsv.includes('<html')) {
+    if (mainCsv && mainCsv.length > 100 && !mainCsv.includes('<!DOCTYPE html>') && !mainCsv.includes('<html')) {
       const parsedWip = parseWipData(mainCsv, planCsv, tcareCsv, reportCsv);
       parsedWip.source = 'live';
       parsedWip.sheetDocId = DOC_ID_WIP;
