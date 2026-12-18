@@ -40,6 +40,22 @@ function ppEscHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+const PP_CUSTOMER_PART_LABELS = {
+  'Accu': 'Aki / Baterai',
+  'FR Pad': 'Kampas Rem Depan',
+  'RR Brake': 'Kampas Rem Belakang',
+  'Wiper Blade': 'Karet Wiper',
+  'Ribbed Belt': 'Tali Kipas (Fan Belt)',
+  'Motor Fan': 'Motor Fan Radiator',
+  'Fuel Filter': 'Filter Bahan Bakar',
+  'Servis Alternator': 'Pengecekan / Servis Alternator',
+  'Servis Starter': 'Pengecekan / Servis Dinamo Starter'
+};
+
+function ppCustomerPartName(key) {
+  return PP_CUSTOMER_PART_LABELS[key] || key;
+}
+
 function ppBuildWaLink(phoneStr, vinObj) {
   if (!phoneStr) return '';
   const firstPhone = String(phoneStr).split('/')[0].replace(/[^\d]/g, '');
@@ -48,11 +64,17 @@ function ppBuildWaLink(phoneStr, vinObj) {
   if (waNum.startsWith('0')) waNum = '62' + waNum.slice(1);
   else if (!waNum.startsWith('62')) waNum = '62' + waNum;
 
-  const partsText = [...(vinObj.due || []), ...(vinObj.soon || [])].slice(0, 4).join(', ');
+  const rawParts = [...(vinObj.due || []), ...(vinObj.soon || [])].slice(0, 4);
+  const partsText = rawParts.map(ppCustomerPartName).join(', ');
+  const accuNote = vinObj.accu?.st === 'RECHARGE'
+    ? ` (termasuk pengecekan ulang Aki karena pemeriksaan Midtronics ${vinObj.accu.dt || 'sebelumnya'} tercatat Good Recharge)`
+    : '';
+  const kmInfo = vinObj.ekm ? ` (est. ${ppFmtNum(vinObj.ekm)} km)` : '';
   const msg = encodeURIComponent(
     `Halo Bapak/Ibu ${vinObj.cp || vinObj.c || ''}, kami dari Agung Toyota Gianyar. ` +
-    `Menginformasikan kendaraan ${vinObj.m || ''} (${vinObj.np || vinObj.v}) berdasarkan umur & KM pemakaiannya ` +
-    `direkomendasikan pengecekan/penggantian: ${partsText}. Apakah berkenan kami bantu jadwalkan booking servis?`
+    `Menginformasikan kendaraan ${vinObj.m || ''} (${vinObj.np || vinObj.v})${kmInfo} berdasarkan umur & pemakaiannya ` +
+    `direkomendasikan pengecekan/penggantian: ${partsText}${accuNote} agar kendaraan tetap prima & aman. ` +
+    `Apakah berkenan kami bantu jadwalkan booking servis?`
   );
   return `https://wa.me/${waNum}?text=${msg}`;
 }
@@ -166,6 +188,18 @@ function initPartPredictiveControls() {
   }
 
   // VIN Filter dropdowns
+  const vinSaSel = document.getElementById('pp-vin-filter-sa');
+  if (vinSaSel) {
+    const saCounts = {};
+    for (const v of ppData.vinPredictions) {
+      const sa = String(v.sa || '').trim() || '-';
+      if (sa !== '-') saCounts[sa] = (saCounts[sa] || 0) + 1;
+    }
+    const sortedSa = Object.entries(saCounts).sort((a, b) => b[1] - a[1]);
+    vinSaSel.innerHTML = '<option value="ALL">Semua SA</option>' +
+      sortedSa.map(([s, c]) => `<option value="${ppEscHtml(s)}">SA: ${ppEscHtml(s)} (${ppFmtNum(c)} VIN)</option>`).join('');
+  }
+
   const vinModelSel = document.getElementById('pp-vin-filter-model');
   if (vinModelSel) {
     const modelCounts = {};
@@ -711,12 +745,14 @@ function onPpVinSearchInput() {
 function applyPpVinFilters() {
   if (!ppData) return;
   const q = (document.getElementById('pp-vin-search')?.value || '').trim().toUpperCase();
+  const fSa = document.getElementById('pp-vin-filter-sa')?.value || 'ALL';
   const fModel = document.getElementById('pp-vin-filter-model')?.value || 'ALL';
   const fPart = document.getElementById('pp-vin-filter-part')?.value || 'ALL';
   const fStatus = document.getElementById('pp-vin-filter-status')?.value || 'ALL';
   const fMonth = document.getElementById('pp-vin-filter-month')?.value || 'ALL';
 
   ppVinFiltered = ppData.vinPredictions.filter(v => {
+    if (fSa !== 'ALL' && (v.sa || '') !== fSa) return false;
     if (fModel !== 'ALL' && v.m !== fModel) return false;
     if (fMonth !== 'ALL' && v.lym !== fMonth) return false;
     if (fStatus === 'DUE' && (!v.due || v.due.length === 0)) return false;
@@ -766,11 +802,21 @@ function renderPpVinPage() {
   } else {
     tbody.innerHTML = slice.map((v, idx) => {
       const dueBadges = (v.due || []).map(p =>
-        `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-black" title="Jatuh Tempo (Due)">${ppEscHtml(p)}</span>`
+        `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-black" title="Jatuh Tempo (Due): ${ppEscHtml(ppCustomerPartName(p))}">${ppEscHtml(p)}</span>`
       ).join('');
       const soonBadges = (v.soon || []).map(p =>
-        `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold" title="Mendekati Jatuh Tempo (Soon)">${ppEscHtml(p)}</span>`
+        `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold" title="Mendekati Jatuh Tempo (Soon): ${ppEscHtml(ppCustomerPartName(p))}">${ppEscHtml(p)}</span>`
       ).join('');
+      let accuBadge = '';
+      if (v.accu) {
+        if (v.accu.st === 'RECHARGE') {
+          accuBadge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-orange-100 text-orange-900 border border-orange-300 text-[10px] font-black" title="Riwayat Accu Care: Good Recharge (${ppEscHtml(v.accu.dt)})">⚡ Accu Care: Good Recharge (${ppEscHtml(v.accu.dt)})</span>`;
+        } else if (v.accu.st === 'REPLACED') {
+          accuBadge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-200 text-[10px] font-black" title="Accu Care: Sudah Replaced Battery (${ppEscHtml(v.accu.dt)})">✅ Accu Care: Ganti (${ppEscHtml(v.accu.dt)})</span>`;
+        } else if (v.accu.st === 'GOOD') {
+          accuBadge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-sky-100 text-sky-900 border border-sky-200 text-[10px] font-bold" title="Accu Care: Good Battery (${ppEscHtml(v.accu.dt)})">🔋 Accu Care: Good (${ppEscHtml(v.accu.dt)})</span>`;
+        }
+      }
       const waUrl = ppBuildWaLink(v.ph, v);
       const waBtn = waUrl
         ? `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-black transition"><i class="fa-brands fa-whatsapp"></i><span>${ppEscHtml(v.ph.split('/')[0].trim())}</span></a>`
@@ -793,7 +839,7 @@ function renderPpVinPage() {
           <div class="font-bold text-slate-700">${ppFmtNum(v.lkm)} km</div>
           <div class="text-[10px] font-black text-cyan-700">Est: ${ppFmtNum(v.ekm)} km</div>
         </td>
-        <td class="py-2 px-3 whitespace-normal min-w-[260px]">${dueBadges}${soonBadges}</td>
+        <td class="py-2 px-3 whitespace-normal min-w-[260px]">${dueBadges}${soonBadges}${accuBadge}</td>
         <td class="py-2 px-3 text-center font-bold text-slate-700">${ppEscHtml(v.ld)}</td>
         <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 font-black text-[10px]">${ppEscHtml(v.sa || '-')}</span></td>
         <td class="py-2 px-3">

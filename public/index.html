@@ -3491,8 +3491,11 @@
             </div>
 
             <!-- Filter Controls -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
               <input type="text" id="pp-vin-search" oninput="onPpVinSearchInput()" placeholder="🔍 Cari VIN / Nopol / Customer / SA..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-cyan-500">
+              <select id="pp-vin-filter-sa" onchange="applyPpVinFilters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua SA</option>
+              </select>
               <select id="pp-vin-filter-model" onchange="applyPpVinFilters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
                 <option value="ALL">Semua Model</option>
               </select>
@@ -3741,7 +3744,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261209_syncfix"></script>
-  <script src="js/part-predictive.js?v=20261209_syncfix"></script>
+  <script src="js/app.js?v=20261218_ppaccu"></script>
+  <script src="js/part-predictive.js?v=20261218_ppaccu"></script>
 </body>
 </html>

@@ -36,6 +36,8 @@ let partPredictiveCache = null;
 let partPredictiveCacheAt = 0;
 let partPredictiveCacheJson = null;
 let partPredictiveCacheGzip = null;
+let partPredictiveLookupJson = null;
+let partPredictiveLookupGzip = null;
 let partPredictiveInFlight = null;
 
 // Lazy-loader for AT GYR REMIND sub-app (zero startup cost until opened)
@@ -63,6 +65,8 @@ async function fetchPartPredictiveData(forceRefresh = false) {
       data: partPredictiveCache,
       jsonBuf: partPredictiveCacheJson,
       gzipBuf: partPredictiveCacheGzip,
+      lookupBuf: partPredictiveLookupJson,
+      lookupGzip: partPredictiveLookupGzip,
       fromCache: true
     };
   }
@@ -102,12 +106,27 @@ async function fetchPartPredictiveData(forceRefresh = false) {
       return csv;
     };
 
-    const [salesCsvs, partCsvs] = await Promise.all([
+    const fetchAccuCsvSafe = async () => {
+      try {
+        const u = `https://docs.google.com/spreadsheets/d/1OA4SVjed1364WTER1AkjZ6_mGLWBC4iaLIb57w3jgu8/gviz/tq?tqx=out:csv&gid=510157981&tq=${encodeURIComponent('select A,B,C,D')}&t=${Date.now()}`;
+        const csv = await Promise.race([
+          fetchUrl(u),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Accu Care timeout')), 6000))
+        ]);
+        if (csv && !csv.trim().startsWith('<')) return csv;
+      } catch (err) {
+        console.warn('[Part Predictive] Accu Care live fetch skipped:', err.message);
+      }
+      return '';
+    };
+
+    const [salesCsvs, partCsvs, accuCsv] = await Promise.all([
       Promise.all(salesTabs.map(fetchTabCsv)),
-      Promise.all(partTabs.map(fetchTabCsv))
+      Promise.all(partTabs.map(fetchTabCsv)),
+      fetchAccuCsvSafe()
     ]);
 
-    const result = computePartPredictive(salesCsvs, partCsvs);
+    const result = computePartPredictive(salesCsvs, partCsvs, accuCsv);
     result.meta.tabsLoaded = {
       sales: salesTabs.map(t => t.name),
       parts: partTabs.map(t => t.name)
@@ -117,12 +136,49 @@ async function fetchPartPredictiveData(forceRefresh = false) {
     const jsonBuf = Buffer.from(JSON.stringify(payload), 'utf8');
     const gzipBuf = zlib.gzipSync(jsonBuf, { level: 6 });
 
+    // Build ultra-compact lookup map (VIN & Nopol -> predicted parts + Accu Care status) for POTENSI FU
+    const byVin = {};
+    const byNopol = {};
+    for (const vp of (result.vinPredictions || [])) {
+      const compact = {
+        due: vp.due || [],
+        soon: vp.soon || [],
+        ekm: vp.ekm || 0,
+        age: vp.age,
+        sa: vp.sa || '',
+        accu: vp.accu || null
+      };
+      if (vp.v) byVin[vp.v] = compact;
+      const npKey = String(vp.np || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (npKey && !byNopol[npKey]) byNopol[npKey] = compact;
+    }
+    // Include Accu Care-only records (e.g. recently Replaced Battery or Good Recharge not yet in vinPredictions)
+    for (const [vinKey, accuVal] of Object.entries(result.accuCareLookupByVin || {})) {
+      if (!byVin[vinKey]) byVin[vinKey] = { due: [], soon: [], ekm: 0, age: null, sa: '', accu: accuVal };
+      else if (!byVin[vinKey].accu) byVin[vinKey].accu = accuVal;
+    }
+    for (const [npKey, accuVal] of Object.entries(result.accuCareLookupByNopol || {})) {
+      if (!byNopol[npKey]) byNopol[npKey] = { due: [], soon: [], ekm: 0, age: null, sa: '', accu: accuVal };
+      else if (!byNopol[npKey].accu) byNopol[npKey].accu = accuVal;
+    }
+    const lookupPayload = {
+      success: true,
+      refDate: result.meta?.refDate || '',
+      totalVins: Object.keys(byVin).length,
+      byVin,
+      byNopol
+    };
+    const lookupBuf = Buffer.from(JSON.stringify(lookupPayload), 'utf8');
+    const lookupGzip = zlib.gzipSync(lookupBuf, { level: 6 });
+
     partPredictiveCache = result;
     partPredictiveCacheAt = Date.now();
     partPredictiveCacheJson = jsonBuf;
     partPredictiveCacheGzip = gzipBuf;
+    partPredictiveLookupJson = lookupBuf;
+    partPredictiveLookupGzip = lookupGzip;
 
-    return { data: result, jsonBuf, gzipBuf, fromCache: false };
+    return { data: result, jsonBuf, gzipBuf, lookupBuf, lookupGzip, fromCache: false };
   })();
 
   partPredictiveInFlight = loadPromise;
@@ -1501,28 +1557,28 @@ const handleRequest = async (req, res) => {
 
   if (pathname === '/api/part-predictive') {
     const forceRefresh = parsedUrl.searchParams.get('refresh') === '1' || parsedUrl.searchParams.get('refresh') === 'true';
+    const mode = parsedUrl.searchParams.get('mode') || '';
     try {
       const result = await fetchPartPredictiveData(forceRefresh);
       const acceptEnc = String(req.headers['accept-encoding'] || '');
-      if (acceptEnc.includes('gzip') && result.gzipBuf) {
-        res.writeHead(200, {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Content-Encoding': 'gzip',
-          'Cache-Control': 'no-cache',
-          'X-Part-Predictive-Cache': result.fromCache ? 'HIT' : 'MISS'
-        });
-        res.end(result.gzipBuf);
+      const targetJson = mode === 'lookup' ? result.lookupBuf : result.jsonBuf;
+      const targetGzip = mode === 'lookup' ? result.lookupGzip : result.gzipBuf;
+      const baseHeaders = {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': mode === 'lookup' ? 'public, s-maxage=300, stale-while-revalidate=600' : 'no-cache',
+        'Access-Control-Allow-Origin': '*',
+        'X-Part-Predictive-Cache': result.fromCache ? 'HIT' : 'MISS'
+      };
+      if (acceptEnc.includes('gzip') && targetGzip) {
+        res.writeHead(200, { ...baseHeaders, 'Content-Encoding': 'gzip' });
+        res.end(targetGzip);
       } else {
-        res.writeHead(200, {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-cache',
-          'X-Part-Predictive-Cache': result.fromCache ? 'HIT' : 'MISS'
-        });
-        res.end(result.jsonBuf);
+        res.writeHead(200, baseHeaders);
+        res.end(targetJson);
       }
     } catch (err) {
       console.error('[Part Predictive] API error:', err);
-      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
     return;
