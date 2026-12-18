@@ -1283,6 +1283,8 @@ function parseWipData(mainCsv, planCsv, tcareCsv, reportCsv) {
 }
 
 async function fetchWipFromSheet() {
+  const checkedAt = new Date().toISOString();
+  let sheetError = '';
   try {
     const [mainCsv, planCsv, tcareCsv, reportCsv] = await Promise.all([
       fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${GID_WIP_MAIN}`),
@@ -1291,21 +1293,30 @@ async function fetchWipFromSheet() {
       fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_WIP}/export?format=csv&gid=${GID_WIP_REPORT}`)
     ]);
 
-    if (mainCsv && mainCsv.length > 200 && !mainCsv.includes('<!DOCTYPE html>')) {
+    if (mainCsv && mainCsv.length > 200 && !mainCsv.includes('<!DOCTYPE html>') && !mainCsv.includes('<html')) {
       const parsedWip = parseWipData(mainCsv, planCsv, tcareCsv, reportCsv);
-      // Cache locally
+      parsedWip.source = 'live';
+      parsedWip.sheetDocId = DOC_ID_WIP;
+      parsedWip.lastCheckedAt = checkedAt;
       try {
         fs.writeFileSync(path.join(DATA_DIR, 'wip.json'), JSON.stringify(parsedWip, null, 2));
       } catch (_) {}
       return parsedWip;
     }
+    sheetError = 'Spreadsheet WIP tidak ditemukan atau akses publik (Anyone with the link) belum aktif';
   } catch (err) {
     console.warn('Fetch live WIP failed, using local cache:', err.message);
+    sheetError = err.message || 'Gagal menghubungi Spreadsheet WIP';
   }
   const wipPath = path.join(DATA_DIR, 'wip.json');
   if (fs.existsSync(wipPath)) {
     try {
-      return JSON.parse(fs.readFileSync(wipPath, 'utf8'));
+      const cached = JSON.parse(fs.readFileSync(wipPath, 'utf8'));
+      cached.source = 'cache_fallback';
+      cached.sheetDocId = DOC_ID_WIP;
+      cached.sheetError = sheetError;
+      cached.lastCheckedAt = checkedAt;
+      return cached;
     } catch (_) {}
   }
   return null;

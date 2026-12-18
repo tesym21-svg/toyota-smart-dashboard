@@ -1828,20 +1828,24 @@
       <!-- HEADER BANNER -->
       <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-indigo-500/20 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div class="flex items-center space-x-3 mb-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
             <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 flex items-center">
               <i class="fa-solid fa-clock-rotate-left mr-1.5 text-amber-400"></i>WORK IN PROGRESS (STATUS &lt; 40)
             </span>
             <span id="wip-update-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-              Update s/d 25 Okt 2026
+              Last Update: -
+            </span>
+            <span id="wip-source-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-300 border border-slate-600">
+              Memeriksa sumber data...
             </span>
           </div>
           <h2 class="text-xl sm:text-2xl font-black tracking-tight">
-            Monitoring & Prediksi Potensi WIP Agung Toyota Gianyar
+            Monitoring &amp; Prediksi Potensi WIP Agung Toyota Gianyar
           </h2>
           <p class="text-xs sm:text-sm text-slate-300 font-medium max-w-2xl mt-1">
             Daftar unit dalam proses perbaikan di bengkel yang belum cetak faktur/invoice (SI). Potensi nyata penambahan CPUS dan Omzet bulan berjalan serta mitigasi kendala/reason tertahan.
           </p>
+          <p id="wip-last-sync-note" class="text-[11px] text-amber-200/90 font-semibold mt-1.5"></p>
         </div>
 
         <div class="flex items-center space-x-3 flex-wrap gap-2">
@@ -3944,7 +3948,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261218_cr7standalone"></script>
-  <script src="js/part-predictive.js?v=20261218_cr7standalone"></script>
+  <script src="js/app.js?v=20261218_wiplastupdate"></script>
+  <script src="js/part-predictive.js?v=20261218_wiplastupdate"></script>
 </body>
 </html>

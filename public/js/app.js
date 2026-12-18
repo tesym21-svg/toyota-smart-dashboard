@@ -8842,10 +8842,43 @@ function renderWipTab() {
     return;
   }
 
-  // Update badge date
+  // Update badge date & source status
   const dateBadge = document.getElementById('wip-update-badge');
-  if (dateBadge && wip.updatedAtText) {
-    dateBadge.innerText = `Update s/d ${wip.updatedAtText}`;
+  const sourceBadge = document.getElementById('wip-source-badge');
+  const syncNote = document.getElementById('wip-last-sync-note');
+
+  const arrivalDates = (wip.items || []).map(x => String(x.arrivalDate || '').trim()).filter(Boolean);
+  const minArr = arrivalDates.length ? arrivalDates[0] : '-';
+  const maxArr = arrivalDates.length ? arrivalDates[arrivalDates.length - 1] : '-';
+
+  let checkedStr = '';
+  if (wip.lastCheckedAt) {
+    try {
+      const d = new Date(wip.lastCheckedAt);
+      if (!isNaN(d.getTime())) {
+        checkedStr = d.toLocaleString('id-ID', { timeZone: 'Asia/Makassar', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WITA';
+      }
+    } catch (_) {}
+  }
+
+  if (dateBadge) {
+    dateBadge.innerText = `Last Update Data: ${wip.updatedAtText || wip.updatedAt || '-'}`;
+  }
+  if (sourceBadge) {
+    if (wip.source === 'live') {
+      sourceBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      sourceBadge.innerText = '● Live Google Sheet';
+    } else {
+      sourceBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40';
+      sourceBadge.innerText = '⚠ Cache Lokal (Sheet WIP Tidak Aktif)';
+    }
+  }
+  if (syncNote) {
+    const parts = [];
+    if (arrivalDates.length) parts.push(`Rentang tgl masuk unit di data: ${minArr} s/d ${maxArr}`);
+    if (checkedStr) parts.push(`Terakhir dicek server: ${checkedStr}`);
+    if (wip.source !== 'live' && wip.sheetError) parts.push(`Info: ${wip.sheetError}`);
+    syncNote.innerText = parts.join(' • ');
   }
 
   // Render sub-components
@@ -9290,7 +9323,11 @@ async function syncWipLive() {
       appData.wip = json.wip;
       renderWipTab();
       const s = json.wip.summary || {};
-      alert(`✅ Data WIP berhasil disinkronkan langsung dari Google Spreadsheet!\n• Periode Data: ${json.wip.updatedAtText || ''}\n• Total SO WIP: ${s.totalWipRows || 0} SO (${s.totalCpusUnique || 0} Unit CPUS)\n• Estimasi Omzet: Rp ${formatNumberClean(s.totalOmzetEstimasi || 0)}`);
+      if (json.wip.source === 'live') {
+        alert(`✅ Data WIP berhasil disinkronkan langsung dari Google Spreadsheet!\n• Last Update Data: ${json.wip.updatedAtText || '-'}\n• Total SO WIP: ${s.totalWipRows || 0} SO (${s.totalCpusUnique || 0} Unit CPUS)\n• Estimasi Omzet: Rp ${formatNumberClean(s.totalOmzetEstimasi || 0)}`);
+      } else {
+        alert(`⚠️ Spreadsheet WIP tidak bisa diakses (${json.wip.sheetError || 'File tidak ditemukan / belum di-share'}).\n\nAplikasi menampilkan data cache terakhir:\n• Last Update Data: ${json.wip.updatedAtText || '-'}\n• Total SO WIP: ${s.totalWipRows || 0} SO (${s.totalCpusUnique || 0} Unit CPUS)`);
+      }
     } else {
       alert('Gagal memuat data WIP: ' + (json.message || 'Error'));
     }
