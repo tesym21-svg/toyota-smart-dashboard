@@ -493,6 +493,7 @@ const TAB_LABELS = {
   'sa-performance': 'Pencapaian SA',
   'retensi': 'Retensi SA & Workshop',
   'part-predictive': 'Part Predictive',
+  'cr7-dashboard': 'Dashboard CR7',
   'at-gyr-remind': 'AT GYR REMIND',
   'accu-care': 'Accu Care',
   'sbe-oil-funneling': 'POTENSI FU',
@@ -542,6 +543,19 @@ function switchTab(tabName) {
   if (targetView) targetView.classList.remove('hidden');
 
   updateDashboardView();
+}
+
+function openCr7DashboardTab() {
+  if (typeof ppActiveSubTab !== 'undefined') ppActiveSubTab = 'cr7';
+  switchTab('part-predictive');
+  if (typeof switchPartPredictiveSubTab === 'function') {
+    switchPartPredictiveSubTab('cr7');
+  }
+  document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active-drawer-btn'));
+  const cr7Btn = document.getElementById('drawer-tab-cr7-dashboard');
+  if (cr7Btn) cr7Btn.classList.add('active-drawer-btn');
+  const labelElem = document.getElementById('active-tab-label-text');
+  if (labelElem) labelElem.innerText = 'Dashboard CR7';
 }
 
 function updateDashboardView() {

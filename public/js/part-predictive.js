@@ -8,6 +8,7 @@ let ppActiveSubTab = 'matrix'; // 'matrix' | 'behavior' | 'vin'
 let ppSelectedYear = 'ALL';    // 'ALL' | '2025' | '2026' | ...
 let ppChartOverview = null;
 let ppChartCurve = null;
+let ppChartCr7Sa = null;
 let ppVinFiltered = [];
 let ppVinPage = 1;
 const PP_VIN_PAGE_SIZE = 50;
@@ -1026,43 +1027,219 @@ function ppCr7StatusLabel(st) {
   return 'Belum Kembali Setelah Saran CR7';
 }
 
+function filterCr7ByStatus(st) {
+  const sel = document.getElementById('pp-cr7-filter-status');
+  if (sel) sel.value = st || 'ALL';
+  applyPpCr7Filters();
+  document.getElementById('pp-cr7-tbody')?.closest('.bg-white')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function filterCr7BySa(sa) {
+  const sel = document.getElementById('pp-cr7-filter-sa');
+  if (sel) sel.value = sa || 'ALL';
+  applyPpCr7Filters();
+  document.getElementById('pp-cr7-tbody')?.closest('.bg-white')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function computeCr7StatsBySa(recs) {
+  const saMap = {};
+  for (const r of recs) {
+    const sa = String(r.sa || '').trim() || '-';
+    if (!saMap[sa]) {
+      saMap[sa] = {
+        sa, total: 0, returned: 0, done: 0, partial: 0, retPend: 0, notRet: 0,
+        estDone: 0, estPend: 0, estTotal: 0
+      };
+    }
+    const s = saMap[sa];
+    s.total++;
+    s.estTotal += (r.est || 0);
+    if (r.st === 'DONE') {
+      s.done++;
+      s.returned++;
+      s.estDone += (r.est || 0);
+    } else if (r.st === 'PARTIAL') {
+      s.partial++;
+      s.returned++;
+      s.estPend += (r.est || 0);
+    } else if (r.st === 'RETURNED_PENDING') {
+      s.retPend++;
+      s.returned++;
+      s.estPend += (r.est || 0);
+    } else {
+      s.notRet++;
+      s.estPend += (r.est || 0);
+    }
+  }
+  return Object.values(saMap).sort((a, b) => b.total - a.total);
+}
+
 function renderPpCr7Kpi() {
   const container = document.getElementById('pp-cr7-kpi-cards');
   if (!container || !ppData) return;
   const recs = ppData.cr7Records || [];
-  let done = 0, partial = 0, retPend = 0, notRet = 0;
-  let estDone = 0, estPend = 0;
+  let done = 0, partial = 0, retPend = 0, notRet = 0, decAfter = 0;
+  let estDone = 0, estPartial = 0, estRetPend = 0, estNotRet = 0;
   for (const r of recs) {
+    if (r.afterCutoff && r.st === 'NOT_RETURNED') decAfter++;
     if (r.st === 'DONE') { done++; estDone += (r.est || 0); }
-    else if (r.st === 'PARTIAL') { partial++; estPend += (r.est || 0); }
-    else if (r.st === 'RETURNED_PENDING') { retPend++; estPend += (r.est || 0); }
-    else { notRet++; estPend += (r.est || 0); }
+    else if (r.st === 'PARTIAL') { partial++; estPartial += (r.est || 0); }
+    else if (r.st === 'RETURNED_PENDING') { retPend++; estRetPend += (r.est || 0); }
+    else { notRet++; estNotRet += (r.est || 0); }
   }
   const total = recs.length;
+  const totalReturned = done + partial + retPend;
+  const estPend = estPartial + estRetPend + estNotRet;
+  const pctReturned = total > 0 ? ((totalReturned / total) * 100).toFixed(1).replace('.', ',') : '0,0';
   const pctDone = total > 0 ? ((done / total) * 100).toFixed(1).replace('.', ',') : '0,0';
 
   container.innerHTML = `
-    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <div onclick="filterCr7ByStatus('ALL')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:border-slate-400 transition">
       <div class="text-[11px] font-black uppercase text-slate-400">Total Saran CR7</div>
       <div class="text-2xl font-black text-slate-900 mt-1">${ppFmtNum(total)} <span class="text-xs font-bold text-slate-500">unit</span></div>
       <div class="text-[11px] text-slate-500 font-semibold mt-1">Database servis terupdate s/d ${ppEscHtml(ppData.meta.refDate || '-')}</div>
     </div>
-    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 shadow-sm">
-      <div class="text-[11px] font-black uppercase text-emerald-700">Sudah Perbaikan CR7</div>
+    <div onclick="filterCr7ByStatus('RETURNED_PENDING')" class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 shadow-sm cursor-pointer hover:border-indigo-400 transition">
+      <div class="text-[11px] font-black uppercase text-indigo-700">Unit Sudah Datang Kembali</div>
+      <div class="text-2xl font-black text-indigo-950 mt-1">${ppFmtNum(totalReturned)} <span class="text-xs font-extrabold text-indigo-700">(${pctReturned}%)</span></div>
+      <div class="text-[11px] text-indigo-800 font-semibold mt-1">${done} selesai • ${partial} sebagian • ${retPend} blm ganti</div>
+    </div>
+    <div onclick="filterCr7ByStatus('DONE')" class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 shadow-sm cursor-pointer hover:border-emerald-400 transition">
+      <div class="text-[11px] font-black uppercase text-emerald-700">Sudah Perbaikan CR7 (Full)</div>
       <div class="text-2xl font-black text-emerald-900 mt-1">${ppFmtNum(done)} <span class="text-xs font-extrabold text-emerald-700">(${pctDone}%)</span></div>
       <div class="text-[11px] text-emerald-800 font-bold mt-1">Est. nilai CR7: Rp ${ppFmtNum(estDone)}</div>
     </div>
-    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm">
-      <div class="text-[11px] font-black uppercase text-amber-800">Datang Belum Ganti / Sebagian</div>
-      <div class="text-2xl font-black text-amber-950 mt-1">${ppFmtNum(retPend + partial)} <span class="text-xs font-bold text-amber-800">(${retPend} blm / ${partial} seb.)</span></div>
-      <div class="text-[11px] text-amber-800 font-semibold mt-1">Unit aktif kembali, prioritas ditawari ulang</div>
-    </div>
-    <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 shadow-sm">
-      <div class="text-[11px] font-black uppercase text-rose-700">Belum Kembali + Sisa Potensi</div>
-      <div class="text-2xl font-black text-rose-950 mt-1">${ppFmtNum(notRet)} <span class="text-xs font-bold text-rose-700">belum balik</span></div>
-      <div class="text-[11px] text-rose-800 font-bold mt-1">Potensi belum selesai: Rp ${ppFmtNum(estPend)}</div>
+    <div onclick="filterCr7ByStatus('PENDING_ALL')" class="bg-rose-50 p-4 rounded-2xl border border-rose-200 shadow-sm cursor-pointer hover:border-rose-400 transition">
+      <div class="text-[11px] font-black uppercase text-rose-700">Belum Selesai (Peluang Sisa)</div>
+      <div class="text-2xl font-black text-rose-950 mt-1">${ppFmtNum(partial + retPend + notRet)} <span class="text-xs font-bold text-rose-700">unit</span></div>
+      <div class="text-[11px] text-rose-800 font-bold mt-1">Total potensi sisa: Rp ${ppFmtNum(estPend)}</div>
     </div>
   `;
+
+  // Render Ringkasan Status Table
+  const stTbody = document.getElementById('pp-cr7-status-tbody');
+  if (stTbody) {
+    const pct = (n) => total > 0 ? ((n / total) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
+    const statusRows = [
+      {
+        st: 'DONE',
+        label: '✅ Sudah Perbaikan CR7',
+        badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        cnt: done,
+        est: estDone,
+        desc: 'Unit kembali setelah tanggal CR7 dan seluruh item saran part terdeteksi sudah diganti.'
+      },
+      {
+        st: 'PARTIAL',
+        label: '🟠 Perbaikan Sebagian',
+        badgeCls: 'bg-amber-100 text-amber-900 border-amber-300',
+        cnt: partial,
+        est: estPartial,
+        desc: 'Sudah mengerjakan sebagian item saran, masih ada sisa item yang belum dikerjakan.'
+      },
+      {
+        st: 'RETURNED_PENDING',
+        label: '⚠️ Datang Servis, Belum Perbaikan CR7',
+        badgeCls: 'bg-rose-100 text-rose-900 border-rose-300',
+        cnt: retPend,
+        est: estRetPend,
+        desc: 'Unit sudah kembali servis ke bengkel (SBE/OIL/GRP), namun belum mengganti part saran CR7.'
+      },
+      {
+        st: 'NOT_RETURNED',
+        label: '⏳ Belum Kembali Setelah Saran CR7',
+        badgeCls: 'bg-purple-100 text-purple-900 border-purple-200',
+        cnt: notRet,
+        est: estNotRet,
+        desc: `Belum ada kunjungan servis kembali sesudah tanggal CR7${decAfter ? ` (${decAfter} unit CR7 Des menunggu update penjualan Des)` : ''}.`
+      }
+    ];
+
+    stTbody.innerHTML = statusRows.map(sr => `
+      <tr onclick="filterCr7ByStatus('${sr.st}')" class="hover:bg-slate-50 cursor-pointer transition">
+        <td class="py-2.5 px-3">
+          <span class="inline-block px-2 py-0.5 rounded-md border text-[11px] font-black ${sr.badgeCls}">${sr.label}</span>
+        </td>
+        <td class="py-2.5 px-3 text-right font-black text-slate-900 whitespace-nowrap">${ppFmtNum(sr.cnt)} <span class="text-[10px] font-bold text-slate-500">(${pct(sr.cnt)})</span></td>
+        <td class="py-2.5 px-3 text-right font-black text-slate-800 whitespace-nowrap">Rp ${ppFmtNum(sr.est)}</td>
+        <td class="py-2.5 px-3 text-[11px] text-slate-600 font-medium leading-snug">${ppEscHtml(sr.desc)}</td>
+      </tr>
+    `).join('') + `
+      <tr onclick="filterCr7ByStatus('ALL')" class="bg-slate-900 text-white font-black cursor-pointer">
+        <td class="py-2.5 px-3">TOTAL KESELURUHAN CR7</td>
+        <td class="py-2.5 px-3 text-right">${ppFmtNum(total)} (100%)</td>
+        <td class="py-2.5 px-3 text-right">Rp ${ppFmtNum(estDone + estPend)}</td>
+        <td class="py-2.5 px-3 text-[11px] text-slate-300 font-semibold">${ppFmtNum(totalReturned)} unit (${pctReturned}%) sudah kembali datang ke bengkel</td>
+      </tr>
+    `;
+  }
+
+  // Render Rekap CR7 per SA Table + Chart
+  const saStats = computeCr7StatsBySa(recs);
+  const saTbody = document.getElementById('pp-cr7-sa-tbody');
+  if (saTbody) {
+    let tAll = 0, tRet = 0, tDone = 0, tPart = 0, tRp = 0, tNr = 0, tEstDone = 0, tEstPend = 0;
+    saTbody.innerHTML = saStats.map(s => {
+      tAll += s.total; tRet += s.returned; tDone += s.done; tPart += s.partial; tRp += s.retPend; tNr += s.notRet;
+      tEstDone += s.estDone; tEstPend += s.estPend;
+      const pctRet = s.total > 0 ? ((s.returned / s.total) * 100).toFixed(1).replace('.', ',') : '0,0';
+      return `
+        <tr onclick="filterCr7BySa('${ppEscHtml(s.sa)}')" class="hover:bg-indigo-50/50 cursor-pointer transition">
+          <td class="py-2.5 px-3 font-black text-indigo-900"><span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200">${ppEscHtml(s.sa)}</span></td>
+          <td class="py-2.5 px-3 text-right font-black text-slate-900">${ppFmtNum(s.total)}</td>
+          <td class="py-2.5 px-3 text-right font-black text-indigo-700">${ppFmtNum(s.returned)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-indigo-600">${pctRet}%</td>
+          <td class="py-2.5 px-3 text-right font-black text-emerald-700">${ppFmtNum(s.done)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-amber-700">${ppFmtNum(s.partial)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-rose-700">${ppFmtNum(s.retPend)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-purple-700">${ppFmtNum(s.notRet)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-800">Rp ${ppFmtNum(s.estDone)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-rose-800">Rp ${ppFmtNum(s.estPend)}</td>
+        </tr>
+      `;
+    }).join('') + `
+      <tr onclick="filterCr7BySa('ALL')" class="bg-slate-900 text-white font-black cursor-pointer">
+        <td class="py-2.5 px-3">TOTAL SEMUA SA</td>
+        <td class="py-2.5 px-3 text-right">${ppFmtNum(tAll)}</td>
+        <td class="py-2.5 px-3 text-right">${ppFmtNum(tRet)}</td>
+        <td class="py-2.5 px-3 text-right">${tAll > 0 ? ((tRet / tAll) * 100).toFixed(1).replace('.', ',') : '0,0'}%</td>
+        <td class="py-2.5 px-3 text-right">${ppFmtNum(tDone)}</td>
+        <td class="py-2.5 px-3 text-right">${ppFmtNum(tPart)}</td>
+        <td class="py-2.5 px-3 text-right">${ppFmtNum(tRp)}</td>
+        <td class="py-2.5 px-3 text-right">${ppFmtNum(tNr)}</td>
+        <td class="py-2.5 px-3 text-right">Rp ${ppFmtNum(tEstDone)}</td>
+        <td class="py-2.5 px-3 text-right">Rp ${ppFmtNum(tEstPend)}</td>
+      </tr>
+    `;
+  }
+
+  // Render Chart CR7 per SA
+  const ctxSa = document.getElementById('chart-pp-cr7-sa');
+  if (ctxSa && typeof Chart !== 'undefined') {
+    if (ppChartCr7Sa) ppChartCr7Sa.destroy();
+    const chartSas = saStats.filter(s => s.sa !== '-' || s.total > 0);
+    ppChartCr7Sa = new Chart(ctxSa, {
+      type: 'bar',
+      data: {
+        labels: chartSas.map(s => s.sa),
+        datasets: [
+          { label: 'Total Saran CR7', data: chartSas.map(s => s.total), backgroundColor: 'rgba(100, 116, 139, 0.45)', borderColor: '#475569', borderWidth: 1, borderRadius: 5 },
+          { label: 'Sudah Datang Kembali', data: chartSas.map(s => s.returned), backgroundColor: 'rgba(79, 70, 229, 0.78)', borderColor: '#4338ca', borderWidth: 1, borderRadius: 5 },
+          { label: 'Sudah Perbaikan (Full)', data: chartSas.map(s => s.done), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderColor: '#059669', borderWidth: 1, borderRadius: 5 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'top', labels: { font: { size: 11, weight: 'bold' } } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11, weight: 'bold' } } },
+          y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10, weight: 'bold' } } }
+        }
+      }
+    });
+  }
 }
 
 function onPpCr7SearchInput() {
@@ -1227,6 +1404,14 @@ function exportFilteredCr7Records() {
     ]);
   }
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Tracking CR7');
+  const saStats = computeCr7StatsBySa(ppData.cr7Records || []);
+  const saRows = [
+    ['SA', 'Total CR7', 'Sudah Datang Kembali', '% Datang', 'Sudah Perbaikan (Full)', 'Perbaikan Sebagian', 'Datang Blm Ganti', 'Belum Kembali', 'Est Rp Selesai', 'Est Rp Peluang Sisa']
+  ];
+  for (const s of saStats) {
+    saRows.push([s.sa, s.total, s.returned, s.total ? Number(((s.returned / s.total) * 100).toFixed(1)) : 0, s.done, s.partial, s.retPend, s.notRet, s.estDone, s.estPend]);
+  }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(saRows), 'Rekap CR7 per SA');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Detail Tracking CR7');
   XLSX.writeFile(wb, `GYR_Tracking_Saran_CR7_${ppData.meta.refDate || 'export'}.xlsx`);
 }

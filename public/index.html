@@ -99,6 +99,11 @@
         <span>Part Predictive</span>
       </button>
 
+      <button onclick="openCr7DashboardTab(); toggleSidebar(false);" id="drawer-tab-cr7-dashboard" class="drawer-nav-btn">
+        <i class="fa-solid fa-wrench w-6 text-center text-base"></i>
+        <span>Dashboard CR7</span>
+      </button>
+
       <button onclick="switchTab('at-gyr-remind'); toggleSidebar(false);" id="drawer-tab-at-gyr-remind" class="drawer-nav-btn">
         <i class="fa-solid fa-bell w-6 text-center text-base"></i>
         <span>AT GYR REMIND</span>
@@ -3329,7 +3334,7 @@
             </button>
             <button onclick="switchPartPredictiveSubTab('cr7')" id="pp-subtab-cr7" class="pp-subtab-btn px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center space-x-2">
               <i class="fa-solid fa-wrench"></i>
-              <span>Tracking Saran CR7</span>
+              <span>Dashboard &amp; Tracking CR7</span>
               <span id="pp-cr7-count-pill" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-black">0</span>
             </button>
           </div>
@@ -3547,9 +3552,83 @@
           </div>
         </div>
 
-        <!-- SUB-TAB 4: TRACKING SARAN PERBAIKAN CR7 PASCA SERVIS -->
-        <div id="pp-panel-cr7" class="hidden space-y-4">
+        <!-- SUB-TAB 4: DASHBOARD & TRACKING SARAN PERBAIKAN CR7 PASCA SERVIS -->
+        <div id="pp-panel-cr7" class="hidden space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="pp-cr7-kpi-cards"></div>
+
+          <!-- Ringkasan Status CR7 + Grafik Performa per SA -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-sm font-black text-slate-900 flex items-center">
+                    <i class="fa-solid fa-chart-pie text-rose-600 mr-2"></i>
+                    <span>Ringkasan Status Saran CR7 &amp; Arti di Lapangan</span>
+                  </h3>
+                  <p class="text-[11px] text-slate-500 font-medium">Klik salah satu baris status untuk menyaring daftar unit CR7 di bagian bawah.</p>
+                </div>
+                <span class="text-[10px] font-extrabold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Klik baris = Filter</span>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-900 text-white font-black">
+                    <tr>
+                      <th class="py-2.5 px-3">Status CR7</th>
+                      <th class="py-2.5 px-3 text-right">Jumlah</th>
+                      <th class="py-2.5 px-3 text-right">Estimasi Nilai CR7</th>
+                      <th class="py-2.5 px-3">Arti di Lapangan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pp-cr7-status-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+              <div class="border-b border-slate-100 pb-3 mb-3">
+                <h3 class="text-sm font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-user-check text-indigo-600 mr-2"></i>
+                  <span>Grafik CR7 per SA (Saran vs Datang vs Perbaikan)</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 font-medium">Perbandingan jumlah saran CR7, unit yang kembali ke bengkel, dan realisasi perbaikan per SA.</p>
+              </div>
+              <div class="relative flex-1 min-h-[250px]">
+                <canvas id="chart-pp-cr7-sa"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Rekap CR7 per SA -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-sm font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-users-gear text-indigo-600 mr-2"></i>
+                  <span>Rekap CR7 per Service Advisor (SA) &mdash; Berapa Saran, Datang, &amp; Perbaikan</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 font-medium">Klik baris SA untuk melihat daftar unit milik SA tersebut di tabel rincian. <strong>Sudah Datang</strong> = Sudah Perbaikan + Sebagian + Datang Blm Ganti.</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead class="bg-slate-900 text-white font-black">
+                  <tr>
+                    <th class="py-2.5 px-3">SA</th>
+                    <th class="py-2.5 px-3 text-right">Total CR7</th>
+                    <th class="py-2.5 px-3 text-right">Sudah Datang Kembali</th>
+                    <th class="py-2.5 px-3 text-right">% Datang</th>
+                    <th class="py-2.5 px-3 text-right">✅ Sudah Perbaikan</th>
+                    <th class="py-2.5 px-3 text-right">🟠 Sebagian</th>
+                    <th class="py-2.5 px-3 text-right">⚠️ Datang Blm Ganti</th>
+                    <th class="py-2.5 px-3 text-right">⏳ Blm Kembali</th>
+                    <th class="py-2.5 px-3 text-right">Est. Rp Selesai (Done)</th>
+                    <th class="py-2.5 px-3 text-right">Est. Rp Peluang Sisa</th>
+                  </tr>
+                </thead>
+                <tbody id="pp-cr7-sa-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+              </table>
+            </div>
+          </div>
 
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -3818,7 +3897,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261218_ppcr7"></script>
-  <script src="js/part-predictive.js?v=20261218_ppcr7"></script>
+  <script src="js/app.js?v=20261218_ppcr7dash"></script>
+  <script src="js/part-predictive.js?v=20261218_ppcr7dash"></script>
 </body>
 </html>
