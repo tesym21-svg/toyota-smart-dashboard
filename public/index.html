@@ -3327,6 +3327,11 @@
               <span>Prediksi per VIN (Follow-Up)</span>
               <span id="pp-vin-count-pill" class="px-1.5 py-0.5 text-[10px] rounded-full bg-cyan-500 text-slate-950 font-black">0</span>
             </button>
+            <button onclick="switchPartPredictiveSubTab('cr7')" id="pp-subtab-cr7" class="pp-subtab-btn px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center space-x-2">
+              <i class="fa-solid fa-wrench"></i>
+              <span>Tracking Saran CR7</span>
+              <span id="pp-cr7-count-pill" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-black">0</span>
+            </button>
           </div>
           <div id="pp-year-filter-wrap" class="flex items-center gap-1.5 px-1">
             <!-- Year buttons populated dynamically (Semua, 2025, 2026, ...) -->
@@ -3506,6 +3511,8 @@
                 <option value="ALL">Semua Status (Jatuh Tempo &amp; Mendekati)</option>
                 <option value="DUE">Hanya Jatuh Tempo (Due)</option>
                 <option value="SOON">Hanya Mendekati Jatuh Tempo (Soon)</option>
+                <option value="CR7_PENDING">Ada Saran CR7 Belum Perbaikan</option>
+                <option value="CR7_DONE">Ada Saran CR7 Sudah Perbaikan</option>
               </select>
               <select id="pp-vin-filter-month" onchange="applyPpVinFilters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
                 <option value="ALL">Semua Bulan Kunjungan Terakhir</option>
@@ -3536,6 +3543,73 @@
             <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 font-bold pt-1">
               <div id="pp-vin-pagination-info">Menampilkan 0 data</div>
               <div class="flex items-center space-x-1" id="pp-vin-pagination-controls"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 4: TRACKING SARAN PERBAIKAN CR7 PASCA SERVIS -->
+        <div id="pp-panel-cr7" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="pp-cr7-kpi-cards"></div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div>
+                <h3 class="text-base font-black text-slate-900 flex items-center">
+                  <i class="fa-solid fa-wrench text-rose-600 mr-2"></i>
+                  <span>Monitoring Saran Perbaikan CR7 — Sudah Perbaikan vs Belum</span>
+                </h3>
+                <p class="text-xs text-slate-500 font-medium" id="pp-cr7-subtitle">Mencocokkan unit CR7 dengan kunjungan &amp; penggantian part setelah tanggal saran perbaikan.</p>
+              </div>
+              <button onclick="exportFilteredCr7Records()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center space-x-1.5 cursor-pointer">
+                <i class="fa-solid fa-download"></i>
+                <span>Export Data CR7 (.xlsx)</span>
+              </button>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input type="text" id="pp-cr7-search" oninput="onPpCr7SearchInput()" placeholder="🔍 Cari Nopol / VIN / Customer / Pekerjaan..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-rose-500">
+              <select id="pp-cr7-filter-status" onchange="applyPpCr7Filters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua Status CR7</option>
+                <option value="PENDING_ALL">Belum Selesai (Datang Belum Ganti + Sebagian + Belum Kembali)</option>
+                <option value="RETURNED_PENDING">⚠️ Sudah Datang Servis, Belum Perbaikan CR7</option>
+                <option value="PARTIAL">🟠 Perbaikan Sebagian (Ada Sisa Item)</option>
+                <option value="NOT_RETURNED">⏳ Belum Kembali Setelah Saran CR7</option>
+                <option value="DONE">✅ Sudah Perbaikan Sesuai Saran CR7</option>
+              </select>
+              <select id="pp-cr7-filter-sa" onchange="applyPpCr7Filters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua SA Pemberi Saran</option>
+              </select>
+              <select id="pp-cr7-filter-cat" onchange="applyPpCr7Filters()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 cursor-pointer">
+                <option value="ALL">Semua Kategori CR7</option>
+                <option value="urgent">Urgent</option>
+                <option value="safety">Safety</option>
+                <option value="comfortable">Comfortable</option>
+                <option value="efficient">Efficient</option>
+              </select>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-[600px] overflow-y-auto">
+              <table class="w-full text-xs text-left whitespace-nowrap">
+                <thead class="bg-slate-900 text-white uppercase font-black sticky top-0 z-10">
+                  <tr>
+                    <th class="py-2.5 px-3 text-center w-10">No</th>
+                    <th class="py-2.5 px-3">Tgl Saran &amp; SO CR7</th>
+                    <th class="py-2.5 px-3">Nopol / VIN / Customer</th>
+                    <th class="py-2.5 px-3 text-center">SA / Tek</th>
+                    <th class="py-2.5 px-3">Saran Pekerjaan &amp; Part CR7</th>
+                    <th class="py-2.5 px-3 text-right">Est. Biaya</th>
+                    <th class="py-2.5 px-3">Status Pelaksanaan &amp; Rincian</th>
+                    <th class="py-2.5 px-3">Kontak WA</th>
+                  </tr>
+                </thead>
+                <tbody id="pp-cr7-tbody" class="divide-y divide-slate-100 font-semibold"></tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 font-bold pt-1">
+              <div id="pp-cr7-pagination-info">Menampilkan 0 data</div>
+              <div class="flex items-center space-x-1" id="pp-cr7-pagination-controls"></div>
             </div>
           </div>
         </div>
@@ -3744,7 +3818,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261218_ppaccu"></script>
-  <script src="js/part-predictive.js?v=20261218_ppaccu"></script>
+  <script src="js/app.js?v=20261218_ppcr7"></script>
+  <script src="js/part-predictive.js?v=20261218_ppcr7"></script>
 </body>
 </html>

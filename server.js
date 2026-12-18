@@ -22,6 +22,9 @@ const GID_WIP_PLAN = '44824614';    // Planning Cetak SI OKTOBER
 const GID_WIP_TCARE = '1052469338'; // TCARE
 const GID_WIP_REPORT = '1595584966';// REPORT
 
+// Spreadsheet CR7 (Saran Perbaikan Setelah Servis)
+const DOC_ID_CR7 = '1Ji1MPCuOVvZ-j-udU-upzv46xBIiUXhnQnUEGGGVmnc';
+
 // Spreadsheet Part Predictive (Evergreen auto-discovers PART HYSTOR* & PENJUALAN SERVICE* tabs)
 const DOC_ID_PART_PREDICTIVE = '1DjmBMcQqj3aTsAE3ud1b4zHKhylIhdmKFjEH-nXxk2I';
 const FALLBACK_PP_PART_GIDS = [
@@ -120,13 +123,46 @@ async function fetchPartPredictiveData(forceRefresh = false) {
       return '';
     };
 
-    const [salesCsvs, partCsvs, accuCsv] = await Promise.all([
+    const fetchCr7CsvsSafe = async () => {
+      try {
+        const cr7Work = (async () => {
+          let cr7Tabs = [];
+          try {
+            const cHtml = await fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_CR7}/htmlview`);
+            const cMatches = [...cHtml.matchAll(/name:\s*"([^"]+)"[^}]*?gid:\s*"?(\d+)"?/g)];
+            const seenGid = new Set();
+            for (const m of cMatches) {
+              if (!seenGid.has(m[2])) {
+                seenGid.add(m[2]);
+                cr7Tabs.push({ name: m[1].trim(), gid: m[2].trim() });
+              }
+            }
+          } catch (_) {}
+          if (!cr7Tabs.length) cr7Tabs = [{ name: 'cr7', gid: '0' }];
+          const csvList = await Promise.all(cr7Tabs.map(t =>
+            fetchUrl(`https://docs.google.com/spreadsheets/d/${DOC_ID_CR7}/export?format=csv&gid=${t.gid}`)
+              .catch(() => '')
+          ));
+          return csvList.filter(c => c && !c.trim().startsWith('<'));
+        })();
+        return await Promise.race([
+          cr7Work,
+          new Promise((_, rej) => setTimeout(() => rej(new Error('CR7 timeout')), 6000))
+        ]);
+      } catch (err) {
+        console.warn('[Part Predictive] CR7 live fetch skipped:', err.message);
+      }
+      return [];
+    };
+
+    const [salesCsvs, partCsvs, accuCsv, cr7Csvs] = await Promise.all([
       Promise.all(salesTabs.map(fetchTabCsv)),
       Promise.all(partTabs.map(fetchTabCsv)),
-      fetchAccuCsvSafe()
+      fetchAccuCsvSafe(),
+      fetchCr7CsvsSafe()
     ]);
 
-    const result = computePartPredictive(salesCsvs, partCsvs, accuCsv);
+    const result = computePartPredictive(salesCsvs, partCsvs, accuCsv, cr7Csvs);
     result.meta.tabsLoaded = {
       sales: salesTabs.map(t => t.name),
       parts: partTabs.map(t => t.name)
@@ -136,7 +172,7 @@ async function fetchPartPredictiveData(forceRefresh = false) {
     const jsonBuf = Buffer.from(JSON.stringify(payload), 'utf8');
     const gzipBuf = zlib.gzipSync(jsonBuf, { level: 6 });
 
-    // Build ultra-compact lookup map (VIN & Nopol -> predicted parts + Accu Care status) for POTENSI FU
+    // Build ultra-compact lookup map (VIN & Nopol -> predicted parts + Accu Care + CR7 status) for POTENSI FU
     const byVin = {};
     const byNopol = {};
     for (const vp of (result.vinPredictions || [])) {
@@ -146,7 +182,8 @@ async function fetchPartPredictiveData(forceRefresh = false) {
         ekm: vp.ekm || 0,
         age: vp.age,
         sa: vp.sa || '',
-        accu: vp.accu || null
+        accu: vp.accu || null,
+        cr7: vp.cr7 || null
       };
       if (vp.v) byVin[vp.v] = compact;
       const npKey = String(vp.np || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -154,12 +191,21 @@ async function fetchPartPredictiveData(forceRefresh = false) {
     }
     // Include Accu Care-only records (e.g. recently Replaced Battery or Good Recharge not yet in vinPredictions)
     for (const [vinKey, accuVal] of Object.entries(result.accuCareLookupByVin || {})) {
-      if (!byVin[vinKey]) byVin[vinKey] = { due: [], soon: [], ekm: 0, age: null, sa: '', accu: accuVal };
+      if (!byVin[vinKey]) byVin[vinKey] = { due: [], soon: [], ekm: 0, age: null, sa: '', accu: accuVal, cr7: null };
       else if (!byVin[vinKey].accu) byVin[vinKey].accu = accuVal;
     }
     for (const [npKey, accuVal] of Object.entries(result.accuCareLookupByNopol || {})) {
-      if (!byNopol[npKey]) byNopol[npKey] = { due: [], soon: [], ekm: 0, age: null, sa: '', accu: accuVal };
+      if (!byNopol[npKey]) byNopol[npKey] = { due: [], soon: [], ekm: 0, age: null, sa: '', accu: accuVal, cr7: null };
       else if (!byNopol[npKey].accu) byNopol[npKey].accu = accuVal;
+    }
+    // Include CR7-only records (e.g. VINs with CR7 recommendations even if no regular due/soon parts)
+    for (const [vinKey, cr7Val] of Object.entries(result.cr7LookupByVin || {})) {
+      if (!byVin[vinKey]) byVin[vinKey] = { due: [], soon: [], ekm: 0, age: null, sa: cr7Val.sa || '', accu: null, cr7: cr7Val };
+      else if (!byVin[vinKey].cr7) byVin[vinKey].cr7 = cr7Val;
+    }
+    for (const [npKey, cr7Val] of Object.entries(result.cr7LookupByNopol || {})) {
+      if (!byNopol[npKey]) byNopol[npKey] = { due: [], soon: [], ekm: 0, age: null, sa: cr7Val.sa || '', accu: null, cr7: cr7Val };
+      else if (!byNopol[npKey].cr7) byNopol[npKey].cr7 = cr7Val;
     }
     const lookupPayload = {
       success: true,

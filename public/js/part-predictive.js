@@ -12,6 +12,9 @@ let ppVinFiltered = [];
 let ppVinPage = 1;
 const PP_VIN_PAGE_SIZE = 50;
 let ppVinSearchTimer = null;
+let ppCr7Filtered = [];
+let ppCr7Page = 1;
+let ppCr7SearchTimer = null;
 
 const PP_MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -69,11 +72,14 @@ function ppBuildWaLink(phoneStr, vinObj) {
   const accuNote = vinObj.accu?.st === 'RECHARGE'
     ? ` (termasuk pengecekan ulang Aki karena pemeriksaan Midtronics ${vinObj.accu.dt || 'sebelumnya'} tercatat Good Recharge)`
     : '';
+  const cr7Note = (vinObj.cr7 && vinObj.cr7.st !== 'DONE')
+    ? ` Selain itu, sesuai catatan pemeriksaan CR7 tgl ${vinObj.cr7.dt || '-'}, masih ada saran perbaikan (${vinObj.cr7.pend?.length ? vinObj.cr7.pend.join(', ') : (vinObj.cr7.job || vinObj.cr7.part || '-')}) yang belum dikerjakan.`
+    : '';
   const kmInfo = vinObj.ekm ? ` (est. ${ppFmtNum(vinObj.ekm)} km)` : '';
   const msg = encodeURIComponent(
     `Halo Bapak/Ibu ${vinObj.cp || vinObj.c || ''}, kami dari Agung Toyota Gianyar. ` +
     `Menginformasikan kendaraan ${vinObj.m || ''} (${vinObj.np || vinObj.v})${kmInfo} berdasarkan umur & pemakaiannya ` +
-    `direkomendasikan pengecekan/penggantian: ${partsText}${accuNote} agar kendaraan tetap prima & aman. ` +
+    `direkomendasikan pengecekan/penggantian: ${partsText}${accuNote} agar kendaraan tetap prima & aman.${cr7Note} ` +
     `Apakah berkenan kami bantu jadwalkan booking servis?`
   );
   return `https://wa.me/${waNum}?text=${msg}`;
@@ -156,6 +162,22 @@ function initPartPredictiveControls() {
   // VIN pill count
   const vinPill = document.getElementById('pp-vin-count-pill');
   if (vinPill) vinPill.textContent = ppFmtNum(meta.totalVinsWithPrediction);
+
+  // CR7 pill count & SA filter
+  const cr7Pill = document.getElementById('pp-cr7-count-pill');
+  if (cr7Pill) cr7Pill.textContent = ppFmtNum(meta.cr7Total || (ppData.cr7Records || []).length);
+
+  const cr7SaSel = document.getElementById('pp-cr7-filter-sa');
+  if (cr7SaSel) {
+    const cSaCounts = {};
+    for (const c of (ppData.cr7Records || [])) {
+      const sa = String(c.sa || '').trim() || '-';
+      if (sa !== '-') cSaCounts[sa] = (cSaCounts[sa] || 0) + 1;
+    }
+    const sortedCr7Sa = Object.entries(cSaCounts).sort((a, b) => b[1] - a[1]);
+    cr7SaSel.innerHTML = '<option value="ALL">Semua SA Pemberi Saran</option>' +
+      sortedCr7Sa.map(([s, cnt]) => `<option value="${ppEscHtml(s)}">SA: ${ppEscHtml(s)} (${ppFmtNum(cnt)} unit)</option>`).join('');
+  }
 
   // Year filter buttons
   const yrWrap = document.getElementById('pp-year-filter-wrap');
@@ -251,7 +273,7 @@ function setPartPredictiveYear(yr) {
 
 function switchPartPredictiveSubTab(subTab) {
   ppActiveSubTab = subTab;
-  const tabs = ['matrix', 'behavior', 'vin'];
+  const tabs = ['matrix', 'behavior', 'vin', 'cr7'];
   for (const t of tabs) {
     const btn = document.getElementById(`pp-subtab-${t}`);
     const panel = document.getElementById(`pp-panel-${t}`);
@@ -269,6 +291,10 @@ function switchPartPredictiveSubTab(subTab) {
   if (subTab === 'matrix') renderPpMatrixTab();
   else if (subTab === 'behavior') renderPpBehaviorTab();
   else if (subTab === 'vin') applyPpVinFilters();
+  else if (subTab === 'cr7') {
+    renderPpCr7Kpi();
+    applyPpCr7Filters();
+  }
 }
 
 function renderPartPredictiveAll() {
@@ -277,6 +303,10 @@ function renderPartPredictiveAll() {
   if (ppActiveSubTab === 'matrix') renderPpMatrixTab();
   else if (ppActiveSubTab === 'behavior') renderPpBehaviorTab();
   else if (ppActiveSubTab === 'vin') applyPpVinFilters();
+  else if (ppActiveSubTab === 'cr7') {
+    renderPpCr7Kpi();
+    applyPpCr7Filters();
+  }
 }
 
 function getPpActivePeriodStats() {
@@ -757,6 +787,8 @@ function applyPpVinFilters() {
     if (fMonth !== 'ALL' && v.lym !== fMonth) return false;
     if (fStatus === 'DUE' && (!v.due || v.due.length === 0)) return false;
     if (fStatus === 'SOON' && (!v.soon || v.soon.length === 0)) return false;
+    if (fStatus === 'CR7_PENDING' && (!v.cr7 || v.cr7.st === 'DONE')) return false;
+    if (fStatus === 'CR7_DONE' && (!v.cr7 || v.cr7.st !== 'DONE')) return false;
     if (fPart !== 'ALL') {
       const inDue = v.due && v.due.includes(fPart);
       const inSoon = v.soon && v.soon.includes(fPart);
@@ -817,6 +849,19 @@ function renderPpVinPage() {
           accuBadge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-sky-100 text-sky-900 border border-sky-200 text-[10px] font-bold" title="Accu Care: Good Battery (${ppEscHtml(v.accu.dt)})">🔋 Accu Care: Good (${ppEscHtml(v.accu.dt)})</span>`;
         }
       }
+      let cr7Badge = '';
+      if (v.cr7) {
+        const cr7Title = ppEscHtml(`${v.cr7.dt}: ${v.cr7.job || v.cr7.part || ''}`);
+        if (v.cr7.st === 'DONE') {
+          cr7Badge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-black" title="CR7 Sudah Perbaikan (${cr7Title})">✅ CR7: Sudah Perbaikan (${ppEscHtml(v.cr7.dt)})</span>`;
+        } else if (v.cr7.st === 'PARTIAL') {
+          cr7Badge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black" title="CR7 Perbaikan Sebagian (${cr7Title})">🟠 CR7: Sebagian (${ppEscHtml((v.cr7.pend || []).slice(0, 2).join(', '))})</span>`;
+        } else if (v.cr7.st === 'RETURNED_PENDING') {
+          cr7Badge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-black" title="CR7 Sudah Datang Servis (${ppEscHtml(v.cr7.lastV)}) Tapi Belum Perbaikan (${cr7Title})">⚠️ CR7: Datang Belum Ganti (${ppEscHtml(v.cr7.dt)})</span>`;
+        } else {
+          cr7Badge = `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded-md bg-purple-100 text-purple-900 border border-purple-300 text-[10px] font-black" title="CR7 Belum Kembali (${cr7Title})">📋 CR7: Belum Perbaikan (${ppEscHtml(v.cr7.dt)})</span>`;
+        }
+      }
       const waUrl = ppBuildWaLink(v.ph, v);
       const waBtn = waUrl
         ? `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-black transition"><i class="fa-brands fa-whatsapp"></i><span>${ppEscHtml(v.ph.split('/')[0].trim())}</span></a>`
@@ -839,7 +884,7 @@ function renderPpVinPage() {
           <div class="font-bold text-slate-700">${ppFmtNum(v.lkm)} km</div>
           <div class="text-[10px] font-black text-cyan-700">Est: ${ppFmtNum(v.ekm)} km</div>
         </td>
-        <td class="py-2 px-3 whitespace-normal min-w-[260px]">${dueBadges}${soonBadges}${accuBadge}</td>
+        <td class="py-2 px-3 whitespace-normal min-w-[260px]">${dueBadges}${soonBadges}${accuBadge}${cr7Badge}</td>
         <td class="py-2 px-3 text-center font-bold text-slate-700">${ppEscHtml(v.ld)}</td>
         <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 font-black text-[10px]">${ppEscHtml(v.sa || '-')}</span></td>
         <td class="py-2 px-3">
@@ -969,4 +1014,219 @@ function exportFilteredVinPredictions() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Target Follow-Up VIN');
   XLSX.writeFile(wb, `GYR_FollowUp_Part_Predictive_${ppData.meta.refDate || 'export'}.xlsx`);
+}
+
+// ============================================================================
+// SUB-TAB 4: TRACKING SARAN PERBAIKAN CR7 PASCA SERVIS
+// ============================================================================
+function ppCr7StatusLabel(st) {
+  if (st === 'DONE') return 'Sudah Perbaikan CR7';
+  if (st === 'PARTIAL') return 'Perbaikan Sebagian CR7';
+  if (st === 'RETURNED_PENDING') return 'Sudah Datang Servis, Belum Perbaikan CR7';
+  return 'Belum Kembali Setelah Saran CR7';
+}
+
+function renderPpCr7Kpi() {
+  const container = document.getElementById('pp-cr7-kpi-cards');
+  if (!container || !ppData) return;
+  const recs = ppData.cr7Records || [];
+  let done = 0, partial = 0, retPend = 0, notRet = 0;
+  let estDone = 0, estPend = 0;
+  for (const r of recs) {
+    if (r.st === 'DONE') { done++; estDone += (r.est || 0); }
+    else if (r.st === 'PARTIAL') { partial++; estPend += (r.est || 0); }
+    else if (r.st === 'RETURNED_PENDING') { retPend++; estPend += (r.est || 0); }
+    else { notRet++; estPend += (r.est || 0); }
+  }
+  const total = recs.length;
+  const pctDone = total > 0 ? ((done / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+
+  container.innerHTML = `
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="text-[11px] font-black uppercase text-slate-400">Total Saran CR7</div>
+      <div class="text-2xl font-black text-slate-900 mt-1">${ppFmtNum(total)} <span class="text-xs font-bold text-slate-500">unit</span></div>
+      <div class="text-[11px] text-slate-500 font-semibold mt-1">Database servis terupdate s/d ${ppEscHtml(ppData.meta.refDate || '-')}</div>
+    </div>
+    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 shadow-sm">
+      <div class="text-[11px] font-black uppercase text-emerald-700">Sudah Perbaikan CR7</div>
+      <div class="text-2xl font-black text-emerald-900 mt-1">${ppFmtNum(done)} <span class="text-xs font-extrabold text-emerald-700">(${pctDone}%)</span></div>
+      <div class="text-[11px] text-emerald-800 font-bold mt-1">Est. nilai CR7: Rp ${ppFmtNum(estDone)}</div>
+    </div>
+    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm">
+      <div class="text-[11px] font-black uppercase text-amber-800">Datang Belum Ganti / Sebagian</div>
+      <div class="text-2xl font-black text-amber-950 mt-1">${ppFmtNum(retPend + partial)} <span class="text-xs font-bold text-amber-800">(${retPend} blm / ${partial} seb.)</span></div>
+      <div class="text-[11px] text-amber-800 font-semibold mt-1">Unit aktif kembali, prioritas ditawari ulang</div>
+    </div>
+    <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 shadow-sm">
+      <div class="text-[11px] font-black uppercase text-rose-700">Belum Kembali + Sisa Potensi</div>
+      <div class="text-2xl font-black text-rose-950 mt-1">${ppFmtNum(notRet)} <span class="text-xs font-bold text-rose-700">belum balik</span></div>
+      <div class="text-[11px] text-rose-800 font-bold mt-1">Potensi belum selesai: Rp ${ppFmtNum(estPend)}</div>
+    </div>
+  `;
+}
+
+function onPpCr7SearchInput() {
+  clearTimeout(ppCr7SearchTimer);
+  ppCr7SearchTimer = setTimeout(() => applyPpCr7Filters(), 180);
+}
+
+function applyPpCr7Filters() {
+  if (!ppData) return;
+  const q = (document.getElementById('pp-cr7-search')?.value || '').trim().toUpperCase();
+  const fStatus = document.getElementById('pp-cr7-filter-status')?.value || 'ALL';
+  const fSa = document.getElementById('pp-cr7-filter-sa')?.value || 'ALL';
+  const fCat = document.getElementById('pp-cr7-filter-cat')?.value || 'ALL';
+
+  ppCr7Filtered = (ppData.cr7Records || []).filter(r => {
+    if (fStatus === 'PENDING_ALL' && r.st === 'DONE') return false;
+    else if (fStatus !== 'ALL' && fStatus !== 'PENDING_ALL' && r.st !== fStatus) return false;
+    if (fSa !== 'ALL' && (r.sa || '') !== fSa) return false;
+    if (fCat !== 'ALL' && (r.cat || '') !== fCat) return false;
+    if (q) {
+      const hay = `${r.v} ${r.np} ${r.cust} ${r.sa} ${r.job} ${r.part} ${r.so}`.toUpperCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  ppCr7Page = 1;
+  renderPpCr7Page();
+}
+
+function goToPpCr7Page(p) {
+  const maxP = Math.max(1, Math.ceil(ppCr7Filtered.length / PP_VIN_PAGE_SIZE));
+  ppCr7Page = Math.max(1, Math.min(maxP, p));
+  renderPpCr7Page();
+}
+
+function ppBuildCr7WaLink(r) {
+  if (!r.ph) return '';
+  const firstPhone = String(r.ph).split('/')[0].replace(/[^\d]/g, '');
+  if (firstPhone.length < 8) return '';
+  let waNum = firstPhone.startsWith('0') ? '62' + firstPhone.slice(1) : (!firstPhone.startsWith('62') ? '62' + firstPhone : firstPhone);
+  const saranTxt = (r.pend && r.pend.length) ? r.pend.join(', ') : (r.job || r.part || 'perbaikan kendaraan');
+  const msg = encodeURIComponent(
+    `Halo Bapak/Ibu ${r.cust || ''}, kami dari Agung Toyota Gianyar. ` +
+    `Mengingatkan catatan pemeriksaan kendaraan ${r.m || ''} (${r.np || r.v}) pada servis tgl ${r.dt} terkait rekomendasi perbaikan: ${saranTxt}. ` +
+    `Apakah berkenan kami bantu jadwalkan booking pengerjaannya agar kendaraan tetap aman & nyaman?`
+  );
+  return `https://wa.me/${waNum}?text=${msg}`;
+}
+
+function renderPpCr7Page() {
+  const tbody = document.getElementById('pp-cr7-tbody');
+  const infoEl = document.getElementById('pp-cr7-pagination-info');
+  const ctrlEl = document.getElementById('pp-cr7-pagination-controls');
+  const subEl = document.getElementById('pp-cr7-subtitle');
+  if (!tbody || !ppData) return;
+
+  const total = ppCr7Filtered.length;
+  const maxPage = Math.max(1, Math.ceil(total / PP_VIN_PAGE_SIZE));
+  const start = (ppCr7Page - 1) * PP_VIN_PAGE_SIZE;
+  const slice = ppCr7Filtered.slice(start, start + PP_VIN_PAGE_SIZE);
+
+  if (subEl) {
+    subEl.textContent = `Menampilkan ${ppFmtNum(total)} unit CR7 (dicocokkan terhadap kunjungan & penggantian part s/d ${ppData.meta.refDate}).`;
+  }
+
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 font-bold">Tidak ada data CR7 yang sesuai filter.</td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map((r, idx) => {
+      let stBadge = '';
+      if (r.st === 'DONE') {
+        stBadge = `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-black">✅ Sudah Perbaikan CR7</span>`;
+      } else if (r.st === 'PARTIAL') {
+        stBadge = `<span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">🟠 Perbaikan Sebagian</span>`;
+      } else if (r.st === 'RETURNED_PENDING') {
+        stBadge = `<span class="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-black">⚠️ Datang Servis (${ppEscHtml(r.lastV)}), Belum Perbaikan CR7</span>`;
+      } else {
+        stBadge = r.afterCutoff
+          ? `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold">🕒 CR7 Des (Menunggu Update Penjualan Des)</span>`
+          : `<span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 border border-purple-200 text-[10px] font-black">⏳ Belum Kembali Setelah Saran</span>`;
+      }
+
+      const catBadge = r.cat
+        ? `<span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${r.cat === 'urgent' ? 'bg-rose-600 text-white' : (r.cat === 'safety' ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 text-slate-700')}">${ppEscHtml(r.cat)}</span>`
+        : '';
+
+      const doneHtml = (r.done && r.done.length)
+        ? `<div class="text-[10px] text-emerald-700 font-bold mt-1">Sudah: ${ppEscHtml(r.done.join(', '))}</div>` : '';
+      const pendHtml = (r.pend && r.pend.length)
+        ? `<div class="text-[10px] text-rose-700 font-bold mt-0.5">Belum: ${ppEscHtml(r.pend.join(', '))}</div>` : '';
+      const visitHtml = (r.lastV && r.st !== 'RETURNED_PENDING')
+        ? `<div class="text-[10px] text-slate-500 mt-0.5">Kunjungan berikut: ${ppEscHtml(r.lastV)} (${ppEscHtml(r.lastVType)})</div>` : '';
+
+      const waUrl = ppBuildCr7WaLink(r);
+      const waBtn = (waUrl && r.st !== 'DONE')
+        ? `<a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-black transition"><i class="fa-brands fa-whatsapp"></i><span>Follow-Up</span></a>`
+        : (r.ph ? `<span class="text-[10px] text-slate-500">${ppEscHtml(r.ph.split('/')[0].trim())}</span>` : '<span class="text-[10px] text-slate-400">-</span>');
+
+      return `<tr class="hover:bg-rose-50/30">
+        <td class="py-2 px-3 text-center text-slate-400">${start + idx + 1}</td>
+        <td class="py-2 px-3">
+          <div class="font-black text-slate-900">${ppEscHtml(r.dt)}</div>
+          <div class="text-[10px] text-slate-500 font-mono">${ppEscHtml(r.so || '-')}</div>
+          ${catBadge}
+        </td>
+        <td class="py-2 px-3">
+          <div class="font-black text-indigo-800">${ppEscHtml(r.np || '-')}</div>
+          <div class="text-[10px] font-mono text-slate-500">${ppEscHtml(r.v || '-')}</div>
+          <div class="text-[10px] font-bold text-slate-700 truncate max-w-[180px]">${ppEscHtml(r.cust || '-')} ${r.m ? `(${ppEscHtml(r.m)})` : ''}</div>
+        </td>
+        <td class="py-2 px-3 text-center">
+          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-black text-[10px]">${ppEscHtml(r.sa || '-')}</span>
+          ${r.tech ? `<div class="text-[9px] text-slate-400 mt-0.5">${ppEscHtml(r.tech)}</div>` : ''}
+        </td>
+        <td class="py-2 px-3 whitespace-normal min-w-[230px] max-w-[300px]">
+          <div class="text-[11px] font-black text-slate-800">${ppEscHtml(r.job || '-')}</div>
+          ${r.part ? `<div class="text-[10px] text-slate-500 mt-0.5">Part: ${ppEscHtml(r.part)}</div>` : ''}
+        </td>
+        <td class="py-2 px-3 text-right font-black text-slate-800">
+          ${r.est ? 'Rp ' + ppFmtNum(r.est) : '-'}
+        </td>
+        <td class="py-2 px-3 whitespace-normal min-w-[240px]">
+          ${stBadge}
+          ${doneHtml}
+          ${pendHtml}
+          ${visitHtml}
+        </td>
+        <td class="py-2 px-3">${waBtn}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  if (infoEl) {
+    infoEl.textContent = total
+      ? `Menampilkan ${ppFmtNum(start + 1)}–${ppFmtNum(Math.min(total, start + PP_VIN_PAGE_SIZE))} dari ${ppFmtNum(total)} unit CR7 (Halaman ${ppCr7Page}/${maxPage})`
+      : 'Menampilkan 0 data';
+  }
+  if (ctrlEl) {
+    const btns = [];
+    btns.push(`<button onclick="goToPpCr7Page(${ppCr7Page - 1})" ${ppCr7Page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">&laquo; Prev</button>`);
+    const pStart = Math.max(1, ppCr7Page - 2);
+    const pEnd = Math.min(maxPage, pStart + 4);
+    for (let p = pStart; p <= pEnd; p++) {
+      btns.push(`<button onclick="goToPpCr7Page(${p})" class="px-2.5 py-1 rounded-lg border ${p === ppCr7Page ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-300 hover:bg-slate-100'} cursor-pointer">${p}</button>`);
+    }
+    btns.push(`<button onclick="goToPpCr7Page(${ppCr7Page + 1})" ${ppCr7Page >= maxPage ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Next &raquo;</button>`);
+    ctrlEl.innerHTML = btns.join('');
+  }
+}
+
+function exportFilteredCr7Records() {
+  if (!ppData || typeof XLSX === 'undefined') return;
+  const rows = [
+    ['No', 'Tgl Saran CR7', 'Service Order CR7', 'No Polisi', 'No Rangka (VIN)', 'Model', 'Customer', 'No HP', 'SA', 'Teknisi', 'Kategori', 'Saran Pekerjaan', 'Saran Part', 'Estimasi Rp', 'Status Pelaksanaan CR7', 'Item Sudah Diganti', 'Item Belum Diganti', 'Tgl Kunjungan Kembali Terakhir', 'Repair Type Kembali']
+  ];
+  for (const r of ppCr7Filtered) {
+    rows.push([
+      r.rowNo, r.dt, r.so, r.np, r.v, r.m, r.cust, r.ph, r.sa, r.tech, r.cat,
+      r.job, r.part, r.est, ppCr7StatusLabel(r.st),
+      (r.done || []).join(', '), (r.pend || []).join(', '), r.lastV, r.lastVType
+    ]);
+  }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Tracking CR7');
+  XLSX.writeFile(wb, `GYR_Tracking_Saran_CR7_${ppData.meta.refDate || 'export'}.xlsx`);
 }
