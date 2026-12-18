@@ -94,6 +94,18 @@ async function renderPartPredictiveTab() {
   await loadPartPredictiveData(false);
 }
 
+async function renderCr7DashboardTab() {
+  if (ppData) {
+    document.getElementById('cr7-loading-box')?.classList.add('hidden');
+    document.getElementById('cr7-error-box')?.classList.add('hidden');
+    document.getElementById('cr7-main-content')?.classList.remove('hidden');
+    renderPpCr7Kpi();
+    applyPpCr7Filters();
+    return;
+  }
+  await loadPartPredictiveData(false);
+}
+
 async function refreshPartPredictiveData() {
   await loadPartPredictiveData(true);
 }
@@ -108,10 +120,21 @@ async function loadPartPredictiveData(forceRefresh = false) {
   const refreshIcon = document.getElementById('pp-refresh-icon');
   const cacheBadge = document.getElementById('pp-cache-badge');
 
+  const cr7Loading = document.getElementById('cr7-loading-box');
+  const cr7Error = document.getElementById('cr7-error-box');
+  const cr7Main = document.getElementById('cr7-main-content');
+  const cr7Icon = document.getElementById('cr7-refresh-icon');
+  const cr7CacheBadge = document.getElementById('cr7-cache-badge');
+
   if (loadingBox && (!ppData || forceRefresh)) loadingBox.classList.remove('hidden');
   if (errorBox) errorBox.classList.add('hidden');
   if (mainContent && !ppData) mainContent.classList.add('hidden');
   if (refreshIcon) refreshIcon.classList.add('fa-spin');
+
+  if (cr7Loading && (!ppData || forceRefresh)) cr7Loading.classList.remove('hidden');
+  if (cr7Error) cr7Error.classList.add('hidden');
+  if (cr7Main && !ppData) cr7Main.classList.add('hidden');
+  if (cr7Icon) cr7Icon.classList.add('fa-spin');
 
   try {
     const url = forceRefresh ? '/api/part-predictive?refresh=1' : '/api/part-predictive';
@@ -123,11 +146,16 @@ async function loadPartPredictiveData(forceRefresh = false) {
     }
 
     ppData = json.data;
+    const badgeText = cacheStatus === 'HIT'
+      ? `Cache Instan • Hitung ${ppData.meta.computeMs} ms`
+      : `Live Sync • Hitung ${ppData.meta.computeMs} ms`;
     if (cacheBadge) {
-      cacheBadge.textContent = cacheStatus === 'HIT'
-        ? `Cache Instan • Hitung ${ppData.meta.computeMs} ms`
-        : `Live Sync • Hitung ${ppData.meta.computeMs} ms`;
+      cacheBadge.textContent = badgeText;
       cacheBadge.classList.remove('hidden');
+    }
+    if (cr7CacheBadge) {
+      cr7CacheBadge.textContent = badgeText;
+      cr7CacheBadge.classList.remove('hidden');
     }
 
     initPartPredictiveControls();
@@ -135,7 +163,13 @@ async function loadPartPredictiveData(forceRefresh = false) {
     if (errorBox) errorBox.classList.add('hidden');
     if (mainContent) mainContent.classList.remove('hidden');
 
+    if (cr7Loading) cr7Loading.classList.add('hidden');
+    if (cr7Error) cr7Error.classList.add('hidden');
+    if (cr7Main) cr7Main.classList.remove('hidden');
+
     renderPartPredictiveAll();
+    renderPpCr7Kpi();
+    applyPpCr7Filters();
   } catch (err) {
     console.error('[Part Predictive] Load failed:', err);
     if (loadingBox) loadingBox.classList.add('hidden');
@@ -144,9 +178,16 @@ async function loadPartPredictiveData(forceRefresh = false) {
       const msgEl = document.getElementById('pp-error-msg');
       if (msgEl) msgEl.textContent = err.message || 'Gagal mengambil data dari Google Sheets.';
     }
+    if (cr7Loading) cr7Loading.classList.add('hidden');
+    if (cr7Error) {
+      cr7Error.classList.remove('hidden');
+      const cr7Msg = document.getElementById('cr7-error-msg');
+      if (cr7Msg) cr7Msg.textContent = err.message || 'Gagal mengambil data dari Google Sheets.';
+    }
   } finally {
     ppLoading = false;
     if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+    if (cr7Icon) cr7Icon.classList.remove('fa-spin');
   }
 }
 
@@ -274,7 +315,7 @@ function setPartPredictiveYear(yr) {
 
 function switchPartPredictiveSubTab(subTab) {
   ppActiveSubTab = subTab;
-  const tabs = ['matrix', 'behavior', 'vin', 'cr7'];
+  const tabs = ['matrix', 'behavior', 'vin'];
   for (const t of tabs) {
     const btn = document.getElementById(`pp-subtab-${t}`);
     const panel = document.getElementById(`pp-panel-${t}`);
@@ -292,10 +333,6 @@ function switchPartPredictiveSubTab(subTab) {
   if (subTab === 'matrix') renderPpMatrixTab();
   else if (subTab === 'behavior') renderPpBehaviorTab();
   else if (subTab === 'vin') applyPpVinFilters();
-  else if (subTab === 'cr7') {
-    renderPpCr7Kpi();
-    applyPpCr7Filters();
-  }
 }
 
 function renderPartPredictiveAll() {
@@ -304,10 +341,6 @@ function renderPartPredictiveAll() {
   if (ppActiveSubTab === 'matrix') renderPpMatrixTab();
   else if (ppActiveSubTab === 'behavior') renderPpBehaviorTab();
   else if (ppActiveSubTab === 'vin') applyPpVinFilters();
-  else if (ppActiveSubTab === 'cr7') {
-    renderPpCr7Kpi();
-    applyPpCr7Filters();
-  }
 }
 
 function getPpActivePeriodStats() {

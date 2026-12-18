@@ -545,19 +545,6 @@ function switchTab(tabName) {
   updateDashboardView();
 }
 
-function openCr7DashboardTab() {
-  if (typeof ppActiveSubTab !== 'undefined') ppActiveSubTab = 'cr7';
-  switchTab('part-predictive');
-  if (typeof switchPartPredictiveSubTab === 'function') {
-    switchPartPredictiveSubTab('cr7');
-  }
-  document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active-drawer-btn'));
-  const cr7Btn = document.getElementById('drawer-tab-cr7-dashboard');
-  if (cr7Btn) cr7Btn.classList.add('active-drawer-btn');
-  const labelElem = document.getElementById('active-tab-label-text');
-  if (labelElem) labelElem.innerText = 'Dashboard CR7';
-}
-
 function updateDashboardView() {
   const { startDate, endDate, selectedMonth, monthIdx } = getActiveDateRange();
 
@@ -642,6 +629,8 @@ function updateDashboardView() {
     renderRetensiTab();
   } else if (currentTab === 'part-predictive') {
     if (typeof renderPartPredictiveTab === 'function') renderPartPredictiveTab();
+  } else if (currentTab === 'cr7-dashboard') {
+    if (typeof renderCr7DashboardTab === 'function') renderCr7DashboardTab();
   } else if (currentTab === 'at-gyr-remind') {
     renderAtGyrRemindTab();
   } else if (currentTab === 'accu-care') {
