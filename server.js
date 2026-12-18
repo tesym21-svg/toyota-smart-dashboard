@@ -103,10 +103,15 @@ async function fetchPartPredictiveData(forceRefresh = false) {
     const fetchTabCsv = async (tab) => {
       const url = `https://docs.google.com/spreadsheets/d/${DOC_ID_PART_PREDICTIVE}/export?format=csv&gid=${tab.gid}`;
       const csv = await fetchUrl(url);
-      if (!csv || csv.trim().startsWith('<!DOCTYPE') || csv.trim().startsWith('<html')) {
+      if (csv === null || csv === undefined) {
+        throw new Error(`Sheet "${tab.name}" gagal dimuat`);
+      }
+      const trimmed = csv.trim();
+      if (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
         throw new Error(`Sheet "${tab.name}" tidak bisa diakses (pastikan Share = Anyone with the link can view)`);
       }
-      return csv;
+      // Empty future-year sheet (e.g. PART HYSTORI 2027 created ahead of time) returns empty string — skip safely
+      return trimmed ? csv : '';
     };
 
     const fetchAccuCsvSafe = async () => {
