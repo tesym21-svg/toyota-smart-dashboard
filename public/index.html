@@ -468,13 +468,14 @@
             <p class="text-xs text-slate-500 font-semibold mt-0.5">Pemetaan alur pencapaian Target vs Actual, Gap (-/+), serta % Kontribusi masing-masing komponen terhadap Total KPI AT GYR.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
-            <!-- HOK Berjalan Control & Basis Target -->
-            <div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs" title="Aturan HOK Nasional: Tanggal Hitam (Senin-Jumat) = 1, Sabtu = 0.5, Tanggal Merah/Minggu = 0">
+            <!-- HOK Berjalan Otomatis & Basis Target -->
+            <div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs" title="HOK Nasional dihitung otomatis sesuai tanggal kalender / rentang tanggal: Tanggal Hitam (Senin-Jumat) = 1, Sabtu = 0,5, Tanggal Merah/Minggu = 0">
               <i class="fa-solid fa-calendar-check text-emerald-600"></i>
               <span class="font-bold text-slate-700">HOK Nasional:</span>
-              <input type="number" id="kpi-tree-hok-input" step="0.5" min="0.5" max="31" value="19" onchange="onKpiTreeHokChange()" class="w-14 px-1.5 py-0.5 text-center font-black text-emerald-900 bg-white border border-emerald-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <span class="font-bold text-slate-600">/ <strong id="kpi-tree-total-hok-label" class="text-slate-900">24.5</strong> HOK</span>
-              <span class="hidden xl:inline text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-200">Hitam=1 | Sab=0,5 | Merah=0</span>
+              <span id="kpi-tree-hok-auto-label" class="px-2 py-0.5 font-black text-emerald-900 bg-white border border-emerald-300 rounded-md tabular-nums">-</span>
+              <span class="font-bold text-slate-600">/ <strong id="kpi-tree-total-hok-label" class="text-slate-900">-</strong> HOK</span>
+              <span id="kpi-tree-hok-range-badge" class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-200">Auto</span>
+              <span class="hidden xl:inline text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-1.5 py-0.5 rounded border border-emerald-200">Hitam=1 | Sab=0,5 | Merah=0</span>
             </div>
 
             <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shadow-inner">
@@ -3955,7 +3956,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261223_fastload"></script>
-  <script defer src="js/part-predictive.js?v=20261223_fastload"></script>
+  <script src="js/app.js?v=20261223_autohok"></script>
+  <script defer src="js/part-predictive.js?v=20261223_autohok"></script>
 </body>
 </html>

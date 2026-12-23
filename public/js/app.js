@@ -954,6 +954,57 @@ function getMonthTotalNationalHok(ym) {
   return total;
 }
 
+// Hitung HOK Nasional berjalan secara otomatis penuh (konsisten di Bagan Pohon KPI & Tabel Master SA):
+// - Jika Rentang Tanggal dipersempit dalam bulan tsb -> hitung sesuai rentang tanggal tsb
+// - Jika bulan berjalan (sesuai tanggal kalender hari ini) -> hitung s/d tanggal hari ini (atau tanggal transaksi terbaru jika lebih maju)
+// - Jika bulan lampau -> hitung penuh 1 bulan
+function getAutoElapsedNationalHok(ym, jobs, startDate, endDate) {
+  const totalHok = getMonthTotalNationalHok(ym);
+  const maxDays = getDaysInMonthString(ym);
+  if (!ym || ym.length < 7) return { hokElapsed: totalHok, totalHok, startDay: 1, endDay: maxDays, isCustomRange: false };
+
+  const monthStartStr = `${ym}-01`;
+  const monthEndStr = `${ym}-${String(maxDays).padStart(2, '0')}`;
+  const isCustomRange = Boolean(
+    startDate && endDate &&
+    startDate.startsWith(ym) && endDate.startsWith(ym) &&
+    (startDate !== monthStartStr || endDate !== monthEndStr)
+  );
+
+  if (isCustomRange) {
+    const sDay = Math.max(1, Math.min(maxDays, parseInt(startDate.split('-')[2], 10) || 1));
+    const eDay = Math.max(sDay, Math.min(maxDays, parseInt(endDate.split('-')[2], 10) || maxDays));
+    const hokElapsed = Math.min(countWorkingDays(ym, sDay, eDay), totalHok);
+    return { hokElapsed, totalHok, startDay: sDay, endDay: eDay, isCustomRange: true };
+  }
+
+  const now = new Date();
+  const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  let lastTransDay = 0;
+  if (Array.isArray(jobs)) {
+    for (let i = 0; i < jobs.length; i++) {
+      const inv = jobs[i] && jobs[i].invDate;
+      if (inv && inv.startsWith(ym)) {
+        const d = parseInt(inv.split('-')[2], 10);
+        if (!isNaN(d) && d > lastTransDay) lastTransDay = d;
+      }
+    }
+  }
+
+  let endDay = maxDays;
+  if (ym === curYm) {
+    const todayDay = Math.min(now.getDate(), maxDays);
+    endDay = Math.max(todayDay, lastTransDay);
+  } else if (ym > curYm) {
+    endDay = lastTransDay > 0 ? lastTransDay : maxDays;
+  } else {
+    endDay = maxDays;
+  }
+
+  const hokElapsed = Math.min(countWorkingDays(ym, 1, endDay), totalHok);
+  return { hokElapsed, totalHok, startDay: 1, endDay, isCustomRange: false };
+}
+
 // Pembagian 5 Minggu Berdasarkan Struktur Kalender Nyata (Senin s/d Minggu):
 // - W1 = Tanggal 1 s/d Hari Minggu pertama di bulan tersebut
 // - W2, W3, W4 = Hari Senin s/d Hari Minggu berikutnya (7 hari kalender penuh)
@@ -1172,7 +1223,6 @@ function renderOverviewTab(monthJobs, targetCpus, targetRev, monthIdx) {
 // -------------------------------------------------------------
 let currentKpiTreeMode = 'cpus';
 let currentKpiTreeTargetBasis = 'hok'; // 'hok' = Target dibagi HOK x HOK Berjalan (Daily Pace), 'month' = Target Full Bulan
-let lastKpiTreeSelectedMonth = null;
 
 function refreshKpiTreesNow() {
   const { startDate, endDate, monthIdx } = getActiveDateRange();
@@ -1230,10 +1280,6 @@ function setKpiTreeTargetBasis(basis) {
     }
   });
 
-  refreshKpiTreesNow();
-}
-
-function onKpiTreeHokChange() {
   refreshKpiTreesNow();
 }
 
@@ -1393,41 +1439,22 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
 
   const { startDate, endDate, selectedMonth } = getActiveDateRange();
 
-  // Hitung Total HOK Nasional Bulan & HOK Nasional Berjalan
+  // Hitung Total HOK Nasional Bulan & HOK Nasional Berjalan secara otomatis penuh
   // Aturan HOK Nasional: Senin-Jumat (Hitam) = 1, Sabtu (Hitam) = 0.5, Minggu/Tanggal Merah = 0
-  const totalHok = getMonthTotalNationalHok(selectedMonth);
+  const { hokElapsed: hokBerjalan, totalHok, startDay: hokStartDay, endDay: hokEndDay, isCustomRange } =
+    getAutoElapsedNationalHok(selectedMonth, monthJobs, startDate, endDate);
+
+  const hokAutoLabel = document.getElementById('kpi-tree-hok-auto-label');
+  if (hokAutoLabel) hokAutoLabel.innerText = String(hokBerjalan).replace('.', ',');
   const totalHokLabel = document.getElementById('kpi-tree-total-hok-label');
-  if (totalHokLabel) totalHokLabel.innerText = totalHok;
-
-  const hokInput = document.getElementById('kpi-tree-hok-input');
-  if (hokInput && lastKpiTreeSelectedMonth !== selectedMonth) {
-    lastKpiTreeSelectedMonth = selectedMonth;
-    hokInput.max = totalHok;
-
-    // Hitung otomatis HOK Nasional Berjalan berdasarkan tanggal transaksi aktif pada bulan terpilih
-    const dayCounts = {};
-    monthJobs.forEach(j => {
-      if (j.invDate && j.invDate.startsWith(selectedMonth)) {
-        const d = parseInt(j.invDate.split('-')[2], 10);
-        if (!isNaN(d)) dayCounts[d] = (dayCounts[d] || 0) + 1;
-      }
-    });
-    const daysWithData = Object.keys(dayCounts).map(Number).sort((a, b) => a - b);
-    let activeEndDay = getDaysInMonthString(selectedMonth);
-    if (daysWithData.length > 0) {
-      const lastD = daysWithData[daysWithData.length - 1];
-      // Jika tanggal terakhir baru masuk sebagian kecil (< 10 baris) dan ada hari sebelumnya, gunakan hari penuh sebelumnya
-      if (dayCounts[lastD] < 10 && daysWithData.length > 1) {
-        activeEndDay = daysWithData[daysWithData.length - 2];
-      } else {
-        activeEndDay = lastD;
-      }
-    }
-    const autoHok = Math.min(countWorkingDays(selectedMonth, 1, activeEndDay), totalHok);
-    hokInput.value = autoHok;
+  if (totalHokLabel) totalHokLabel.innerText = String(totalHok).replace('.', ',');
+  const hokRangeBadge = document.getElementById('kpi-tree-hok-range-badge');
+  if (hokRangeBadge) {
+    hokRangeBadge.innerText = isCustomRange
+      ? `Auto Tgl ${hokStartDay}–${hokEndDay}`
+      : `Auto s/d Tgl ${hokEndDay}`;
   }
 
-  const hokBerjalan = hokInput ? Math.min(Math.max(parseFloat(hokInput.value) || totalHok, 0.5), totalHok) : totalHok;
   const hokRatio = totalHok > 0 ? (hokBerjalan / totalHok) : 1;
   const isHokMode = currentKpiTreeTargetBasis === 'hok';
 
@@ -2786,22 +2813,13 @@ function renderSaMasterPerformanceTable(monthJobs1, monthIdx) {
   }
 
   const targetGianyar = appData.targets.gianyarConsul || {};
-  const totalWorkingDays = getMonthTotalNationalHok(m1);
-  // Hitung HOK Nasional berjalan berdasarkan tanggal transaksi pada bulan m1
-  const m1DayCounts = {};
-  monthJobs1.forEach(j => {
-    if (j.invDate && j.invDate.startsWith(m1)) {
-      const d = parseInt(j.invDate.split('-')[2], 10);
-      if (!isNaN(d)) m1DayCounts[d] = (m1DayCounts[d] || 0) + 1;
-    }
-  });
-  const m1Days = Object.keys(m1DayCounts).map(Number).sort((a, b) => a - b);
-  let m1ActiveEndDay = getDaysInMonthString(m1);
-  if (m1Days.length > 0) {
-    const lastD = m1Days[m1Days.length - 1];
-    m1ActiveEndDay = (m1DayCounts[lastD] < 10 && m1Days.length > 1) ? m1Days[m1Days.length - 2] : lastD;
-  }
-  const hokElapsed = Math.min(countWorkingDays(m1, 1, m1ActiveEndDay), totalWorkingDays);
+  const activeRange = getActiveDateRange();
+  const { hokElapsed, totalHok: totalWorkingDays } = getAutoElapsedNationalHok(
+    m1,
+    monthJobs1,
+    activeRange.startDate,
+    activeRange.endDate
+  );
   const hokRemaining = Math.max(totalWorkingDays - hokElapsed, 0.5);
 
   const saList = ['AYU', 'AJS', 'WBN', 'FIK', 'THS', 'THS2', 'PDS'];
