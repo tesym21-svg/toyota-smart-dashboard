@@ -1,6 +1,10 @@
 {
   "version": 2,
   "functions": {
+    "api/data.js": {
+      "maxDuration": 60,
+      "includeFiles": "data/**"
+    },
     "api/part-predictive.js": {
       "maxDuration": 60
     },

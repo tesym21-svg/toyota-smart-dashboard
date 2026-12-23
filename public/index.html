@@ -4,35 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard Pencapaian Booking & CPUS Revenue - AT GYR</title>
+  <!-- Early API Prefetch: start fetching core data immediately in parallel with CSS/JS -->
+  <script>
+    window.__coreDataPromise = fetch('/api/data?scope=core')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  </script>
   <!-- Google Fonts: Plus Jakarta Sans, Inter, Outfit, Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
+  <!-- Chart.js CDN (needed for Overview chart) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- SheetJS (xlsx) for Excel Export CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- html2canvas & jsPDF for Full Table Image (PNG/JPG) & PDF Export CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <!-- PptxGenJS for PowerPoint (PPT) Export -->
-  <script src="vendor/pptxgen.bundle.js"></script>
+  <!-- Deferred Heavy Export & Map Libraries (non-blocking for fast initial render) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script defer src="vendor/pptxgen.bundle.js"></script>
   <script>
     // Fallback CDN if vendor script fails to load
-    if (typeof PptxGenJS === 'undefined') {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
-      document.head.appendChild(script);
-    }
+    window.addEventListener('load', function () {
+      if (typeof PptxGenJS === 'undefined') {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+        document.head.appendChild(script);
+      }
+    });
   </script>
   <!-- FontAwesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Leaflet Interactive Map CDN -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet Interactive Map CDN (non-blocking until Map tab is opened) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /></noscript>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="css/custom.css">
   <link rel="icon" type="image/png" href="img/favicon-circle.png?v=20261128">
   <link rel="shortcut icon" href="img/favicon-circle.png?v=20261128">
@@ -227,8 +234,8 @@
           <span>Download Excel (.xlsx)</span>
         </button>
 
-        <button id="refresh-btn" onclick="loadDashboardData()" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-sm px-4 py-2 rounded-xl shadow-lg transition-all flex items-center space-x-2 cursor-pointer">
-          <i class="fa-solid fa-rotate text-base"></i>
+        <button id="refresh-btn" onclick="loadDashboardData(true)" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold text-sm px-4 py-2 rounded-xl shadow-lg transition-all flex items-center space-x-2 cursor-pointer">
+          <i id="refresh-btn-icon" class="fa-solid fa-rotate text-base"></i>
           <span>Refresh Data</span>
         </button>
       </div>
@@ -3790,7 +3797,7 @@
           data-src="/remind/"
           title="AT GYR REMIND - Sistem Pengingat Otomatis WA & Email"
           class="w-full h-[calc(100vh-195px)] min-h-[780px] border-0 bg-white block"
-          onload="onAtGyrRemindFrameLoaded()"
+          onload="if (typeof onAtGyrRemindFrameLoaded === 'function') onAtGyrRemindFrameLoaded()"
         ></iframe>
       </div>
     </div>
@@ -3839,7 +3846,7 @@
           data-src="/accucare/"
           title="Accu Care - Agung Toyota Gianyar"
           class="w-full h-[calc(100vh-195px)] min-h-[780px] border-0 bg-white block"
-          onload="onAccuCareFrameLoaded()"
+          onload="if (typeof onAccuCareFrameLoaded === 'function') onAccuCareFrameLoaded()"
         ></iframe>
       </div>
     </div>
@@ -3932,7 +3939,7 @@
           data-base-src="https://sbe-oil-funneling-app-xb1l.vercel.app"
           title="SBE Oil Funneling - Agung Toyota Gianyar"
           class="w-full h-[calc(100vh-195px)] min-h-[780px] border-0 bg-white block"
-          onload="onSbeOilFunnelingFrameLoaded()"
+          onload="if (typeof onSbeOilFunnelingFrameLoaded === 'function') onSbeOilFunnelingFrameLoaded()"
         ></iframe>
       </div>
     </div>
@@ -3948,7 +3955,7 @@
   </footer>
 
   <!-- App Script -->
-  <script src="js/app.js?v=20261218_wiplastupdate"></script>
-  <script src="js/part-predictive.js?v=20261218_wiplastupdate"></script>
+  <script src="js/app.js?v=20261223_fastload"></script>
+  <script defer src="js/part-predictive.js?v=20261223_fastload"></script>
 </body>
 </html>

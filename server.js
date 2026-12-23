@@ -240,16 +240,51 @@ async function fetchPartPredictiveData(forceRefresh = false) {
   }
 }
 
-function fetchUrl(url) {
+function fetchUrl(url, timeoutMs = 12000, redirectsLeft = 5) {
   return new Promise((resolve, reject) => {
-    https.get(url, (res) => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        return fetchUrl(res.headers.location).then(resolve).catch(reject);
+    const req = https.get(
+      url,
+      {
+        headers: {
+          'Accept-Encoding': 'gzip, deflate',
+          'User-Agent': 'Mozilla/5.0 (compatible; DashboardATGYR/1.0)'
+        }
+      },
+      (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          if (redirectsLeft <= 0) return reject(new Error('Too many redirects'));
+          const nextUrl = res.headers.location.startsWith('http')
+            ? res.headers.location
+            : new URL(res.headers.location, url).toString();
+          return fetchUrl(nextUrl, timeoutMs, redirectsLeft - 1).then(resolve).catch(reject);
+        }
+        const encoding = String(res.headers['content-encoding'] || '').toLowerCase();
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => {
+          const raw = Buffer.concat(chunks);
+          if (encoding === 'gzip') {
+            zlib.gunzip(raw, (err, decoded) => {
+              if (err) return reject(err);
+              resolve(decoded.toString('utf8'));
+            });
+          } else if (encoding === 'deflate') {
+            zlib.inflate(raw, (err, decoded) => {
+              if (err) return reject(err);
+              resolve(decoded.toString('utf8'));
+            });
+          } else {
+            resolve(raw.toString('utf8'));
+          }
+        });
+        res.on('error', reject);
       }
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => resolve(data));
-    }).on('error', reject);
+    );
+    req.setTimeout(timeoutMs, () => {
+      req.destroy(new Error(`Request timeout after ${timeoutMs}ms`));
+    });
+    req.on('error', reject);
   });
 }
 
@@ -1342,98 +1377,245 @@ async function fetchWipFromSheet() {
   return null;
 }
 
+// In-memory TTL cache + in-flight deduplication + pre-gzipped payloads for /api/data
+const CORE_DATA_CACHE_TTL_MS = 5 * 60 * 1000;      // 5 minutes
+const SECONDARY_DATA_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+let coreDataCache = null;
+let coreDataCacheAt = 0;
+let coreDataInFlight = null;
+
+let secondaryDataCache = null;
+let secondaryDataCacheAt = 0;
+let secondaryDataInFlight = null;
+
+let cachedJob2025List = null;
+
+async function getJob2025ListCached(forceRefresh = false) {
+  if (!forceRefresh && cachedJob2025List && cachedJob2025List.length > 0) {
+    return cachedJob2025List;
+  }
+  const localPath = path.join(DATA_DIR, 'sheet_job_history_2025.csv');
+  // 2025 historical data is static; prefer bundled local CSV to save ~5 MB download on cold starts
+  if (!forceRefresh && fs.existsSync(localPath)) {
+    try {
+      const localCsv = fs.readFileSync(localPath, 'utf8');
+      if (localCsv && localCsv.length > 500) {
+        cachedJob2025List = parseJobRows(parseCSV(localCsv));
+        return cachedJob2025List;
+      }
+    } catch (_) {}
+  }
+  const job2025Csv = await getSheetData(GID_JOB_HISTORY_2025, 'sheet_job_history_2025.csv');
+  cachedJob2025List = parseJobRows(parseCSV(job2025Csv));
+  return cachedJob2025List;
+}
+
+async function loadCoreDashboardData(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && coreDataCache && (now - coreDataCacheAt) < CORE_DATA_CACHE_TTL_MS) {
+    return { ...coreDataCache, fromCache: true };
+  }
+  if (!forceRefresh && coreDataInFlight) {
+    return coreDataInFlight;
+  }
+
+  const work = (async () => {
+    const [bookingCsv, jobCsv] = await Promise.all([
+      getSheetData(GID_BOOKING, 'sheet_booking.csv'),
+      getSheetData(GID_JOB_HISTORY, 'sheet_job_history.csv')
+    ]);
+
+    const bookingRows = parseCSV(bookingCsv);
+    const jobRows = parseCSV(jobCsv);
+
+    const bookingVinMonthSet = new Set();
+    const jobList = parseJobRows(jobRows);
+
+    jobList.forEach(j => {
+      const monthStr = j.invDate.substring(0, 7);
+      bookingVinMonthSet.add(`${j.vin.toUpperCase()}_${monthStr}`);
+    });
+
+    // Parse Booking Records with strict date & VIN filtering
+    const bookingList = [];
+    if (bookingRows.length > 1) {
+      for (let i = 1; i < bookingRows.length; i++) {
+        const row = bookingRows[i];
+        if (!row || row.length < 20) continue;
+
+        const arrivalDate = normalizeDate(row[18]);
+        const vin = (row[67] || '').trim();
+        if (!arrivalDate || !vin || vin.length < 8) continue; // Ignore non-booking or shifted rows
+
+        const pic = (row[8] || '').trim();
+        const bookingDate = normalizeDate(row[16]) || '';
+        const repairType = row[4] || '';
+
+        const monthStr = arrivalDate.substring(0, 7);
+        const isCai = bookingVinMonthSet.has(`${vin.toUpperCase()}_${monthStr}`);
+
+        bookingList.push({
+          vin,
+          pic,
+          arrivalDate,
+          bookingDate,
+          repairType,
+          isCai
+        });
+      }
+    }
+
+    let targets = {};
+    const targetsPath = path.join(DATA_DIR, 'targets.json');
+    if (fs.existsSync(targetsPath)) {
+      targets = JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
+    }
+
+    const data = {
+      bookings: bookingList,
+      jobHistory: jobList,
+      targets: targets
+    };
+    const jsonBuf = Buffer.from(JSON.stringify({ success: true, scope: 'core', data }), 'utf8');
+    const gzipBuf = zlib.gzipSync(jsonBuf, { level: 6 });
+
+    coreDataCache = { data, jsonBuf, gzipBuf };
+    coreDataCacheAt = Date.now();
+    return { ...coreDataCache, fromCache: false };
+  })();
+
+  coreDataInFlight = work;
+  try {
+    return await work;
+  } finally {
+    if (coreDataInFlight === work) coreDataInFlight = null;
+  }
+}
+
+async function loadSecondaryDashboardData(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && secondaryDataCache && (now - secondaryDataCacheAt) < SECONDARY_DATA_CACHE_TTL_MS) {
+    return { ...secondaryDataCache, fromCache: true };
+  }
+  if (!forceRefresh && secondaryDataInFlight) {
+    return secondaryDataInFlight;
+  }
+
+  const work = (async () => {
+    const [job2025List, stoCsv, uioCsv, wipLive, kpiLive] = await Promise.all([
+      getJob2025ListCached(forceRefresh),
+      getSheetData(GID_STO, 'sheet_sto.csv'),
+      getSheetByName('UIO', 'sheet_uio.csv'),
+      fetchWipFromSheet().catch(() => null),
+      getLiveKpiTeknisiData().catch(() => null)
+    ]);
+
+    const uioList = parseUioRows(parseCSV(uioCsv));
+    const wip = wipLive || {};
+    const sto = parseStoSheet(stoCsv);
+
+    let kpiTeknisi = kpiLive;
+    if (!kpiTeknisi || !kpiTeknisi.groups || kpiTeknisi.groups.length === 0) {
+      const kpiPath = path.join(DATA_DIR, 'kpi_teknisi.json');
+      if (fs.existsSync(kpiPath)) {
+        try { kpiTeknisi = JSON.parse(fs.readFileSync(kpiPath, 'utf8')); } catch (_) {}
+      }
+    }
+
+    const data = {
+      jobHistory2025: job2025List,
+      uio: uioList,
+      wip: wip,
+      sto: sto,
+      kpiTeknisi: kpiTeknisi
+    };
+    const jsonBuf = Buffer.from(JSON.stringify({ success: true, scope: 'secondary', data }), 'utf8');
+    const gzipBuf = zlib.gzipSync(jsonBuf, { level: 6 });
+
+    secondaryDataCache = { data, jsonBuf, gzipBuf };
+    secondaryDataCacheAt = Date.now();
+    return { ...secondaryDataCache, fromCache: false };
+  })();
+
+  secondaryDataInFlight = work;
+  try {
+    return await work;
+  } finally {
+    if (secondaryDataInFlight === work) secondaryDataInFlight = null;
+  }
+}
+
+function sendCompressedJson(req, res, jsonBuf, gzipBuf, extraHeaders = {}) {
+  const acceptEnc = String(req.headers['accept-encoding'] || '');
+  const baseHeaders = {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...extraHeaders
+  };
+  if (acceptEnc.includes('gzip') && gzipBuf) {
+    res.writeHead(200, { ...baseHeaders, 'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
+    res.end(gzipBuf);
+  } else {
+    res.writeHead(200, baseHeaders);
+    res.end(jsonBuf);
+  }
+}
+
 const handleRequest = async (req, res) => {
   const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
   const pathname = parsedUrl.pathname;
 
   if (pathname === '/api/data' && req.method === 'GET') {
+    const scope = (parsedUrl.searchParams.get('scope') || '').toLowerCase();
+    const forceRefresh = parsedUrl.searchParams.get('refresh') === '1' || parsedUrl.searchParams.get('refresh') === 'true';
     try {
-      const [bookingCsv, jobCsv, stoCsv, job2025Csv, uioCsv, wipLive, kpiLive] = await Promise.all([
-        getSheetData(GID_BOOKING, 'sheet_booking.csv'),
-        getSheetData(GID_JOB_HISTORY, 'sheet_job_history.csv'),
-        getSheetData(GID_STO, 'sheet_sto.csv'),
-        getSheetData(GID_JOB_HISTORY_2025, 'sheet_job_history_2025.csv'),
-        getSheetByName('UIO', 'sheet_uio.csv'),
-        fetchWipFromSheet().catch(() => null),
-        getLiveKpiTeknisiData().catch(() => null)
+      if (scope === 'core') {
+        const core = await loadCoreDashboardData(forceRefresh);
+        const cacheControl = forceRefresh ? 'no-cache' : 'public, s-maxage=120, stale-while-revalidate=600';
+        sendCompressedJson(req, res, core.jsonBuf, core.gzipBuf, {
+          'Cache-Control': cacheControl,
+          'X-Data-Scope': 'core',
+          'X-Data-Cache': core.fromCache ? 'HIT' : 'MISS'
+        });
+        return;
+      }
+
+      if (scope === 'secondary') {
+        const sec = await loadSecondaryDashboardData(forceRefresh);
+        const cacheControl = forceRefresh ? 'no-cache' : 'public, s-maxage=300, stale-while-revalidate=900';
+        sendCompressedJson(req, res, sec.jsonBuf, sec.gzipBuf, {
+          'Cache-Control': cacheControl,
+          'X-Data-Scope': 'secondary',
+          'X-Data-Cache': sec.fromCache ? 'HIT' : 'MISS'
+        });
+        return;
+      }
+
+      // Default full payload (backward-compatible, cached & gzipped)
+      const [core, sec] = await Promise.all([
+        loadCoreDashboardData(forceRefresh),
+        loadSecondaryDashboardData(forceRefresh)
       ]);
-
-      const bookingRows = parseCSV(bookingCsv);
-      const jobRows = parseCSV(jobCsv);
-      const job2025Rows = parseCSV(job2025Csv);
-      const uioRows = parseCSV(uioCsv);
-
-      const bookingVinMonthSet = new Set();
-      const jobList = parseJobRows(jobRows);
-      const job2025List = parseJobRows(job2025Rows);
-      const uioList = parseUioRows(uioRows);
-
-      jobList.forEach(j => {
-        const monthStr = j.invDate.substring(0, 7);
-        bookingVinMonthSet.add(`${j.vin.toUpperCase()}_${monthStr}`);
-      });
-
-      // Parse Booking Records with strict date & VIN filtering
-      const bookingList = [];
-      if (bookingRows.length > 1) {
-        for (let i = 1; i < bookingRows.length; i++) {
-          const row = bookingRows[i];
-          if (!row || row.length < 20) continue;
-
-          const arrivalDate = normalizeDate(row[18]);
-          const vin = (row[67] || '').trim();
-          if (!arrivalDate || !vin || vin.length < 8) continue; // Ignore non-booking or shifted rows
-
-          const pic = (row[8] || '').trim();
-          const bookingDate = normalizeDate(row[16]) || '';
-          const repairType = row[4] || '';
-
-          const monthStr = arrivalDate.substring(0, 7);
-          const isCai = bookingVinMonthSet.has(`${vin.toUpperCase()}_${monthStr}`);
-
-          bookingList.push({
-            vin,
-            pic,
-            arrivalDate,
-            bookingDate,
-            repairType,
-            isCai
-          });
-        }
-      }
-
-      let targets = {};
-      const targetsPath = path.join(DATA_DIR, 'targets.json');
-      if (fs.existsSync(targetsPath)) {
-        targets = JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
-      }
-
-      const wip = wipLive || {};
-
-      const sto = parseStoSheet(stoCsv);
-
-      let kpiTeknisi = kpiLive;
-      if (!kpiTeknisi || !kpiTeknisi.groups || kpiTeknisi.groups.length === 0) {
-        const kpiPath = path.join(DATA_DIR, 'kpi_teknisi.json');
-        if (fs.existsSync(kpiPath)) {
-          try { kpiTeknisi = JSON.parse(fs.readFileSync(kpiPath, 'utf8')); } catch (_) {}
-        }
-      }
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
+      const fullPayload = {
         success: true,
         data: {
-          bookings: bookingList,
-          jobHistory: jobList,
-          jobHistory2025: job2025List,
-          uio: uioList,
-          targets: targets,
-          wip: wip,
-          sto: sto,
-          kpiTeknisi: kpiTeknisi
+          bookings: core.data.bookings,
+          jobHistory: core.data.jobHistory,
+          jobHistory2025: sec.data.jobHistory2025,
+          uio: sec.data.uio,
+          targets: core.data.targets,
+          wip: sec.data.wip,
+          sto: sec.data.sto,
+          kpiTeknisi: sec.data.kpiTeknisi
         }
-      }));
+      };
+      const fullJson = Buffer.from(JSON.stringify(fullPayload), 'utf8');
+      const fullGzip = zlib.gzipSync(fullJson, { level: 6 });
+      const cacheControl = forceRefresh ? 'no-cache' : 'public, s-maxage=120, stale-while-revalidate=600';
+      sendCompressedJson(req, res, fullJson, fullGzip, {
+        'Cache-Control': cacheControl,
+        'X-Data-Scope': 'full',
+        'X-Data-Cache': (core.fromCache && sec.fromCache) ? 'HIT' : 'MISS'
+      });
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, error: err.message }));
@@ -1724,8 +1906,28 @@ const handleRequest = async (req, res) => {
         res.end(`Server Error: ${err.code}`);
       }
     } else {
-      res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content);
+      const compressible = ['.html', '.js', '.css', '.json', '.svg'].includes(ext);
+      const acceptEnc = String(req.headers['accept-encoding'] || '');
+      const cacheHeader = ext === '.html' ? 'no-cache' : 'public, max-age=3600';
+      if (compressible && acceptEnc.includes('gzip') && content.length > 1024) {
+        zlib.gzip(content, { level: 6 }, (gzErr, gzContent) => {
+          if (gzErr) {
+            res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': cacheHeader });
+            res.end(content);
+          } else {
+            res.writeHead(200, {
+              'Content-Type': contentType,
+              'Content-Encoding': 'gzip',
+              'Vary': 'Accept-Encoding',
+              'Cache-Control': cacheHeader
+            });
+            res.end(gzContent);
+          }
+        });
+      } else {
+        res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': cacheHeader });
+        res.end(content);
+      }
     }
   });
 };

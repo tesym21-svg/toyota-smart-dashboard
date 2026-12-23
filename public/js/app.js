@@ -218,64 +218,254 @@ function initDashboardFont() {
   changeDashboardFont(saved);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  initDashboardFont();
-  loadDashboardData();
-});
+// Lightweight IndexedDB Cache for Instant Startup (< 0.5s on repeat visits)
+const DASHBOARD_IDB_NAME = 'at_gyr_dashboard_cache_v1';
+const DASHBOARD_IDB_STORE = 'snapshots';
 
-async function loadDashboardData() {
-  const statusText = document.getElementById('data-status-text');
-  if (statusText) statusText.innerText = 'Memuat data...';
+function openDashboardCacheDB() {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === 'undefined') return resolve(null);
+    try {
+      const req = indexedDB.open(DASHBOARD_IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(DASHBOARD_IDB_STORE)) {
+          db.createObjectStore(DASHBOARD_IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
 
+async function idbGetSnapshot(key) {
   try {
-    const res = await fetch('/api/data');
-    const json = await res.json();
+    const db = await openDashboardCacheDB();
+    if (!db) return null;
+    return await new Promise((resolve) => {
+      const tx = db.transaction(DASHBOARD_IDB_STORE, 'readonly');
+      const req = tx.objectStore(DASHBOARD_IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch (_) {
+    return null;
+  }
+}
 
-    if (json.success) {
-      appData = json.data;
-      if (!appData.jobHistory2025) appData.jobHistory2025 = [];
+async function idbSetSnapshot(key, value) {
+  try {
+    const db = await openDashboardCacheDB();
+    if (!db) return;
+    await new Promise((resolve) => {
+      const tx = db.transaction(DASHBOARD_IDB_STORE, 'readwrite');
+      tx.objectStore(DASHBOARD_IDB_STORE).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (_) {}
+}
 
-      // Keep server database and local cache in sync without letting stale cache overwrite fresh server data
-      try {
-        const localKpiStr = localStorage.getItem('kpi_teknisi_custom_data');
-        if (localKpiStr) {
-          const localKpi = JSON.parse(localKpiStr);
-          if (localKpi && localKpi.groups && localKpi.groups.length > 0) {
-            const localSaved = localKpi._savedAt || 0;
-            const serverSaved = (appData.kpiTeknisi && appData.kpiTeknisi._savedAt) || 0;
-            // If local data was updated recently (< 10 mins) and is newer than server response, preserve local
-            if (localSaved > serverSaved && (Date.now() - localSaved < 10 * 60 * 1000)) {
-              appData.kpiTeknisi = localKpi;
-            } else if (appData.kpiTeknisi && appData.kpiTeknisi.groups && appData.kpiTeknisi.groups.length > 0) {
-              localStorage.setItem('kpi_teknisi_custom_data', JSON.stringify(appData.kpiTeknisi));
-            } else {
-              appData.kpiTeknisi = localKpi;
-            }
-          } else if (appData.kpiTeknisi && appData.kpiTeknisi.groups && appData.kpiTeknisi.groups.length > 0) {
-            localStorage.setItem('kpi_teknisi_custom_data', JSON.stringify(appData.kpiTeknisi));
-          }
+function syncKpiLocalStorageWithServer() {
+  try {
+    const localKpiStr = localStorage.getItem('kpi_teknisi_custom_data');
+    if (localKpiStr) {
+      const localKpi = JSON.parse(localKpiStr);
+      if (localKpi && localKpi.groups && localKpi.groups.length > 0) {
+        const localSaved = localKpi._savedAt || 0;
+        const serverSaved = (appData.kpiTeknisi && appData.kpiTeknisi._savedAt) || 0;
+        // If local data was updated recently (< 10 mins) and is newer than server response, preserve local
+        if (localSaved > serverSaved && (Date.now() - localSaved < 10 * 60 * 1000)) {
+          appData.kpiTeknisi = localKpi;
         } else if (appData.kpiTeknisi && appData.kpiTeknisi.groups && appData.kpiTeknisi.groups.length > 0) {
           localStorage.setItem('kpi_teknisi_custom_data', JSON.stringify(appData.kpiTeknisi));
+        } else {
+          appData.kpiTeknisi = localKpi;
         }
-      } catch (_) {}
+      } else if (appData.kpiTeknisi && appData.kpiTeknisi.groups && appData.kpiTeknisi.groups.length > 0) {
+        localStorage.setItem('kpi_teknisi_custom_data', JSON.stringify(appData.kpiTeknisi));
+      }
+    } else if (appData.kpiTeknisi && appData.kpiTeknisi.groups && appData.kpiTeknisi.groups.length > 0) {
+      localStorage.setItem('kpi_teknisi_custom_data', JSON.stringify(appData.kpiTeknisi));
+    }
+  } catch (_) {}
+}
 
-      if (statusText) statusText.innerText = `Data Siap (${appData.bookings.length} Booking, ${appData.jobHistory.length} Jobs)`;
-      document.getElementById('filter-info').innerText = `Data diperbarui: ${new Date().toLocaleTimeString('id-ID')} | Total ${appData.jobHistory.length} transaksi`;
+let _secondaryLoadPromise = null;
+let _hasInitialRender = false;
 
-      populateMonthSelectors();
-      updateTechFoFilterOptions();
+function loadSecondaryDataBackground(forceRefresh = false) {
+  if (!forceRefresh && _secondaryLoadPromise) return _secondaryLoadPromise;
+  const url = forceRefresh ? '/api/data?scope=secondary&refresh=1' : '/api/data?scope=secondary';
+  const p = fetch(url)
+    .then(r => (r.ok ? r.json() : null))
+    .then(json => {
+      if (!json || !json.success || !json.data) return false;
+      const sec = json.data;
+      appData.jobHistory2025 = sec.jobHistory2025 || [];
+      appData.uio = sec.uio || [];
+      appData.wip = sec.wip || {};
+      appData.sto = sec.sto || null;
+      appData.kpiTeknisi = sec.kpiTeknisi || appData.kpiTeknisi || null;
+
+      syncKpiLocalStorageWithServer();
+
       if (appData.wip && appData.wip.summary) {
         const badge = document.getElementById('drawer-wip-badge');
-        if (badge) badge.innerText = appData.wip.summary.totalWipRows || '27';
+        if (badge) badge.innerText = appData.wip.summary.totalWipRows || '0';
       }
+
+      // Persist secondary snapshot in IndexedDB asynchronously
+      idbSetSnapshot('secondary', { data: sec, savedAt: Date.now() });
+
+      // If user is currently viewing a tab that depends on secondary data, re-render smoothly
+      const secondaryTabs = new Set(['ytm', 'retensi', 'kecamatan-uio', 'wip', 'sto', 'kpi-teknisi', 'vin-cpus']);
+      if (secondaryTabs.has(currentTab) || (currentTab === 'overview' && currentOverviewChartPeriod === 'yoy')) {
+        updateDashboardView();
+      }
+      return true;
+    })
+    .catch(err => {
+      console.warn('Background secondary data fetch skipped:', err);
+      return false;
+    });
+
+  _secondaryLoadPromise = p;
+  return p;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initDashboardFont();
+  loadDashboardData(false);
+});
+
+async function loadDashboardData(forceRefresh = false) {
+  const statusText = document.getElementById('data-status-text');
+  const filterInfo = document.getElementById('filter-info');
+  const refreshIcon = document.getElementById('refresh-btn-icon');
+  if (refreshIcon) refreshIcon.classList.add('fa-spin');
+  if (statusText) statusText.innerText = forceRefresh ? 'Menyegarkan data live...' : 'Memuat data...';
+
+  // 1. Instant Paint from IndexedDB Cache on normal page load (< 0.5s perceived load!)
+  let renderedFromCache = false;
+  if (!forceRefresh && !_hasInitialRender) {
+    try {
+      const [cachedCore, cachedSec] = await Promise.all([
+        idbGetSnapshot('core'),
+        idbGetSnapshot('secondary')
+      ]);
+      if (cachedCore && cachedCore.data && Array.isArray(cachedCore.data.jobHistory) && cachedCore.data.jobHistory.length > 0) {
+        appData = {
+          bookings: cachedCore.data.bookings || [],
+          jobHistory: cachedCore.data.jobHistory || [],
+          targets: cachedCore.data.targets || {},
+          jobHistory2025: (cachedSec && cachedSec.data && cachedSec.data.jobHistory2025) || [],
+          uio: (cachedSec && cachedSec.data && cachedSec.data.uio) || [],
+          wip: (cachedSec && cachedSec.data && cachedSec.data.wip) || {},
+          sto: (cachedSec && cachedSec.data && cachedSec.data.sto) || null,
+          kpiTeknisi: (cachedSec && cachedSec.data && cachedSec.data.kpiTeknisi) || null
+        };
+        syncKpiLocalStorageWithServer();
+        populateMonthSelectors();
+        updateTechFoFilterOptions();
+        if (appData.wip && appData.wip.summary) {
+          const badge = document.getElementById('drawer-wip-badge');
+          if (badge) badge.innerText = appData.wip.summary.totalWipRows || '0';
+        }
+        updateDashboardView();
+        _hasInitialRender = true;
+        renderedFromCache = true;
+        const cacheTime = cachedCore.savedAt ? new Date(cachedCore.savedAt).toLocaleTimeString('id-ID') : '-';
+        if (filterInfo) {
+          filterInfo.innerText = `Data cache (${cacheTime}) • Memperbarui... | Total ${appData.jobHistory.length} transaksi`;
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 2. Fetch fresh Core data (reusing early <head> prefetch promise on initial load!)
+  try {
+    let json = null;
+    if (!forceRefresh && window.__coreDataPromise) {
+      const prefetched = window.__coreDataPromise;
+      window.__coreDataPromise = null;
+      json = await prefetched;
+    }
+    if (!json) {
+      const coreUrl = forceRefresh ? '/api/data?scope=core&refresh=1' : '/api/data?scope=core';
+      const res = await fetch(coreUrl);
+      json = await res.json();
+    }
+
+    if (json && json.success && json.data) {
+      const prevMonthVal = document.getElementById('filter-month')?.value || '';
+      const prevStartVal = document.getElementById('filter-start-date')?.value || '';
+      const prevEndVal = document.getElementById('filter-end-date')?.value || '';
+
+      appData.bookings = json.data.bookings || [];
+      appData.jobHistory = json.data.jobHistory || [];
+      appData.targets = json.data.targets || {};
+      // Backward compatibility if server returned full payload
+      if (json.data.jobHistory2025) appData.jobHistory2025 = json.data.jobHistory2025;
+      if (json.data.uio) appData.uio = json.data.uio;
+      if (json.data.wip) appData.wip = json.data.wip;
+      if (json.data.sto) appData.sto = json.data.sto;
+      if (json.data.kpiTeknisi) appData.kpiTeknisi = json.data.kpiTeknisi;
+      if (!appData.jobHistory2025) appData.jobHistory2025 = [];
+
+      if (statusText) statusText.innerText = `Data Siap (${appData.bookings.length} Booking, ${appData.jobHistory.length} Jobs)`;
+      if (filterInfo) {
+        filterInfo.innerText = `Data diperbarui: ${new Date().toLocaleTimeString('id-ID')} | Total ${appData.jobHistory.length} transaksi`;
+      }
+
+      if (!renderedFromCache) {
+        populateMonthSelectors();
+      } else {
+        // Keep user's current month/date selection intact if they already started interacting
+        const selMain = document.getElementById('filter-month');
+        if (selMain && selMain.options.length === 0) {
+          populateMonthSelectors();
+        } else if (prevMonthVal && selMain) {
+          selMain.value = prevMonthVal;
+          const sEl = document.getElementById('filter-start-date');
+          const eEl = document.getElementById('filter-end-date');
+          if (sEl && prevStartVal) sEl.value = prevStartVal;
+          if (eEl && prevEndVal) eEl.value = prevEndVal;
+        }
+      }
+
+      updateTechFoFilterOptions();
       updateDashboardView();
-    } else {
+      _hasInitialRender = true;
+
+      // Save fresh Core snapshot to IndexedDB in background
+      idbSetSnapshot('core', { data: json.data, savedAt: Date.now() });
+
+      // 3. Quietly load Secondary data (2025 YoY, UIO, WIP, STO, KPI Teknisi) in background
+      if (json.scope === 'core') {
+        loadSecondaryDataBackground(forceRefresh);
+      } else {
+        syncKpiLocalStorageWithServer();
+        if (appData.wip && appData.wip.summary) {
+          const badge = document.getElementById('drawer-wip-badge');
+          if (badge) badge.innerText = appData.wip.summary.totalWipRows || '0';
+        }
+      }
+    } else if (!renderedFromCache) {
       if (statusText) statusText.innerText = 'Gagal memuat data';
-      alert('Error loading data: ' + json.error);
+      alert('Error loading data: ' + (json ? json.error : 'Unknown error'));
     }
   } catch (err) {
     if (statusText) statusText.innerText = 'Offline / Cache Mode';
+    if (renderedFromCache && filterInfo) {
+      filterInfo.innerText = `Mode Cache Offline | Total ${appData.jobHistory.length} transaksi`;
+    }
     console.error('Fetch error:', err);
+  } finally {
+    if (refreshIcon) refreshIcon.classList.remove('fa-spin');
   }
 }
 
@@ -353,22 +543,27 @@ function populateMonthSelectors() {
 
   const populateSelect = (selectElem, defaultVal, includePrevYearDec = false) => {
     if (!selectElem) return;
-    selectElem.innerHTML = '';
+    if (selectElem.tagName !== 'SELECT') {
+      selectElem.value = defaultVal || defMonth;
+      return;
+    }
+    const frag = document.createDocumentFragment();
     if (includePrevYearDec) {
       const optPrevDec = document.createElement('option');
       optPrevDec.value = `${lastYear}-12`;
-      optPrevDec.innerText = `Desember ${lastYear}`;
+      optPrevDec.textContent = `Desember ${lastYear}`;
       optPrevDec.className = 'bg-slate-900 text-white';
-      selectElem.appendChild(optPrevDec);
+      frag.appendChild(optPrevDec);
     }
     STANDARD_12_MONTHS.forEach(m => {
       const opt = document.createElement('option');
       opt.value = m.code;
-      opt.innerText = m.name;
+      opt.textContent = m.name;
       opt.className = 'bg-slate-900 text-white';
-      selectElem.appendChild(opt);
+      frag.appendChild(opt);
     });
-    const hasTarget = Array.from(selectElem.options).some(o => o.value === defaultVal);
+    selectElem.replaceChildren(frag);
+    const hasTarget = Array.from(selectElem.options || []).some(o => o.value === defaultVal);
     selectElem.value = hasTarget ? defaultVal : defMonth;
   };
 
