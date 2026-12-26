@@ -1392,6 +1392,7 @@ const os = require('os');
 const TARGETS_RUNTIME_PATH = path.join(os.tmpdir(), 'gyr_targets_runtime.json');
 const TARGETS_SHEET_NAME = 'TARGET_SETTING';
 const TARGETS_SHEET_URL = `https://docs.google.com/spreadsheets/d/${DOC_ID}/edit`;
+const DEFAULT_TARGETS_WEBHOOK_URL = process.env.TARGETS_SHEET_WEBHOOK_URL || 'https://script.google.com/macros/s/AKfycbx4Zx04oqA3nE31Vi-gxNTGo21CudV16QLCdsq7tNtYDEnHbq85r8J65k4bHELGYB2rHQ/exec';
 const TARGETS_SHEET_CACHE_TTL_MS = 30 * 1000; // 30s live cloud cache
 let runtimeTargetsOverride = null;
 let targetsSheetCache = null;
@@ -1494,7 +1495,33 @@ function parseTargetsSheetRows(rows, baseTargets) {
 
   const parseNumCell = (raw) => {
     if (raw === undefined || raw === null || raw === '') return 0;
-    const s = String(raw).trim().replace(/,/g, '');
+    if (typeof raw === 'number') return isNaN(raw) ? 0 : raw;
+    let s = String(raw).trim().replace(/\s+/g, '');
+    if (!s) return 0;
+    const hasDot = s.includes('.');
+    const hasComma = s.includes(',');
+    if (hasDot && hasComma) {
+      // Whichever separator appears last is the decimal separator
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    } else if (hasComma) {
+      // Indonesian Google Sheet locale exports decimals with a single comma (e.g. "8,3", "22,5", "390,7", "1,881")
+      const commaCount = (s.match(/,/g) || []).length;
+      if (commaCount === 1) {
+        s = s.replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    } else if (hasDot) {
+      // Multiple dots like "1.881.356" are Indonesian thousand separators
+      const dotCount = (s.match(/\./g) || []).length;
+      if (dotCount > 1) {
+        s = s.replace(/\./g, '');
+      }
+    }
     const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
   };
@@ -2046,7 +2073,7 @@ const handleRequest = async (req, res) => {
           source: targets._source || 'local',
           sheetUrl: TARGETS_SHEET_URL,
           sheetName: TARGETS_SHEET_NAME,
-          hasEnvWebhook: Boolean(process.env.TARGETS_SHEET_WEBHOOK_URL),
+          hasEnvWebhook: Boolean(DEFAULT_TARGETS_WEBHOOK_URL),
           targets
         }));
       } else {
@@ -2062,7 +2089,7 @@ const handleRequest = async (req, res) => {
           const parsedBody = JSON.parse(body);
           const isEnvelope = parsedBody && typeof parsedBody === 'object' && parsedBody.targets && typeof parsedBody.targets === 'object';
           const newTargets = isEnvelope ? parsedBody.targets : parsedBody;
-          const webhookUrl = String((isEnvelope && parsedBody.webhookUrl) || process.env.TARGETS_SHEET_WEBHOOK_URL || '').trim();
+          const webhookUrl = String((isEnvelope && parsedBody.webhookUrl) || DEFAULT_TARGETS_WEBHOOK_URL || '').trim();
 
           if (!newTargets || typeof newTargets !== 'object') {
             throw new Error('Payload target tidak valid');

@@ -6651,12 +6651,14 @@ function renderDailyOapEditor(container) {
 
 const LOCAL_TARGETS_STORAGE_KEY = 'gyr_custom_targets_v1';
 const TARGETS_WEBHOOK_STORAGE_KEY = 'gyr_targets_sheet_webhook_url';
+const DEFAULT_TARGETS_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx4Zx04oqA3nE31Vi-gxNTGo21CudV16QLCdsq7tNtYDEnHbq85r8J65k4bHELGYB2rHQ/exec';
 
 function getTargetsWebhookUrl() {
   try {
-    return (localStorage.getItem(TARGETS_WEBHOOK_STORAGE_KEY) || '').trim();
+    const saved = (localStorage.getItem(TARGETS_WEBHOOK_STORAGE_KEY) || '').trim();
+    return saved || DEFAULT_TARGETS_SHEET_WEBHOOK_URL;
   } catch (e) {
-    return '';
+    return DEFAULT_TARGETS_SHEET_WEBHOOK_URL;
   }
 }
 
