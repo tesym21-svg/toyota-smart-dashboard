@@ -1390,18 +1390,27 @@ let secondaryDataInFlight = null;
 
 const os = require('os');
 const TARGETS_RUNTIME_PATH = path.join(os.tmpdir(), 'gyr_targets_runtime.json');
+const TARGETS_SHEET_NAME = 'TARGET_SETTING';
+const TARGETS_SHEET_URL = `https://docs.google.com/spreadsheets/d/${DOC_ID}/edit`;
+const TARGETS_SHEET_CACHE_TTL_MS = 30 * 1000; // 30s live cloud cache
 let runtimeTargetsOverride = null;
+let targetsSheetCache = null;
+let targetsSheetCacheAt = 0;
 
-function readEffectiveTargets() {
-  if (runtimeTargetsOverride) return runtimeTargetsOverride;
-  let diskTargets = null;
-  let tmpTargets = null;
+function readBaseTargetsFromDisk() {
   try {
     const targetsPath = path.join(DATA_DIR, 'targets.json');
     if (fs.existsSync(targetsPath)) {
-      diskTargets = JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
+      return JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
     }
   } catch (e) {}
+  return {};
+}
+
+function readEffectiveTargets() {
+  if (runtimeTargetsOverride) return runtimeTargetsOverride;
+  const diskTargets = readBaseTargetsFromDisk();
+  let tmpTargets = null;
   try {
     if (fs.existsSync(TARGETS_RUNTIME_PATH)) {
       tmpTargets = JSON.parse(fs.readFileSync(TARGETS_RUNTIME_PATH, 'utf8'));
@@ -1414,8 +1423,181 @@ function readEffectiveTargets() {
   return diskTargets || {};
 }
 
+function targetsToSheetRows(targets) {
+  const t = targets || {};
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const rows = [['Section', 'Key', 'Indikator', ...months]];
+  const pad12 = (arr) => {
+    const out = [];
+    for (let i = 0; i < 12; i++) {
+      const v = Array.isArray(arr) && arr[i] !== undefined && arr[i] !== null ? Number(arr[i]) : 0;
+      out.push(isNaN(v) ? 0 : v);
+    }
+    return out;
+  };
+
+  const g = t.gianyarConsul || {};
+  const gDefs = [
+    ['targetOAP', 'Target OAP (%)'],
+    ['kpiDays', 'Hari Kerja (Days)'],
+    ['cpus', 'Target CPUS (Unit)'],
+    ['booking', 'Target Booking (Unit)'],
+    ['sbe', 'Target SBE (Unit)'],
+    ['grp', 'Target GRP (Unit)'],
+    ['revenue', 'Revenue Target (Juta Rp)'],
+    ['sbeCpusPercent', 'Target SBE / CPUS (%)'],
+    ['salesUnit', 'Sales / Unit Target (S/U)']
+  ];
+  gDefs.forEach(([k, label]) => {
+    rows.push(['GIANYAR', k, label, ...pad12(g[k])]);
+  });
+
+  const saMap = t.saTargets || {};
+  ['CPUS', 'REVENUE', 'SBE', 'GRP', 'SALES_UNIT'].forEach((cat) => {
+    const obj = saMap[cat] || {};
+    Object.keys(obj).forEach((saKey) => {
+      rows.push([`SA_${cat}`, saKey, `SA ${cat} - ${saKey}`, ...pad12(obj[saKey])]);
+    });
+  });
+
+  const sbeKm = t.sbeKmCategories || {};
+  Object.keys(sbeKm).forEach((kmKey) => {
+    rows.push(['SBE_KM', kmKey, `SBE KM - ${kmKey}`, ...pad12(sbeKm[kmKey])]);
+  });
+
+  const oap = t.dailyReportOap || {};
+  Object.keys(oap).forEach((k) => {
+    rows.push(['DAILY_OAP', k, `OAP - ${k}`, ...pad12(oap[k])]);
+  });
+
+  if (t.bookingTargetPct !== undefined) {
+    rows.push(['META', 'bookingTargetPct', 'Persen Target Booking (%)', Number(t.bookingTargetPct) || 74, '', '', '', '', '', '', '', '', '', '', '']);
+  }
+  if (t.manpower) {
+    rows.push(['META', 'manpower', 'Struktur Man Power (JSON)', JSON.stringify(t.manpower), '', '', '', '', '', '', '', '', '', '', '']);
+  }
+  rows.push(['META', '_updatedAt', 'Timestamp Update', Number(t._updatedAt) || Date.now(), '', '', '', '', '', '', '', '', '', '', '']);
+  return rows;
+}
+
+function parseTargetsSheetRows(rows, baseTargets) {
+  if (!Array.isArray(rows) || rows.length < 2) return null;
+  const h0 = String((rows[0] && rows[0][0]) || '').trim().toLowerCase();
+  const h1 = String((rows[0] && rows[0][1]) || '').trim().toLowerCase();
+  if (h0 !== 'section' || h1 !== 'key') return null;
+
+  const merged = JSON.parse(JSON.stringify(baseTargets || {}));
+  if (!merged.gianyarConsul) merged.gianyarConsul = {};
+  if (!merged.saTargets) merged.saTargets = {};
+  if (!merged.sbeKmCategories) merged.sbeKmCategories = {};
+  if (!merged.dailyReportOap) merged.dailyReportOap = {};
+
+  const parseNumCell = (raw) => {
+    if (raw === undefined || raw === null || raw === '') return 0;
+    const s = String(raw).trim().replace(/,/g, '');
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  };
+  const read12 = (r) => {
+    const arr = [];
+    for (let i = 0; i < 12; i++) arr.push(parseNumCell(r[3 + i]));
+    return arr;
+  };
+
+  let parsedRowCount = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || r.length < 4) continue;
+    const sec = String(r[0] || '').trim().toUpperCase();
+    const key = String(r[1] || '').trim();
+    if (!sec || !key) continue;
+
+    if (sec === 'GIANYAR') {
+      merged.gianyarConsul[key] = read12(r);
+      parsedRowCount++;
+    } else if (sec.startsWith('SA_')) {
+      const cat = sec.slice(3);
+      if (!merged.saTargets[cat]) merged.saTargets[cat] = {};
+      merged.saTargets[cat][key] = read12(r);
+      parsedRowCount++;
+    } else if (sec === 'SBE_KM') {
+      merged.sbeKmCategories[key] = read12(r);
+      parsedRowCount++;
+    } else if (sec === 'DAILY_OAP') {
+      merged.dailyReportOap[key] = read12(r);
+      parsedRowCount++;
+    } else if (sec === 'META') {
+      if (key === 'bookingTargetPct') {
+        const pct = parseNumCell(r[3]);
+        if (pct > 0) merged.bookingTargetPct = pct;
+      } else if (key === 'manpower') {
+        try {
+          const mp = JSON.parse(String(r[3] || ''));
+          if (mp && typeof mp === 'object') merged.manpower = mp;
+        } catch (_) {}
+      } else if (key === '_updatedAt') {
+        const ts = parseNumCell(r[3]);
+        if (ts > 0) merged._updatedAt = ts;
+      }
+      parsedRowCount++;
+    }
+  }
+
+  if (parsedRowCount === 0) return null;
+
+  // Auto-keep GIANYAR CPUS/SBE/GRP aligned with DAILY_OAP when edited directly in Google Sheets
+  if (Array.isArray(merged.gianyarConsul.cpus) && merged.gianyarConsul.cpus.length === 12) {
+    merged.dailyReportOap.cpus = merged.gianyarConsul.cpus.slice();
+  }
+  if (Array.isArray(merged.gianyarConsul.sbe) && merged.gianyarConsul.sbe.length === 12) {
+    merged.dailyReportOap.sbeGyr = merged.gianyarConsul.sbe.slice();
+  }
+  if (Array.isArray(merged.gianyarConsul.grp) && merged.gianyarConsul.grp.length === 12) {
+    merged.dailyReportOap.grp = merged.gianyarConsul.grp.slice();
+  }
+
+  merged._source = 'google_sheet';
+  merged._sheetName = TARGETS_SHEET_NAME;
+  return merged;
+}
+
+async function fetchTargetsFromGoogleSheet(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && targetsSheetCache && (now - targetsSheetCacheAt) < TARGETS_SHEET_CACHE_TTL_MS) {
+    return targetsSheetCache;
+  }
+
+  const baseTargets = readEffectiveTargets();
+  try {
+    const gvizUrl = `https://docs.google.com/spreadsheets/d/${DOC_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(TARGETS_SHEET_NAME)}&t=${now}`;
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 7000);
+    const res = await fetch(gvizUrl, { redirect: 'follow', cache: 'no-store', signal: controller.signal });
+    clearTimeout(tid);
+    if (res.ok) {
+      const txt = await res.text();
+      if (txt && !txt.trim().startsWith('<')) {
+        const rows = parseCSV(txt);
+        const parsed = parseTargetsSheetRows(rows, readBaseTargetsFromDisk());
+        if (parsed) {
+          targetsSheetCache = parsed;
+          targetsSheetCacheAt = Date.now();
+          runtimeTargetsOverride = parsed;
+          return parsed;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[Targets Sheet Sync]', err.message);
+  }
+
+  return { ...baseTargets, _source: baseTargets._source || 'local' };
+}
+
 function writeEffectiveTargets(newTargets) {
   runtimeTargetsOverride = newTargets;
+  targetsSheetCache = null;
+  targetsSheetCacheAt = 0;
   // Invalidate cached core dashboard payload so /api/data serves fresh targets immediately
   coreDataCache = null;
   coreDataCacheAt = 0;
@@ -1470,9 +1652,10 @@ async function loadCoreDashboardData(forceRefresh = false) {
   }
 
   const work = (async () => {
-    const [bookingCsv, jobCsv] = await Promise.all([
+    const [bookingCsv, jobCsv, liveTargets] = await Promise.all([
       getSheetData(GID_BOOKING, 'sheet_booking.csv'),
-      getSheetData(GID_JOB_HISTORY, 'sheet_job_history.csv')
+      getSheetData(GID_JOB_HISTORY, 'sheet_job_history.csv'),
+      fetchTargetsFromGoogleSheet(forceRefresh)
     ]);
 
     const bookingRows = parseCSV(bookingCsv);
@@ -1515,7 +1698,7 @@ async function loadCoreDashboardData(forceRefresh = false) {
       }
     }
 
-    const targets = readEffectiveTargets();
+    const targets = liveTargets || readEffectiveTargets();
 
     const data = {
       bookings: bookingList,
@@ -1840,11 +2023,32 @@ const handleRequest = async (req, res) => {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate'
     };
+    const isScriptReq = parsedUrl.searchParams.get('script') === '1';
+    if (req.method === 'GET' && isScriptReq) {
+      const gsPath = path.join(__dirname, 'google-apps-script-targets.gs');
+      if (fs.existsSync(gsPath)) {
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(fs.readFileSync(gsPath, 'utf8'));
+      } else {
+        res.writeHead(404, noCacheHeaders);
+        res.end(JSON.stringify({ success: false, message: 'Script file not found' }));
+      }
+      return;
+    }
+
     if (req.method === 'GET') {
-      const targets = readEffectiveTargets();
+      const forceRefresh = parsedUrl.searchParams.get('refresh') === '1' || parsedUrl.searchParams.get('refresh') === 'true';
+      const targets = await fetchTargetsFromGoogleSheet(forceRefresh);
       if (targets && Object.keys(targets).length > 0) {
         res.writeHead(200, noCacheHeaders);
-        res.end(JSON.stringify({ success: true, targets }));
+        res.end(JSON.stringify({
+          success: true,
+          source: targets._source || 'local',
+          sheetUrl: TARGETS_SHEET_URL,
+          sheetName: TARGETS_SHEET_NAME,
+          hasEnvWebhook: Boolean(process.env.TARGETS_SHEET_WEBHOOK_URL),
+          targets
+        }));
       } else {
         res.writeHead(404, noCacheHeaders);
         res.end(JSON.stringify({ success: false, message: 'Targets not found' }));
@@ -1853,22 +2057,78 @@ const handleRequest = async (req, res) => {
     } else if (req.method === 'POST') {
       let body = '';
       req.on('data', chunk => body += chunk);
-      req.on('end', () => {
+      req.on('end', async () => {
         try {
-          const newTargets = JSON.parse(body);
+          const parsedBody = JSON.parse(body);
+          const isEnvelope = parsedBody && typeof parsedBody === 'object' && parsedBody.targets && typeof parsedBody.targets === 'object';
+          const newTargets = isEnvelope ? parsedBody.targets : parsedBody;
+          const webhookUrl = String((isEnvelope && parsedBody.webhookUrl) || process.env.TARGETS_SHEET_WEBHOOK_URL || '').trim();
+
           if (!newTargets || typeof newTargets !== 'object') {
             throw new Error('Payload target tidak valid');
           }
+
+          let sheetSynced = false;
+          let sheetError = '';
+          let rowsWritten = 0;
+
+          if (webhookUrl && webhookUrl.startsWith('https://script.google.com/')) {
+            try {
+              const rows = targetsToSheetRows(newTargets);
+              const payloadStr = JSON.stringify({
+                action: 'save_targets',
+                sheetName: TARGETS_SHEET_NAME,
+                rows
+              });
+              const controller = new AbortController();
+              const tid = setTimeout(() => controller.abort(), 20000);
+              const whRes = await fetch(webhookUrl, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'application/json' },
+                body: payloadStr,
+                signal: controller.signal
+              });
+              clearTimeout(tid);
+              const whText = await whRes.text();
+              if (whRes.ok && whText && !whText.trim().startsWith('<')) {
+                const whJson = JSON.parse(whText);
+                if (whJson && whJson.success) {
+                  sheetSynced = true;
+                  rowsWritten = whJson.rowsWritten || (rows.length - 1);
+                  newTargets._source = 'google_sheet';
+                } else {
+                  sheetError = (whJson && whJson.error) || 'Apps Script mengembalikan error';
+                }
+              } else {
+                sheetError = `HTTP ${whRes.status} dari Google Apps Script (pastikan akses Web App = Anyone / Siapa saja)`;
+              }
+            } catch (whErr) {
+              sheetError = whErr.message;
+            }
+          }
+
           const writeInfo = writeEffectiveTargets(newTargets);
+          if (sheetSynced) {
+            targetsSheetCache = newTargets;
+            targetsSheetCacheAt = Date.now();
+          }
+
           res.writeHead(200, noCacheHeaders);
           res.end(JSON.stringify({
             success: true,
+            sheetSynced,
+            sheetError,
+            rowsWritten,
+            sheetUrl: TARGETS_SHEET_URL,
             savedToDisk: writeInfo.savedToDisk,
             serverlessMode: !writeInfo.savedToDisk,
             targets: newTargets,
-            message: writeInfo.savedToDisk
-              ? 'Target berhasil disimpan ke server!'
-              : 'Target berhasil disimpan (mode serverless + sinkronisasi browser)!'
+            message: sheetSynced
+              ? `Target berhasil disimpan permanen ke Google Spreadsheet (${TARGETS_SHEET_NAME})!`
+              : (webhookUrl
+                ? `Target diterapkan lokal, tetapi gagal kirim ke Google Sheet: ${sheetError}`
+                : 'Target diterapkan lokal. Pasang Webhook Google Sheet agar tersimpan permanen ke semua perangkat!')
           }));
         } catch (e) {
           res.writeHead(400, noCacheHeaders);

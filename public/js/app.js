@@ -6366,11 +6366,13 @@ async function saveManpowerConfig() {
     const res = await fetch('/api/targets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newTargets)
+      body: JSON.stringify({ targets: newTargets, webhookUrl: getTargetsWebhookUrl() })
     });
     const json = await res.json();
     if (json.success) {
-      alert('Struktur Man Power berhasil disimpan dan diterapkan!');
+      alert(json.sheetSynced
+        ? 'Struktur Man Power berhasil disimpan permanen ke Google Spreadsheet!'
+        : 'Struktur Man Power berhasil disimpan dan diterapkan!');
       appData.targets = newTargets;
       updateTechFoFilterOptions();
       renderTargetEditor();
@@ -6393,6 +6395,7 @@ function resetManpowerToDefault() {
 }
 
 function renderTargetEditor() {
+  updateTargetSheetBadge();
   const container = document.getElementById('target-editor-table-container');
   const targets = appData.targets;
 
@@ -6647,9 +6650,100 @@ function renderDailyOapEditor(container) {
 }
 
 const LOCAL_TARGETS_STORAGE_KEY = 'gyr_custom_targets_v1';
+const TARGETS_WEBHOOK_STORAGE_KEY = 'gyr_targets_sheet_webhook_url';
+
+function getTargetsWebhookUrl() {
+  try {
+    return (localStorage.getItem(TARGETS_WEBHOOK_STORAGE_KEY) || '').trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+function updateTargetSheetBadge() {
+  const badge = document.getElementById('target-sheet-source-badge');
+  if (!badge) return;
+  const src = (appData && appData.targets && appData.targets._source) || 'local';
+  const hasWh = Boolean(getTargetsWebhookUrl());
+  if (src === 'google_sheet') {
+    badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
+    badge.innerText = hasWh ? '● Live Google Sheet (Read + Write Aktif)' : '● Live Google Sheet (TARGET_SETTING)';
+  } else {
+    badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300';
+    badge.innerText = hasWh ? '● Siap Simpan ke Sheet (Klik Simpan ke Google Sheet)' : '● Belum Tersambung Sheet (Klik Set Webhook Sheet)';
+  }
+}
+
+function toggleTargetWebhookPanel(forceState) {
+  const panel = document.getElementById('target-webhook-panel');
+  if (!panel) return;
+  const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+  if (shouldShow) {
+    panel.classList.remove('hidden');
+    const inp = document.getElementById('target-webhook-url-input');
+    if (inp) inp.value = getTargetsWebhookUrl();
+  } else {
+    panel.classList.add('hidden');
+  }
+}
+
+async function copyTargetAppsScript() {
+  try {
+    const res = await fetch('/api/targets?script=1', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const code = await res.text();
+    await navigator.clipboard.writeText(code);
+    alert('✅ Kode Google Apps Script berhasil disalin!\n\nLangkah selanjutnya:\n1. Buka script.google.com → Proyek Baru\n2. Hapus isi lama, Paste kode ini, lalu Simpan\n3. Klik Terapkan (Deploy) → Deployment Baru → Aplikasi Web (Web App)\n   • Jalankan sebagai: Saya (Me)\n   • Yang memiliki akses: Siapa saja (Anyone)\n4. Copy URL Web App (.../exec) lalu paste ke kotak langkah 3 di bawah.');
+  } catch (e) {
+    alert('Gagal menyalin otomatis: ' + e.message + '\nBuka file google-apps-script-targets.gs atau buka /api/targets?script=1 di tab baru.');
+  }
+}
+
+async function saveTargetWebhookAndSync() {
+  const inp = document.getElementById('target-webhook-url-input');
+  const url = (inp ? inp.value : '').trim();
+  if (!url || !url.startsWith('https://script.google.com/macros/s/')) {
+    alert('URL Web App Apps Script harus diawali https://script.google.com/macros/s/...');
+    return;
+  }
+  try {
+    localStorage.setItem(TARGETS_WEBHOOK_STORAGE_KEY, url);
+  } catch (e) {}
+  updateTargetSheetBadge();
+  await saveTargetsToServer();
+}
+
+async function syncTargetsFromGoogleSheet() {
+  try {
+    const res = await fetch('/api/targets?refresh=1&t=' + Date.now(), { cache: 'no-store' });
+    const json = await res.json();
+    if (json && json.success && json.targets) {
+      appData.targets = json.targets;
+      if (json.source === 'google_sheet') {
+        try { localStorage.removeItem(LOCAL_TARGETS_STORAGE_KEY); } catch (e) {}
+        persistTargetsLocally(json.targets);
+      }
+      updateTargetSheetBadge();
+      updateDashboardView();
+      renderTargetEditor();
+      alert(json.source === 'google_sheet'
+        ? '✅ Target berhasil disinkronkan LIVE dari Google Spreadsheet (tab TARGET_SETTING)!'
+        : 'ℹ️ Tab TARGET_SETTING belum ditemukan di Google Spreadsheet. Klik "Set Webhook Sheet" lalu "Simpan ke Google Sheet" untuk membuatnya otomatis.');
+    } else {
+      alert('Gagal sync target dari server.');
+    }
+  } catch (e) {
+    alert('Error sync dari Google Sheet: ' + e.message);
+  }
+}
 
 function mergeLocalTargetsWithServer(serverTargets) {
   const srv = serverTargets && typeof serverTargets === 'object' ? serverTargets : {};
+  // Live Google Spreadsheet ALWAYS wins as the single source of truth across all devices!
+  if (srv._source === 'google_sheet') {
+    try { localStorage.setItem(LOCAL_TARGETS_STORAGE_KEY, JSON.stringify(srv)); } catch (e) {}
+    return srv;
+  }
   try {
     const raw = localStorage.getItem(LOCAL_TARGETS_STORAGE_KEY);
     if (!raw) return srv;
@@ -6658,12 +6752,6 @@ function mergeLocalTargetsWithServer(serverTargets) {
     const srvTs = Number(srv._updatedAt || 0);
     const localTs = Number(localT._updatedAt || 0);
     if (localTs > srvTs) {
-      // Quietly re-hydrate serverless instance with latest custom targets
-      fetch('/api/targets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(localT)
-      }).catch(() => {});
       return localT;
     }
   } catch (e) {}
@@ -6813,20 +6901,40 @@ async function saveTargetsToServer() {
   appData.targets = newTargets;
   persistTargetsLocally(newTargets);
 
+  const saveBtn = document.getElementById('btn-save-targets-sheet');
+  const origSaveHtml = saveBtn ? saveBtn.innerHTML : '';
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan ke Sheet...</span>';
+  }
+
   try {
+    const webhookUrl = getTargetsWebhookUrl();
     const res = await fetch('/api/targets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newTargets)
+      body: JSON.stringify({ targets: newTargets, webhookUrl })
     });
     const json = await res.json();
     if (json.success) {
+      if (json.targets) {
+        appData.targets = json.targets;
+        persistTargetsLocally(json.targets);
+      }
+      updateTargetSheetBadge();
       updateDashboardView();
       renderTargetEditor();
-      const note = json.serverlessMode
-        ? '\n\n(Target sudah otomatis tersinkron ke Overview, KPI Tree, SA Performance, Laporan Harian WA, YTM, dan WIP Forecast!)'
-        : '\n\n(Target tersimpan permanen & otomatis tersinkron ke seluruh menu!)';
-      alert('Target berhasil disimpan & disinkronkan ke semua halaman!' + note);
+      if (json.sheetSynced) {
+        toggleTargetWebhookPanel(false);
+        alert(`✅ Target berhasil disimpan PERMANEN ke Google Spreadsheet (tab TARGET_SETTING, ${json.rowsWritten || ''} baris)!\n\nSemua HP & PC tim bengkel akan otomatis memakai target terbaru ini.`);
+      } else if (webhookUrl && json.sheetError) {
+        alert(`⚠️ Target diterapkan di halaman ini, tetapi gagal menulis ke Google Sheet:\n${json.sheetError}`);
+      } else if (json.savedToDisk) {
+        alert('✅ Target berhasil disimpan & disinkronkan ke seluruh menu!\n(Untuk sinkron ke semua HP/PC di Vercel, klik "Set Webhook Sheet" 1 kali).');
+      } else {
+        toggleTargetWebhookPanel(true);
+        alert('Target sudah diupdate di browser ini & seluruh menu.\n\nAgar tersimpan PERMANEN di Google Spreadsheet dan otomatis terupdate di semua HP/PC lain, silakan pasang URL Webhook Google Sheet pada panel yang baru dibuka (cukup 1 kali).');
+      }
     } else {
       updateDashboardView();
       renderTargetEditor();
@@ -6836,6 +6944,11 @@ async function saveTargetsToServer() {
     updateDashboardView();
     renderTargetEditor();
     alert('Target diterapkan secara lokal (offline): ' + e.message);
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = origSaveHtml;
+    }
   }
 }
 

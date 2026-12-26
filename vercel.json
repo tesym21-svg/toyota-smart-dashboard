@@ -5,6 +5,10 @@
       "maxDuration": 60,
       "includeFiles": "data/**"
     },
+    "api/targets.js": {
+      "maxDuration": 30,
+      "includeFiles": "{data/targets.json,google-apps-script-targets.gs}"
+    },
     "api/part-predictive.js": {
       "maxDuration": 60
     },

@@ -1648,15 +1648,63 @@
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-6">
         <div class="flex flex-wrap justify-between items-center mb-5 border-b pb-4 gap-4">
           <div>
-            <h2 class="text-xl font-black text-slate-800 flex items-center">
-              <i class="fa-solid fa-sliders text-blue-600 mr-2"></i>Menu Setting Target Manual (Cabang & SA)
-            </h2>
-            <p class="text-xs text-slate-500 font-bold">Input dan perbarui target bulanan AT GYR, target SBE per Kategori KM, serta target CPUS, Revenue, SBE, GRP, S/U per SA.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-xl font-black text-slate-800 flex items-center">
+                <i class="fa-solid fa-sliders text-blue-600 mr-2"></i>Menu Setting Target (Google Spreadsheet Sync)
+              </h2>
+              <span id="target-sheet-source-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600 border border-slate-300">
+                ● Memeriksa Google Sheet...
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-bold mt-1">Ubah target dari sini (langsung tersimpan ke tab <strong>TARGET_SETTING</strong> Google Sheet) atau edit langsung di Google Spreadsheet lalu klik <strong>Sync dari Sheet</strong>.</p>
           </div>
-          <button onclick="saveTargetsToServer()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg flex items-center space-x-2 transition-all cursor-pointer">
-            <i class="fa-solid fa-floppy-disk text-base"></i>
-            <span>Simpan Target Manual</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://docs.google.com/spreadsheets/d/1HOQ3_UYada8g4uGN6VhnAS6jI0LMA3GPcnUoPVxOPr8/edit" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all">
+              <i class="fa-solid fa-table text-emerald-600"></i>
+              <span>Buka Sheet Target</span>
+            </a>
+            <button type="button" onclick="syncTargetsFromGoogleSheet()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-extrabold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Sync dari Sheet</span>
+            </button>
+            <button type="button" onclick="toggleTargetWebhookPanel()" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer">
+              <i class="fa-solid fa-plug"></i>
+              <span>Set Webhook Sheet</span>
+            </button>
+            <button type="button" id="btn-save-targets-sheet" onclick="saveTargetsToServer()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg flex items-center space-x-2 transition-all cursor-pointer">
+              <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+              <span>Simpan ke Google Sheet</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Google Sheet Webhook Setup Panel -->
+        <div id="target-webhook-panel" class="hidden mb-5 p-4 bg-slate-900 text-slate-100 rounded-2xl border border-slate-700 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+            <div class="font-extrabold text-sm text-amber-400 flex items-center gap-2">
+              <i class="fa-solid fa-database"></i> Koneksi Live Write ke Google Spreadsheet (Tab: TARGET_SETTING)
+            </div>
+            <button type="button" onclick="toggleTargetWebhookPanel(false)" class="text-slate-400 hover:text-white">
+              <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Agar tombol <strong>Simpan ke Google Sheet</strong> bisa langsung menulis & memperbarui tab <strong>TARGET_SETTING</strong> untuk semua HP/PC tim bengkel secara permanen, pasang script 1 kali (30 detik):
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copyTargetAppsScript()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-copy"></i> 1. Salin Kode Apps Script
+            </button>
+            <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 font-bold rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-up-right-from-square"></i> 2. Buka script.google.com (Proyek Baru → Deploy Web App: Anyone)
+            </a>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <input type="url" id="target-webhook-url-input" placeholder="3. Paste URL Web App Apps Script (https://script.google.com/macros/s/.../exec)" class="flex-1 min-w-[260px] px-3 py-2 bg-slate-950 border border-slate-600 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-emerald-400">
+            <button type="button" onclick="saveTargetWebhookAndSync()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-xl flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-check"></i> Simpan URL & Kirim Target ke Sheet
+            </button>
+          </div>
         </div>
 
         <!-- Master Category Sub-tabs -->
