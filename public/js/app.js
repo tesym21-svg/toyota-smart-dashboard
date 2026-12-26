@@ -1222,7 +1222,7 @@ function renderOverviewTab(monthJobs, targetCpus, targetRev, monthIdx) {
 // BAGAN HIERARKI POHON KPI (CPUS & REVENUE) & KONTRIBUSI % KE KPI
 // -------------------------------------------------------------
 let currentKpiTreeMode = 'cpus';
-let currentKpiTreeTargetBasis = 'hok'; // 'hok' = Target dibagi HOK x HOK Berjalan (Daily Pace), 'month' = Target Full Bulan
+let currentKpiTreeTargetBasis = 'hok'; // 'hok' = Daily Pace, 'month' = Target Full Bulan, 'fullyear' = Akumulasi Full Year (Carry-Over)
 
 function refreshKpiTreesNow() {
   const { startDate, endDate, monthIdx } = getActiveDateRange();
@@ -1262,13 +1262,15 @@ function setKpiTreeTargetBasis(basis) {
   currentKpiTreeTargetBasis = basis;
   const btnHok = document.getElementById('btn-kpi-basis-hok');
   const btnMonth = document.getElementById('btn-kpi-basis-month');
+  const btnFullYear = document.getElementById('btn-kpi-basis-fullyear');
 
   const activeCls = ['bg-emerald-600', 'text-white', 'shadow-sm'];
   const inactiveCls = ['text-slate-600', 'hover:text-slate-900', 'bg-transparent'];
 
   [
     { btn: btnHok, active: basis === 'hok' },
-    { btn: btnMonth, active: basis === 'month' }
+    { btn: btnMonth, active: basis === 'month' },
+    { btn: btnFullYear, active: basis === 'fullyear' }
   ].forEach(({ btn, active }) => {
     if (!btn) return;
     if (active) {
@@ -1281,6 +1283,62 @@ function setKpiTreeTargetBasis(basis) {
   });
 
   refreshKpiTreesNow();
+}
+
+function computeFullYearCarryOver(selectedMonth, monthIdx) {
+  const mIdx = Math.max(0, Math.min(11, Number(monthIdx) || 0));
+  const yearStr = String(selectedMonth || '').split('-')[0] || String(new Date().getFullYear());
+  if (mIdx <= 0) {
+    return {
+      prevTargetCpus: 0,
+      prevActualCpus: 0,
+      carryOverCpus: 0,
+      prevTargetRev: 0,
+      prevActualRev: 0,
+      carryOverRev: 0,
+      prevRangeLabel: ''
+    };
+  }
+
+  const gTargets = (appData && appData.targets && appData.targets.gianyarConsul) || {};
+  let prevTargetCpus = 0;
+  let prevTargetRev = 0;
+  for (let m = 0; m < mIdx; m++) {
+    prevTargetCpus += Number((gTargets.cpus && gTargets.cpus[m]) || 0);
+    prevTargetRev += Number((gTargets.revenue && gTargets.revenue[m]) || 0) * 1000000;
+  }
+
+  const startYtd = `${yearStr}-01-01`;
+  const currentMonthStart = `${yearStr}-${String(mIdx + 1).padStart(2, '0')}-01`;
+  const prevCpusSet = new Set();
+  let prevActualRev = 0;
+
+  (appData.jobHistory || []).forEach(j => {
+    if (!j || !j.invDate) return;
+    if (j.invDate >= startYtd && j.invDate < currentMonthStart) {
+      if (isCpusJob(j)) {
+        prevCpusSet.add(`${String(j.vin || '').toUpperCase()}_${j.invDate}`);
+      }
+      prevActualRev += Number(j.revenue || 0);
+    }
+  });
+
+  const prevActualCpus = prevCpusSet.size;
+  // Jika bulan-bulan lalu kurang (Actual < Target) -> carryOver positif (+menambah target bulan ini)
+  // Jika bulan-bulan lalu lebih  (Actual > Target) -> carryOver negatif (-mengurangi target bulan ini)
+  const carryOverCpus = Math.round(prevTargetCpus - prevActualCpus);
+  const carryOverRev = Math.round(prevTargetRev - prevActualRev);
+  const prevRangeLabel = mIdx === 1 ? 'Jan' : `Jan–${MONTH_SHORT[mIdx - 1]}`;
+
+  return {
+    prevTargetCpus: Math.round(prevTargetCpus),
+    prevActualCpus,
+    carryOverCpus,
+    prevTargetRev: Math.round(prevTargetRev),
+    prevActualRev: Math.round(prevActualRev),
+    carryOverRev,
+    prevRangeLabel
+  };
 }
 
 function formatRevTreeVal(val) {
@@ -1457,6 +1515,9 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
 
   const hokRatio = totalHok > 0 ? (hokBerjalan / totalHok) : 1;
   const isHokMode = currentKpiTreeTargetBasis === 'hok';
+  const isFullYearMode = currentKpiTreeTargetBasis === 'fullyear';
+  const fyCarry = computeFullYearCarryOver(selectedMonth, monthIdx);
+  const activeMonthShort = MONTH_SHORT[monthIdx] || selectedMonth;
 
   // Match bookings for the selected period / month
   const periodBookings = appData.bookings.filter(b => b.arrivalDate && (b.arrivalDate.startsWith(selectedMonth) || (b.arrivalDate >= startDate && b.arrivalDate <= endDate)));
@@ -1515,36 +1576,57 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
   const bkRatio = bookingTargetPct / 100;
   const nbkRatio = nonBookingTargetPct / 100;
 
-  const cpusTotalTgt = Math.round(targetCpus || 0);
-  const cpusBkTgt = Math.round(cpusTotalTgt * bkRatio);
-  const cpusNbkTgt = Math.max(0, cpusTotalTgt - cpusBkTgt);
+  const cpusTotalTgtBase = Math.round(targetCpus || 0);
+  const cpusTotalTgtFY = Math.max(0, cpusTotalTgtBase + fyCarry.carryOverCpus);
 
-  // Booking Sub-Targets: T-Care 39%, Non T-Care SBE 31% (Total SBE = 70%), GRP 17%, OIL 13%
-  const cpusBkTCareTgt = Math.round(cpusBkTgt * 0.39);
-  const cpusBkNonTCareTgt = Math.round(cpusBkTgt * 0.31);
-  const cpusBkSbeTgt = cpusBkTCareTgt + cpusBkNonTCareTgt; // 70% (282 + 224 = 506 saat Booking 724)
-  const cpusBkGrpTgt = Math.round(cpusBkTgt * 0.17);       // 17% (123 saat Booking 724)
-  const cpusBkOilTgt = Math.round(cpusBkTgt * 0.13);       // 13% (94 saat Booking 724)
+  const splitCpusTargets = (totalVal) => {
+    const bk = Math.round(totalVal * bkRatio);
+    const nbk = Math.max(0, totalVal - bk);
+    const bkTC = Math.round(bk * 0.39);
+    const bkNTC = Math.round(bk * 0.31);
+    const nbkTC = Math.round(nbk * 0.39);
+    const nbkNTC = Math.round(nbk * 0.31);
+    return {
+      total: totalVal,
+      bk,
+      nbk,
+      bkTC,
+      bkNTC,
+      bkSbe: bkTC + bkNTC,
+      bkGrp: Math.round(bk * 0.17),
+      bkOil: Math.round(bk * 0.13),
+      nbkTC,
+      nbkNTC,
+      nbkSbe: nbkTC + nbkNTC,
+      nbkGrp: Math.round(nbk * 0.17),
+      nbkOil: Math.round(nbk * 0.13)
+    };
+  };
 
-  // Non-Booking Sub-Targets: T-Care 39%, Non T-Care SBE 31% (Total SBE = 70%), GRP 17%, OIL 13%
-  const cpusNbkTCareTgt = Math.round(cpusNbkTgt * 0.39);
-  const cpusNbkNonTCareTgt = Math.round(cpusNbkTgt * 0.31);
-  const cpusNbkSbeTgt = cpusNbkTCareTgt + cpusNbkNonTCareTgt; // 70% (99 + 79 = 178 saat Non-Booking 254)
-  const cpusNbkGrpTgt = Math.round(cpusNbkTgt * 0.17);         // 17% (43 saat Non-Booking 254)
-  const cpusNbkOilTgt = Math.round(cpusNbkTgt * 0.13);         // 13% (33 saat Non-Booking 254)
+  const cTgtBase = splitCpusTargets(cpusTotalTgtBase);
+  const cTgtFY = splitCpusTargets(cpusTotalTgtFY);
 
-  const calcCpusNode = (ach, tgtMonth, parentAch) => {
+  const formatCpusCarrySub = (baseVal, fyVal) => {
+    const delta = fyVal - baseVal;
+    if (delta > 0) return `${baseVal.toLocaleString('id-ID')} + ${delta.toLocaleString('id-ID')}`;
+    if (delta < 0) return `${baseVal.toLocaleString('id-ID')} - ${Math.abs(delta).toLocaleString('id-ID')}`;
+    return `Bln: ${baseVal.toLocaleString('id-ID')} (Gap 0)`;
+  };
+
+  const calcCpusNode = (ach, tgtMonth, tgtFullYear, parentAch) => {
     const tgtHok = Math.round(tgtMonth * hokRatio);
-    const activeTgt = isHokMode ? tgtHok : tgtMonth;
+    const activeTgt = isHokMode ? tgtHok : (isFullYearMode ? tgtFullYear : tgtMonth);
     const gap = ach - activeTgt;
     const achPct = activeTgt > 0 ? Math.round((ach / activeTgt) * 100) : (ach > 0 ? 100 : 0);
     const kpiPct = cpusTotalAch > 0 ? ((ach / cpusTotalAch) * 100).toFixed(1) : '0.0';
     const parentPct = parentAch > 0 ? ((ach / parentAch) * 100).toFixed(1) : '0.0';
     return {
       tgtStr: activeTgt.toLocaleString('id-ID'),
-      tgtSubStr: isHokMode ? `Bln: ${tgtMonth.toLocaleString('id-ID')}` : `HOK: ${tgtHok.toLocaleString('id-ID')}`,
-      tgtLabel: isHokMode ? `Tgt HOK (${hokBerjalan})` : 'Tgt Bln',
-      tgtColLabel: isHokMode ? 'Tgt HOK' : 'Tgt Bln',
+      tgtSubStr: isHokMode
+        ? `Bln: ${tgtMonth.toLocaleString('id-ID')}`
+        : (isFullYearMode ? formatCpusCarrySub(tgtMonth, tgtFullYear) : `HOK: ${tgtHok.toLocaleString('id-ID')}`),
+      tgtLabel: isHokMode ? `Tgt HOK (${hokBerjalan})` : (isFullYearMode ? 'Tgt Full Year' : 'Tgt Bln'),
+      tgtColLabel: isHokMode ? 'Tgt HOK' : (isFullYearMode ? 'Tgt FY' : 'Tgt Bln'),
       achStr: ach.toLocaleString('id-ID'),
       gapStr: (gap >= 0 ? '+' : '') + gap.toLocaleString('id-ID'),
       gapIsPos: gap >= 0,
@@ -1555,21 +1637,21 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
     };
   };
 
-  const cRoot = calcCpusNode(cpusTotalAch, cpusTotalTgt, cpusTotalAch);
-  const cBk = calcCpusNode(cpusBkAch, cpusBkTgt, cpusTotalAch);
-  const cNbk = calcCpusNode(cpusNbkAch, cpusNbkTgt, cpusTotalAch);
+  const cRoot = calcCpusNode(cpusTotalAch, cTgtBase.total, cTgtFY.total, cpusTotalAch);
+  const cBk = calcCpusNode(cpusBkAch, cTgtBase.bk, cTgtFY.bk, cpusTotalAch);
+  const cNbk = calcCpusNode(cpusNbkAch, cTgtBase.nbk, cTgtFY.nbk, cpusTotalAch);
 
-  const cBkSbe = calcCpusNode(cpusBkSbe, cpusBkSbeTgt, cpusBkAch);
-  const cBkGrp = calcCpusNode(cpusBkGrp, cpusBkGrpTgt, cpusBkAch);
-  const cBkOil = calcCpusNode(cpusBkOil, cpusBkOilTgt, cpusBkAch);
-  const cBkTC = calcCpusNode(cpusBkTCare, cpusBkTCareTgt, cpusBkSbe);
-  const cBkNTC = calcCpusNode(cpusBkNonTCare, cpusBkNonTCareTgt, cpusBkSbe);
+  const cBkSbe = calcCpusNode(cpusBkSbe, cTgtBase.bkSbe, cTgtFY.bkSbe, cpusBkAch);
+  const cBkGrp = calcCpusNode(cpusBkGrp, cTgtBase.bkGrp, cTgtFY.bkGrp, cpusBkAch);
+  const cBkOil = calcCpusNode(cpusBkOil, cTgtBase.bkOil, cTgtFY.bkOil, cpusBkAch);
+  const cBkTC = calcCpusNode(cpusBkTCare, cTgtBase.bkTC, cTgtFY.bkTC, cpusBkSbe);
+  const cBkNTC = calcCpusNode(cpusBkNonTCare, cTgtBase.bkNTC, cTgtFY.bkNTC, cpusBkSbe);
 
-  const cNbkSbe = calcCpusNode(cpusNbkSbe, cpusNbkSbeTgt, cpusNbkAch);
-  const cNbkGrp = calcCpusNode(cpusNbkGrp, cpusNbkGrpTgt, cpusNbkAch);
-  const cNbkOil = calcCpusNode(cpusNbkOil, cpusNbkOilTgt, cpusNbkAch);
-  const cNbkTC = calcCpusNode(cpusNbkTCare, cpusNbkTCareTgt, cpusNbkSbe);
-  const cNbkNTC = calcCpusNode(cpusNbkNonTCare, cpusNbkNonTCareTgt, cpusNbkSbe);
+  const cNbkSbe = calcCpusNode(cpusNbkSbe, cTgtBase.nbkSbe, cTgtFY.nbkSbe, cpusNbkAch);
+  const cNbkGrp = calcCpusNode(cpusNbkGrp, cTgtBase.nbkGrp, cTgtFY.nbkGrp, cpusNbkAch);
+  const cNbkOil = calcCpusNode(cpusNbkOil, cTgtBase.nbkOil, cTgtFY.nbkOil, cpusNbkAch);
+  const cNbkTC = calcCpusNode(cpusNbkTCare, cTgtBase.nbkTC, cTgtFY.nbkTC, cpusNbkSbe);
+  const cNbkNTC = calcCpusNode(cpusNbkNonTCare, cTgtBase.nbkNTC, cTgtFY.nbkNTC, cpusNbkSbe);
 
   // =========================================================
   // 2. CALCULATE REVENUE HIERARCHY DATA
@@ -1613,36 +1695,57 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
     }
   });
 
-  const revTotalTgt = Math.round(targetRev || 0);
-  // Target Revenue Breakdown: Booking = 74% (atau sesuai setting bookingTargetPct) dari Target Revenue, Non-Booking = 26% dari Target Revenue
-  // Di dalam masing-masing cabang: SBE = 70% [T-Care 39% + Non T-Care SBE 31%], GRP (GR/CR7) = 17%, OIL (GO) = 13%
-  const revBkTgt = Math.round(revTotalTgt * bkRatio);
-  const revNbkTgt = Math.max(0, revTotalTgt - revBkTgt);
+  const revTotalTgtBase = Math.round(targetRev || 0);
+  const revTotalTgtFY = Math.max(0, revTotalTgtBase + fyCarry.carryOverRev);
 
-  const revBkTCareTgt = Math.round(revBkTgt * 0.39);
-  const revBkNonTCareTgt = Math.round(revBkTgt * 0.31);
-  const revBkSbeTgt = revBkTCareTgt + revBkNonTCareTgt; // 70% dari Target Booking Revenue
-  const revBkGrpTgt = Math.round(revBkTgt * 0.17);       // 17% dari Target Booking Revenue
-  const revBkOilTgt = Math.round(revBkTgt * 0.13);       // 13% dari Target Booking Revenue
+  const splitRevTargets = (totalVal) => {
+    const bk = Math.round(totalVal * bkRatio);
+    const nbk = Math.max(0, totalVal - bk);
+    const bkTC = Math.round(bk * 0.39);
+    const bkNTC = Math.round(bk * 0.31);
+    const nbkTC = Math.round(nbk * 0.39);
+    const nbkNTC = Math.round(nbk * 0.31);
+    return {
+      total: totalVal,
+      bk,
+      nbk,
+      bkTC,
+      bkNTC,
+      bkSbe: bkTC + bkNTC,
+      bkGrp: Math.round(bk * 0.17),
+      bkOil: Math.round(bk * 0.13),
+      nbkTC,
+      nbkNTC,
+      nbkSbe: nbkTC + nbkNTC,
+      nbkGrp: Math.round(nbk * 0.17),
+      nbkOil: Math.round(nbk * 0.13)
+    };
+  };
 
-  const revNbkTCareTgt = Math.round(revNbkTgt * 0.39);
-  const revNbkNonTCareTgt = Math.round(revNbkTgt * 0.31);
-  const revNbkSbeTgt = revNbkTCareTgt + revNbkNonTCareTgt; // 70% dari Target Non-Booking Revenue
-  const revNbkGrpTgt = Math.round(revNbkTgt * 0.17);         // 17% dari Target Non-Booking Revenue
-  const revNbkOilTgt = Math.round(revNbkTgt * 0.13);         // 13% dari Target Non-Booking Revenue
+  const rTgtBase = splitRevTargets(revTotalTgtBase);
+  const rTgtFY = splitRevTargets(revTotalTgtFY);
 
-  const calcRevNode = (ach, tgtMonth, parentAch) => {
+  const formatRevCarrySub = (baseVal, fyVal) => {
+    const delta = fyVal - baseVal;
+    if (delta > 0) return `${formatRevTreeVal(baseVal)} + ${formatRevTreeVal(delta)}`;
+    if (delta < 0) return `${formatRevTreeVal(baseVal)} - ${formatRevTreeVal(Math.abs(delta))}`;
+    return `Bln: ${formatRevTreeVal(baseVal)} (Gap 0)`;
+  };
+
+  const calcRevNode = (ach, tgtMonth, tgtFullYear, parentAch) => {
     const tgtHok = Math.round(tgtMonth * hokRatio);
-    const activeTgt = isHokMode ? tgtHok : tgtMonth;
+    const activeTgt = isHokMode ? tgtHok : (isFullYearMode ? tgtFullYear : tgtMonth);
     const gap = ach - activeTgt;
     const achPct = activeTgt > 0 ? Math.round((ach / activeTgt) * 100) : (ach > 0 ? 100 : 0);
     const kpiPct = revTotalAch > 0 ? ((ach / revTotalAch) * 100).toFixed(1) : '0.0';
     const parentPct = parentAch > 0 ? ((ach / parentAch) * 100).toFixed(1) : '0.0';
     return {
       tgtStr: formatRevTreeVal(activeTgt),
-      tgtSubStr: isHokMode ? `Bln: ${formatRevTreeVal(tgtMonth)}` : `HOK: ${formatRevTreeVal(tgtHok)}`,
-      tgtLabel: isHokMode ? `Tgt HOK (${hokBerjalan})` : 'Tgt Bln',
-      tgtColLabel: isHokMode ? 'Tgt HOK' : 'Tgt Bln',
+      tgtSubStr: isHokMode
+        ? `Bln: ${formatRevTreeVal(tgtMonth)}`
+        : (isFullYearMode ? formatRevCarrySub(tgtMonth, tgtFullYear) : `HOK: ${formatRevTreeVal(tgtHok)}`),
+      tgtLabel: isHokMode ? `Tgt HOK (${hokBerjalan})` : (isFullYearMode ? 'Tgt Full Year' : 'Tgt Bln'),
+      tgtColLabel: isHokMode ? 'Tgt HOK' : (isFullYearMode ? 'Tgt FY' : 'Tgt Bln'),
       achStr: formatRevTreeVal(ach),
       gapStr: (gap >= 0 ? '+' : '') + formatRevTreeVal(gap),
       gapIsPos: gap >= 0,
@@ -1653,26 +1756,34 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
     };
   };
 
-  const rRoot = calcRevNode(revTotalAch, revTotalTgt, revTotalAch);
-  const rBk = calcRevNode(revBkAch, revBkTgt, revTotalAch);
-  const rNbk = calcRevNode(revNbkAch, revNbkTgt, revTotalAch);
+  const rRoot = calcRevNode(revTotalAch, rTgtBase.total, rTgtFY.total, revTotalAch);
+  const rBk = calcRevNode(revBkAch, rTgtBase.bk, rTgtFY.bk, revTotalAch);
+  const rNbk = calcRevNode(revNbkAch, rTgtBase.nbk, rTgtFY.nbk, revTotalAch);
 
-  const rBkSbe = calcRevNode(revBkSbe, revBkSbeTgt, revBkAch);
-  const rBkGrp = calcRevNode(revBkGrp, revBkGrpTgt, revBkAch);
-  const rBkOil = calcRevNode(revBkOil, revBkOilTgt, revBkAch);
-  const rBkTC = calcRevNode(revBkTCare, revBkTCareTgt, revBkSbe);
-  const rBkNTC = calcRevNode(revBkNonTCare, revBkNonTCareTgt, revBkSbe);
+  const rBkSbe = calcRevNode(revBkSbe, rTgtBase.bkSbe, rTgtFY.bkSbe, revBkAch);
+  const rBkGrp = calcRevNode(revBkGrp, rTgtBase.bkGrp, rTgtFY.bkGrp, revBkAch);
+  const rBkOil = calcRevNode(revBkOil, rTgtBase.bkOil, rTgtFY.bkOil, revBkAch);
+  const rBkTC = calcRevNode(revBkTCare, rTgtBase.bkTC, rTgtFY.bkTC, revBkSbe);
+  const rBkNTC = calcRevNode(revBkNonTCare, rTgtBase.bkNTC, rTgtFY.bkNTC, revBkSbe);
 
-  const rNbkSbe = calcRevNode(revNbkSbe, revNbkSbeTgt, revNbkAch);
-  const rNbkGrp = calcRevNode(revNbkGrp, revNbkGrpTgt, revNbkAch);
-  const rNbkOil = calcRevNode(revNbkOil, revNbkOilTgt, revNbkAch);
-  const rNbkTC = calcRevNode(revNbkTCare, revNbkTCareTgt, revNbkSbe);
-  const rNbkNTC = calcRevNode(revNbkNonTCare, revNbkNonTCareTgt, revNbkSbe);
+  const rNbkSbe = calcRevNode(revNbkSbe, rTgtBase.nbkSbe, rTgtFY.nbkSbe, revNbkAch);
+  const rNbkGrp = calcRevNode(revNbkGrp, rTgtBase.nbkGrp, rTgtFY.nbkGrp, revNbkAch);
+  const rNbkOil = calcRevNode(revNbkOil, rTgtBase.nbkOil, rTgtFY.nbkOil, revNbkAch);
+  const rNbkTC = calcRevNode(revNbkTCare, rTgtBase.nbkTC, rTgtFY.nbkTC, revNbkSbe);
+  const rNbkNTC = calcRevNode(revNbkNonTCare, rTgtBase.nbkNTC, rTgtFY.nbkNTC, revNbkSbe);
 
-  const rTwc = calcRevNode(revTwc, 0, revTotalAch);
-  const rPdi = calcRevNode(revPdi, 0, revTotalAch);
-  const rSbi = calcRevNode(revSbi, 0, revTotalAch);
-  const rPrt = calcRevNode(revPrt, 0, revTotalAch);
+  const rTwc = calcRevNode(revTwc, 0, 0, revTotalAch);
+  const rPdi = calcRevNode(revPdi, 0, 0, revTotalAch);
+  const rSbi = calcRevNode(revSbi, 0, 0, revTotalAch);
+  const rPrt = calcRevNode(revPrt, 0, 0, revTotalAch);
+
+  const cpusFySummaryText = fyCarry.prevRangeLabel
+    ? `Target Full Year (Akumulasi ${fyCarry.prevRangeLabel}: Tgt ${fyCarry.prevTargetCpus.toLocaleString('id-ID')} vs Akt ${fyCarry.prevActualCpus.toLocaleString('id-ID')} → Tgt ${activeMonthShort}: ${cpusTotalTgtBase.toLocaleString('id-ID')} ${fyCarry.carryOverCpus >= 0 ? '+' : '-'} ${Math.abs(fyCarry.carryOverCpus).toLocaleString('id-ID')} = ${cpusTotalTgtFY.toLocaleString('id-ID')} Unit)`
+    : `Target Full Year (Januari: belum ada akumulasi bulan lalu = ${cpusTotalTgtBase.toLocaleString('id-ID')} Unit)`;
+
+  const revFySummaryText = fyCarry.prevRangeLabel
+    ? `Target Full Year (Akumulasi ${fyCarry.prevRangeLabel}: Tgt ${formatRevTreeVal(fyCarry.prevTargetRev)} vs Akt ${formatRevTreeVal(fyCarry.prevActualRev)} → Tgt ${activeMonthShort}: ${formatRevTreeVal(revTotalTgtBase)} ${fyCarry.carryOverRev >= 0 ? '+' : '-'} ${formatRevTreeVal(Math.abs(fyCarry.carryOverRev))} = ${formatRevTreeVal(revTotalTgtFY)})`
+    : `Target Full Year (Januari: belum ada akumulasi bulan lalu = ${formatRevTreeVal(revTotalTgtBase)})`;
 
   // =========================================================
   // 3. BUILD HTML FOR CPUS TREE DIAGRAM
@@ -1689,7 +1800,7 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
           <span class="p-2 rounded-xl bg-emerald-600 text-white text-sm shadow-sm"><i class="fa-solid fa-car"></i></span>
           <div>
             <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">1. Bagan Pohon Hierarki KPI — CPUS (Unit Unik)</h3>
-            <p class="text-[11px] text-slate-500 font-semibold">Evaluasi Status Hijau (&#10003;) / Merah (X): <strong>${isHokMode ? `Target HOK Berjalan (${hokBerjalan} / ${totalHok} HOK = ${(hokRatio * 100).toFixed(1)}% Target Bulanan)` : 'Target Full 1 Bulan Penuh'}</strong></p>
+            <p class="text-[11px] text-slate-500 font-semibold">Evaluasi Status Hijau (&#10003;) / Merah (X): <strong>${isHokMode ? `Target HOK Berjalan (${hokBerjalan} / ${totalHok} HOK = ${(hokRatio * 100).toFixed(1)}% Target Bulanan)` : (isFullYearMode ? cpusFySummaryText : 'Target Full 1 Bulan Penuh')}</strong></p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-black">
@@ -2010,7 +2121,7 @@ function renderKpiHierarchyTrees(monthJobs, targetCpus, targetRev, monthIdx) {
           <span class="p-2 rounded-xl bg-amber-500 text-white text-sm shadow-sm"><i class="fa-solid fa-coins"></i></span>
           <div>
             <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">2. Bagan Pohon Hierarki KPI — REVENUE (Rupiah)</h3>
-            <p class="text-[11px] text-slate-500 font-semibold">Evaluasi Status Hijau (&#10003;) / Merah (X): <strong>${isHokMode ? `Target HOK Berjalan (${hokBerjalan} / ${totalHok} HOK = ${(hokRatio * 100).toFixed(1)}% Target Bulanan)` : 'Target Full 1 Bulan Penuh'}</strong></p>
+            <p class="text-[11px] text-slate-500 font-semibold">Evaluasi Status Hijau (&#10003;) / Merah (X): <strong>${isHokMode ? `Target HOK Berjalan (${hokBerjalan} / ${totalHok} HOK = ${(hokRatio * 100).toFixed(1)}% Target Bulanan)` : (isFullYearMode ? revFySummaryText : 'Target Full 1 Bulan Penuh')}</strong></p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-black">
