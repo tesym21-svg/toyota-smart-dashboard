@@ -322,11 +322,33 @@ function parseSimpleCsv(text) {
   return rows;
 }
 
-// Ultra-fast direct Google Sheets gviz reader (~0.8s instead of 15.6s Apps Script) skipping bloated base64 cells
+function sanitizePhotoUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  if (
+    s.startsWith('http://') ||
+    s.startsWith('https://') ||
+    s.startsWith('data:image/') ||
+    s.startsWith('/api/accucare/accu/photo/') ||
+    s.startsWith('/api/accu/photo/') ||
+    s.startsWith('/uploads/') ||
+    s.startsWith('/docs/') ||
+    s.startsWith('/images/')
+  ) {
+    return s;
+  }
+  return '';
+}
+
+const photoBlobCache = new Map();
+const MAX_PHOTO_BLOB_CACHE = 40;
+
+// Ultra-fast direct Google Sheets gviz reader (~0.8s instead of 15.6s Apps Script) with on-demand base64 photo proxy
 async function fetchAccuFastFromSheet(timeoutMs = 8000) {
   const baseUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${ACCU_SHEET_GID}`;
   const mainUrl = `${baseUrl}&tq=${encodeURIComponent('select A,B,C,D,E,F')}&t=${Date.now()}`;
   const photoUrlQ = `${baseUrl}&tq=${encodeURIComponent("select A,G where G starts with 'http'")}&t=${Date.now()}`;
+  const base64IdsQ = `${baseUrl}&tq=${encodeURIComponent("select A where G starts with 'data:image'")}&t=${Date.now()}`;
 
   const fetchCsv = async (u) => {
     const controller = new AbortController();
@@ -344,7 +366,11 @@ async function fetchAccuFastFromSheet(timeoutMs = 8000) {
     }
   };
 
-  const [mainRows, photoRows] = await Promise.all([fetchCsv(mainUrl), fetchCsv(photoUrlQ)]);
+  const [mainRows, photoRows, base64IdRows] = await Promise.all([
+    fetchCsv(mainUrl),
+    fetchCsv(photoUrlQ),
+    fetchCsv(base64IdsQ)
+  ]);
   if (!Array.isArray(mainRows) || mainRows.length < 2) return null;
 
   const photoMap = new Map();
@@ -353,6 +379,14 @@ async function fetchAccuFastFromSheet(timeoutMs = 8000) {
       const pid = String(photoRows[i][0] || '').trim();
       const purl = String(photoRows[i][1] || '').trim();
       if (pid && purl.startsWith('http')) photoMap.set(pid, purl);
+    }
+  }
+  if (Array.isArray(base64IdRows) && base64IdRows.length > 1) {
+    for (let i = 1; i < base64IdRows.length; i++) {
+      const pid = String(base64IdRows[i][0] || '').trim();
+      if (pid && /^\d+$/.test(pid) && !photoMap.has(pid)) {
+        photoMap.set(pid, `/api/accucare/accu/photo/${pid}`);
+      }
     }
   }
 
@@ -545,7 +579,7 @@ async function getRecords(forceLive = false) {
     const r = healRecordTimestamp(raw);
     if (r && r.nopol) {
       const key = getAccuRecordKey(r);
-      finalMap.set(key, { ...r, nopol: cleanNopol(r.nopol) });
+      finalMap.set(key, { ...r, photoUrl: sanitizePhotoUrl(r.photoUrl), nopol: cleanNopol(r.nopol) });
     }
   });
 
@@ -555,7 +589,7 @@ async function getRecords(forceLive = false) {
     if (r && r.nopol) {
       const key = getAccuRecordKey(r);
       const existing = finalMap.get(key);
-      const photoUrl = (r.photoUrl && r.photoUrl.trim()) || (existing && existing.photoUrl) || '';
+      const photoUrl = sanitizePhotoUrl(r.photoUrl) || sanitizePhotoUrl(existing && existing.photoUrl) || '';
       finalMap.set(key, {
         ...(existing || {}),
         ...r,
@@ -571,7 +605,7 @@ async function getRecords(forceLive = false) {
     if (r && r.nopol) {
       const key = getAccuRecordKey(r);
       const existing = finalMap.get(key);
-      const photoUrl = (r.photoUrl && r.photoUrl.trim()) || (existing && existing.photoUrl) || '';
+      const photoUrl = sanitizePhotoUrl(r.photoUrl) || sanitizePhotoUrl(existing && existing.photoUrl) || '';
       finalMap.set(key, {
         ...(existing || {}),
         ...r,
@@ -721,6 +755,68 @@ app.get('/api/accu', async (req, res) => {
   const forceLive = req.query.force === '1' || req.query.force === 'true';
   const records = await getRecords(forceLive);
   res.json({ success: true, count: records.length, data: records, branch: 'Agung Toyota Gianyar' });
+});
+
+// On-demand image endpoint for historical Base64 photos stored in Google Sheet Column G
+app.get('/api/accu/photo/:id', async (req, res) => {
+  try {
+    const idStr = String(req.params.id || '').trim();
+    if (!/^\d+$/.test(idStr)) {
+      return res.status(400).json({ success: false, message: 'ID foto tidak valid' });
+    }
+
+    const cached = photoBlobCache.get(idStr);
+    if (cached && cached.buf) {
+      res.setHeader('Content-Type', cached.mime);
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      return res.status(200).send(cached.buf);
+    }
+
+    const baseUrl = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${ACCU_SHEET_GID}`;
+    const qUrl = `${baseUrl}&tq=${encodeURIComponent(`select G where A = ${idStr} limit 1`)}`;
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 12000);
+    const gRes = await fetch(qUrl, { redirect: 'follow', cache: 'no-store', signal: controller.signal });
+    clearTimeout(tid);
+
+    if (!gRes.ok) {
+      return res.status(502).json({ success: false, message: 'Gagal mengambil foto dari Google Sheet' });
+    }
+    const txt = await gRes.text();
+    if (!txt || txt.trim().startsWith('<')) {
+      return res.status(502).json({ success: false, message: 'Respon Google Sheet tidak valid' });
+    }
+
+    const rows = parseSimpleCsv(txt);
+    const rawVal = (Array.isArray(rows) && rows.length > 1 && rows[1][0]) ? String(rows[1][0]).trim() : '';
+    if (!rawVal) {
+      return res.status(404).json({ success: false, message: 'Foto tidak ditemukan' });
+    }
+
+    if (rawVal.startsWith('http://') || rawVal.startsWith('https://')) {
+      return res.redirect(302, rawVal);
+    }
+
+    const dataMatch = rawVal.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s);
+    if (!dataMatch) {
+      return res.status(404).json({ success: false, message: 'Format foto tidak dikenali' });
+    }
+
+    const mime = dataMatch[1];
+    const buf = Buffer.from(dataMatch[2], 'base64');
+    if (photoBlobCache.size >= MAX_PHOTO_BLOB_CACHE) {
+      const oldestKey = photoBlobCache.keys().next().value;
+      if (oldestKey) photoBlobCache.delete(oldestKey);
+    }
+    photoBlobCache.set(idStr, { mime, buf });
+
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+    return res.status(200).send(buf);
+  } catch (err) {
+    console.warn('[Photo Proxy Error]', err.message);
+    return res.status(500).json({ success: false, message: 'Gagal memuat foto' });
+  }
 });
 
 app.post('/api/accu', upload.single('photo'), async (req, res) => {

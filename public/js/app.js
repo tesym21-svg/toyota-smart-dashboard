@@ -361,7 +361,7 @@ async function loadDashboardData(forceRefresh = false) {
         appData = {
           bookings: cachedCore.data.bookings || [],
           jobHistory: cachedCore.data.jobHistory || [],
-          targets: cachedCore.data.targets || {},
+          targets: mergeLocalTargetsWithServer(cachedCore.data.targets || {}),
           jobHistory2025: (cachedSec && cachedSec.data && cachedSec.data.jobHistory2025) || [],
           uio: (cachedSec && cachedSec.data && cachedSec.data.uio) || [],
           wip: (cachedSec && cachedSec.data && cachedSec.data.wip) || {},
@@ -407,7 +407,7 @@ async function loadDashboardData(forceRefresh = false) {
 
       appData.bookings = json.data.bookings || [];
       appData.jobHistory = json.data.jobHistory || [];
-      appData.targets = json.data.targets || {};
+      appData.targets = mergeLocalTargetsWithServer(json.data.targets || {});
       // Backward compatibility if server returned full payload
       if (json.data.jobHistory2025) appData.jobHistory2025 = json.data.jobHistory2025;
       if (json.data.uio) appData.uio = json.data.uio;
@@ -6356,8 +6356,11 @@ async function saveManpowerConfig() {
     foremen
   };
 
-  const newTargets = JSON.parse(JSON.stringify(appData.targets));
+  const newTargets = JSON.parse(JSON.stringify(appData.targets || {}));
   newTargets.manpower = newManpower;
+  newTargets._updatedAt = Date.now();
+  appData.targets = newTargets;
+  persistTargetsLocally(newTargets);
 
   try {
     const res = await fetch('/api/targets', {
@@ -6424,7 +6427,7 @@ function renderTargetEditor() {
           </tr>
           <tr>
             <td class="p-3 border bg-slate-100 font-black text-emerald-800">Target CPUS (Unit)</td>
-            ${(g.cpus || new Array(12).fill(0)).map((v, i) => `<td class="p-1 border"><input type="number" class="w-16 p-1.5 border rounded-lg text-center font-extrabold text-emerald-800" data-target="gianyarConsul.cpus.${i}" value="${v}"></td>`).join('')}
+            ${(g.cpus || new Array(12).fill(0)).map((v, i) => `<td class="p-1 border"><input type="number" class="w-16 p-1.5 border rounded-lg text-center font-extrabold text-emerald-800" data-target="gianyarConsul.cpus.${i}" value="${v}" oninput="onGianyarCpusInput(${i}, this.value)"></td>`).join('')}
           </tr>
           <tr>
             <td class="p-3 border bg-blue-50 font-black text-blue-900">
@@ -6643,13 +6646,148 @@ function renderDailyOapEditor(container) {
   container.innerHTML = html;
 }
 
+const LOCAL_TARGETS_STORAGE_KEY = 'gyr_custom_targets_v1';
+
+function mergeLocalTargetsWithServer(serverTargets) {
+  const srv = serverTargets && typeof serverTargets === 'object' ? serverTargets : {};
+  try {
+    const raw = localStorage.getItem(LOCAL_TARGETS_STORAGE_KEY);
+    if (!raw) return srv;
+    const localT = JSON.parse(raw);
+    if (!localT || typeof localT !== 'object') return srv;
+    const srvTs = Number(srv._updatedAt || 0);
+    const localTs = Number(localT._updatedAt || 0);
+    if (localTs > srvTs) {
+      // Quietly re-hydrate serverless instance with latest custom targets
+      fetch('/api/targets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(localT)
+      }).catch(() => {});
+      return localT;
+    }
+  } catch (e) {}
+  return srv;
+}
+
+function persistTargetsLocally(targetsObj) {
+  try {
+    localStorage.setItem(LOCAL_TARGETS_STORAGE_KEY, JSON.stringify(targetsObj));
+  } catch (e) {}
+  try {
+    if (typeof idbGetSnapshot === 'function' && typeof idbSetSnapshot === 'function') {
+      idbGetSnapshot('core').then(snap => {
+        if (snap && snap.data) {
+          snap.data.targets = targetsObj;
+          idbSetSnapshot('core', { data: snap.data, savedAt: Date.now() });
+        }
+      }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function onGianyarCpusInput(monthIdx, rawVal) {
+  const cpus = parseFloat(rawVal);
+  if (isNaN(cpus)) return;
+  const bookingPct = (appData.targets && appData.targets.bookingTargetPct) ? parseFloat(appData.targets.bookingTargetPct) : 74;
+  const bookingInput = document.querySelector(`#target-editor-table-container input[data-target="gianyarConsul.booking.${monthIdx}"]`);
+  if (bookingInput) {
+    bookingInput.value = Math.round(cpus * (bookingPct / 100));
+  }
+}
+
+function syncLinkedTargets(prevTargets, newTargets, sourceTab) {
+  const prevG = (prevTargets && prevTargets.gianyarConsul) || {};
+  const prevOap = (prevTargets && prevTargets.dailyReportOap) || {};
+
+  if (!newTargets.gianyarConsul) newTargets.gianyarConsul = {};
+  if (!newTargets.dailyReportOap) newTargets.dailyReportOap = {};
+  const g = newTargets.gianyarConsul;
+  const oap = newTargets.dailyReportOap;
+
+  const ensure12 = (arr, defVal = 0) => {
+    const out = Array.isArray(arr) ? arr.slice(0, 12) : [];
+    while (out.length < 12) out.push(defVal);
+    return out;
+  };
+
+  g.cpus = ensure12(g.cpus);
+  g.booking = ensure12(g.booking);
+  g.sbe = ensure12(g.sbe);
+  g.grp = ensure12(g.grp);
+  g.revenue = ensure12(g.revenue);
+
+  oap.cpus = ensure12(oap.cpus);
+  oap.sbeGyr = ensure12(oap.sbeGyr);
+  oap.grp = ensure12(oap.grp);
+  oap.totalOmzet = ensure12(oap.totalOmzet);
+
+  const bookingPct = newTargets.bookingTargetPct ? parseFloat(newTargets.bookingTargetPct) : 74;
+
+  if (sourceTab === 'gianyar') {
+    for (let i = 0; i < 12; i++) {
+      // Sync CPUS -> Laporan Harian OAP & Booking (jika booking tidak diubah manual)
+      oap.cpus[i] = g.cpus[i];
+      const prevCpus = prevG.cpus ? Number(prevG.cpus[i]) : null;
+      const prevBooking = prevG.booking ? Number(prevG.booking[i]) : null;
+      if (prevCpus !== null && Number(g.cpus[i]) !== prevCpus && Number(g.booking[i]) === prevBooking) {
+        g.booking[i] = Math.round(Number(g.cpus[i]) * (bookingPct / 100));
+      }
+
+      // Sync SBE & GRP -> Laporan Harian OAP
+      oap.sbeGyr[i] = g.sbe[i];
+      oap.grp[i] = g.grp[i];
+
+      // Sync Revenue (Juta Rp -> Rp) jika Revenue berubah
+      const prevRev = prevG.revenue ? Number(prevG.revenue[i]) : null;
+      if (prevRev !== null && Number(g.revenue[i]) !== prevRev) {
+        oap.totalOmzet[i] = Math.round(Number(g.revenue[i]) * 1000000);
+      }
+    }
+  } else if (sourceTab === 'daily-oap') {
+    for (let i = 0; i < 12; i++) {
+      const prevOapCpus = prevOap.cpus ? Number(prevOap.cpus[i]) : null;
+      if (prevOapCpus !== null && Number(oap.cpus[i]) !== prevOapCpus) {
+        g.cpus[i] = oap.cpus[i];
+        g.booking[i] = Math.round(Number(oap.cpus[i]) * (bookingPct / 100));
+      }
+      const prevOapSbe = prevOap.sbeGyr ? Number(prevOap.sbeGyr[i]) : null;
+      if (prevOapSbe !== null && Number(oap.sbeGyr[i]) !== prevOapSbe) {
+        g.sbe[i] = oap.sbeGyr[i];
+      }
+      const prevOapGrp = prevOap.grp ? Number(prevOap.grp[i]) : null;
+      if (prevOapGrp !== null && Number(oap.grp[i]) !== prevOapGrp) {
+        g.grp[i] = oap.grp[i];
+      }
+      const prevOapRev = prevOap.totalOmzet ? Number(prevOap.totalOmzet[i]) : null;
+      if (prevOapRev !== null && Number(oap.totalOmzet[i]) !== prevOapRev) {
+        g.revenue[i] = Math.round(Number(oap.totalOmzet[i]) / 1000000);
+      }
+    }
+  }
+
+  // Keep legacy single-month dailyReportTargets.targetOap aligned with active month
+  if (newTargets.dailyReportTargets && newTargets.dailyReportTargets.targetOap) {
+    const activeIdx = (typeof getActiveDateRange === 'function') ? getActiveDateRange().monthIdx : new Date().getMonth();
+    const idx = Math.max(0, Math.min(11, activeIdx));
+    newTargets.dailyReportTargets.targetOap.cpus = g.cpus[idx];
+    newTargets.dailyReportTargets.targetOap.sbeGyr = g.sbe[idx];
+    newTargets.dailyReportTargets.targetOap.grp = g.grp[idx];
+    newTargets.dailyReportTargets.targetOap.totalOmzet = oap.totalOmzet[idx];
+  }
+
+  newTargets._updatedAt = Date.now();
+  return newTargets;
+}
+
 async function saveTargetsToServer() {
   if (currentTargetSubTab === 'manpower') {
     return saveManpowerConfig();
   }
 
   const inputs = document.querySelectorAll('#target-editor-table-container input[data-target]');
-  const newTargets = JSON.parse(JSON.stringify(appData.targets));
+  const prevTargets = JSON.parse(JSON.stringify(appData.targets || {}));
+  const newTargets = JSON.parse(JSON.stringify(appData.targets || {}));
   if (newTargets.gianyarConsul && !Array.isArray(newTargets.gianyarConsul.booking)) {
     newTargets.gianyarConsul.booking = new Array(12).fill(0);
   }
@@ -6668,6 +6806,13 @@ async function saveTargetsToServer() {
     curr[lastKey] = val;
   });
 
+  // Auto-sync CPUS, SBE, GRP, Booking, & Revenue across Gianyar Consul + Laporan Harian OAP + SA + WIP
+  syncLinkedTargets(prevTargets, newTargets, currentTargetSubTab);
+
+  // Immediately update in-memory state + localStorage + IndexedDB
+  appData.targets = newTargets;
+  persistTargetsLocally(newTargets);
+
   try {
     const res = await fetch('/api/targets', {
       method: 'POST',
@@ -6676,14 +6821,21 @@ async function saveTargetsToServer() {
     });
     const json = await res.json();
     if (json.success) {
-      alert('Target manual berhasil disimpan!');
-      appData.targets = newTargets;
       updateDashboardView();
+      renderTargetEditor();
+      const note = json.serverlessMode
+        ? '\n\n(Target sudah otomatis tersinkron ke Overview, KPI Tree, SA Performance, Laporan Harian WA, YTM, dan WIP Forecast!)'
+        : '\n\n(Target tersimpan permanen & otomatis tersinkron ke seluruh menu!)';
+      alert('Target berhasil disimpan & disinkronkan ke semua halaman!' + note);
     } else {
-      alert('Gagal menyimpan target: ' + json.error);
+      updateDashboardView();
+      renderTargetEditor();
+      alert('Target diterapkan di browser ini, tetapi server merespon: ' + (json.error || 'Unknown error'));
     }
   } catch (e) {
-    alert('Error saving targets: ' + e.message);
+    updateDashboardView();
+    renderTargetEditor();
+    alert('Target diterapkan secara lokal (offline): ' + e.message);
   }
 }
 

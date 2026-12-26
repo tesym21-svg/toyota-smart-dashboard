@@ -1388,6 +1388,56 @@ let secondaryDataCache = null;
 let secondaryDataCacheAt = 0;
 let secondaryDataInFlight = null;
 
+const os = require('os');
+const TARGETS_RUNTIME_PATH = path.join(os.tmpdir(), 'gyr_targets_runtime.json');
+let runtimeTargetsOverride = null;
+
+function readEffectiveTargets() {
+  if (runtimeTargetsOverride) return runtimeTargetsOverride;
+  let diskTargets = null;
+  let tmpTargets = null;
+  try {
+    const targetsPath = path.join(DATA_DIR, 'targets.json');
+    if (fs.existsSync(targetsPath)) {
+      diskTargets = JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
+    }
+  } catch (e) {}
+  try {
+    if (fs.existsSync(TARGETS_RUNTIME_PATH)) {
+      tmpTargets = JSON.parse(fs.readFileSync(TARGETS_RUNTIME_PATH, 'utf8'));
+    }
+  } catch (e) {}
+  if (tmpTargets && (!diskTargets || (Number(tmpTargets._updatedAt || 0) >= Number(diskTargets._updatedAt || 0)))) {
+    runtimeTargetsOverride = tmpTargets;
+    return tmpTargets;
+  }
+  return diskTargets || {};
+}
+
+function writeEffectiveTargets(newTargets) {
+  runtimeTargetsOverride = newTargets;
+  // Invalidate cached core dashboard payload so /api/data serves fresh targets immediately
+  coreDataCache = null;
+  coreDataCacheAt = 0;
+
+  let savedToDisk = false;
+  let savedToTmp = false;
+  const targetsPath = path.join(DATA_DIR, 'targets.json');
+  try {
+    fs.writeFileSync(targetsPath, JSON.stringify(newTargets, null, 2));
+    savedToDisk = true;
+  } catch (e) {
+    console.warn('[Targets] Local data/targets.json write skipped (serverless RO):', e.message);
+  }
+  try {
+    fs.writeFileSync(TARGETS_RUNTIME_PATH, JSON.stringify(newTargets, null, 2));
+    savedToTmp = true;
+  } catch (e) {
+    console.warn('[Targets] tmp fallback write warning:', e.message);
+  }
+  return { savedToDisk, savedToTmp };
+}
+
 let cachedJob2025List = null;
 
 async function getJob2025ListCached(forceRefresh = false) {
@@ -1465,11 +1515,7 @@ async function loadCoreDashboardData(forceRefresh = false) {
       }
     }
 
-    let targets = {};
-    const targetsPath = path.join(DATA_DIR, 'targets.json');
-    if (fs.existsSync(targetsPath)) {
-      targets = JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
-    }
+    const targets = readEffectiveTargets();
 
     const data = {
       bookings: bookingList,
@@ -1790,14 +1836,17 @@ const handleRequest = async (req, res) => {
   }
 
   if (pathname === '/api/targets') {
-    const targetsPath = path.join(DATA_DIR, 'targets.json');
+    const noCacheHeaders = {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate'
+    };
     if (req.method === 'GET') {
-      if (fs.existsSync(targetsPath)) {
-        const targets = JSON.parse(fs.readFileSync(targetsPath, 'utf8'));
-        res.writeHead(200, { 'Content-Type': 'application/json' });
+      const targets = readEffectiveTargets();
+      if (targets && Object.keys(targets).length > 0) {
+        res.writeHead(200, noCacheHeaders);
         res.end(JSON.stringify({ success: true, targets }));
       } else {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.writeHead(404, noCacheHeaders);
         res.end(JSON.stringify({ success: false, message: 'Targets not found' }));
       }
       return;
@@ -1807,11 +1856,22 @@ const handleRequest = async (req, res) => {
       req.on('end', () => {
         try {
           const newTargets = JSON.parse(body);
-          fs.writeFileSync(targetsPath, JSON.stringify(newTargets, null, 2));
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: true, message: 'Targets saved successfully' }));
+          if (!newTargets || typeof newTargets !== 'object') {
+            throw new Error('Payload target tidak valid');
+          }
+          const writeInfo = writeEffectiveTargets(newTargets);
+          res.writeHead(200, noCacheHeaders);
+          res.end(JSON.stringify({
+            success: true,
+            savedToDisk: writeInfo.savedToDisk,
+            serverlessMode: !writeInfo.savedToDisk,
+            targets: newTargets,
+            message: writeInfo.savedToDisk
+              ? 'Target berhasil disimpan ke server!'
+              : 'Target berhasil disimpan (mode serverless + sinkronisasi browser)!'
+          }));
         } catch (e) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.writeHead(400, noCacheHeaders);
           res.end(JSON.stringify({ success: false, error: e.message }));
         }
       });

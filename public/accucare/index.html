@@ -237,26 +237,65 @@
 
           <!-- Upload Foto Midtronics -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">
-              Foto Struk Midtronics <span class="text-slate-400 font-normal">(Auto Compress Real-time)</span>
-            </label>
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                Foto Struk Midtronics <span class="text-slate-400 font-normal">(Auto Compress)</span>
+              </label>
+              <span class="text-[10px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">v2.2</span>
+            </div>
 
-            <div id="dropzone" onclick="document.getElementById('fileInput').click()"
-              class="border-2 border-dashed border-slate-700 hover:border-amber-400/70 rounded-xl p-5 text-center bg-slate-900/40 hover:bg-slate-900/80 cursor-pointer transition-all">
-              <input type="file" id="fileInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelection(event)">
-              <div id="uploadPlaceholder" class="space-y-2">
-                <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center mx-auto text-amber-400">
-                  <i class="fa-solid fa-camera text-xl"></i>
+            <div id="dropzone"
+              class="border-2 border-dashed border-slate-700 hover:border-amber-400/70 rounded-xl p-5 text-center bg-slate-900/40 transition-all">
+              <div id="uploadPlaceholder" class="space-y-3">
+                <div class="relative inline-block cursor-pointer group overflow-hidden rounded-2xl px-4 py-2">
+                  <div class="w-14 h-14 rounded-full bg-amber-500/15 border border-amber-400/40 group-hover:bg-amber-500/25 flex items-center justify-center mx-auto text-amber-400 transition-all">
+                    <i class="fa-solid fa-camera text-2xl"></i>
+                  </div>
+                  <div class="text-xs font-bold text-slate-100 mt-2">Ketuk Ikon Kamera untuk Foto Struk</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Ukuran foto otomatis dikompres hingga ~150 KB sebelum kirim</p>
+                  <input type="file" id="cameraInputTop" accept="image/*" capture="environment" onchange="handleImageSelection(event)"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Buka Kamera">
                 </div>
-                <div class="text-xs font-semibold text-slate-200">Ambil Foto / Pilih File Struk</div>
-                <p class="text-[11px] text-slate-400">Ukuran foto otomatis dikompres hingga ~150 KB sebelum kirim</p>
+
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <div class="relative overflow-hidden px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-xl inline-flex items-center gap-2 shadow-md active:scale-95 transition-all select-none">
+                    <i class="fa-solid fa-camera"></i> <span>Buka Kamera</span>
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleImageSelection(event)"
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Buka Kamera">
+                  </div>
+                  <div class="relative overflow-hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-bold text-xs rounded-xl inline-flex items-center gap-2 active:scale-95 transition-all select-none">
+                    <i class="fa-solid fa-images text-sky-400"></i> <span>Pilih Galeri / File</span>
+                    <input type="file" id="fileInput" accept="image/*" onchange="handleImageSelection(event)"
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Pilih Galeri atau File">
+                  </div>
+                  <button type="button" onclick="openLiveCameraModal()" class="px-3.5 py-2.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs rounded-xl inline-flex items-center gap-1.5 active:scale-95 transition-all">
+                    <i class="fa-solid fa-video"></i> Kamera Web
+                  </button>
+                </div>
+
+                <p class="text-[10px] text-slate-500">Jika dibuka dari WhatsApp dan kamera tidak muncul, buka link di Chrome/Safari atau klik <strong class="text-slate-300">Pilih Galeri / Kamera Web</strong>.</p>
               </div>
 
               <!-- Preview Area -->
               <div id="uploadPreview" class="hidden flex-col items-center gap-3">
-                <img id="imgPreview" src="" class="max-h-36 rounded-lg border border-slate-700 shadow-md">
+                <img id="imgPreview" src="" class="max-h-44 rounded-lg border border-slate-700 shadow-md">
                 <div id="compressInfo" class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-1.5 text-[11px] text-emerald-400 font-medium">
-                  <i class="fa-solid fa-bolt animate-bounce"></i> Foto terkompres: <span id="compressStats" class="font-mono font-bold">5.8 MB &rarr; 145 KB</span> (Sangat Cepat ⚡)
+                  <i class="fa-solid fa-bolt"></i> Foto terkompres: <span id="compressStats" class="font-mono font-bold">-</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <div class="relative overflow-hidden px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-[11px] rounded-lg inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-camera"></i> <span>Foto Ulang</span>
+                    <input type="file" accept="image/*" capture="environment" onchange="handleImageSelection(event)"
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Foto Ulang">
+                  </div>
+                  <div class="relative overflow-hidden px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-[11px] rounded-lg inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-images"></i> <span>Ganti Galeri</span>
+                    <input type="file" accept="image/*" onchange="handleImageSelection(event)"
+                      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="Ganti Galeri">
+                  </div>
+                  <button type="button" onclick="clearSelectedPhoto()" class="px-3 py-1.5 bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 font-bold text-[11px] rounded-lg inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i> Hapus
+                  </button>
                 </div>
               </div>
             </div>
@@ -1031,10 +1070,10 @@
                 <label class="text-[10px] font-semibold text-slate-400">URL Gambar Price List:</label>
                 <div class="flex gap-1.5 mt-0.5">
                   <input type="text" id="cfg_pricelist_image" placeholder="Link gambar tabel price list (/docs/... atau URL luar)" class="flex-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs font-mono focus:outline-none focus:border-emerald-400">
-                  <input type="file" id="priceListFileInput" accept="image/*" class="hidden" onchange="uploadPriceListToCloudinary(event)">
-                  <button type="button" onclick="document.getElementById('priceListFileInput').click()" class="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] rounded-lg flex items-center gap-1 shrink-0 cursor-pointer" title="Upload gambar Price List langsung ke Cloudinary">
+                  <input type="file" id="priceListFileInput" accept="image/*" class="sr-only" onchange="uploadPriceListToCloudinary(event)">
+                  <label for="priceListFileInput" class="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] rounded-lg flex items-center gap-1 shrink-0 cursor-pointer select-none" title="Upload gambar Price List langsung ke Cloudinary">
                     <i class="fa-solid fa-cloud-arrow-up"></i> Upload
-                  </button>
+                  </label>
                 </div>
               </div>
               <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-lg active:scale-95 transition shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-1.5">
@@ -1356,16 +1395,61 @@
         <h4 id="modalNopol" class="font-bold text-white text-sm">Preview Struk Midtronics</h4>
         <div class="flex items-center gap-2">
           <a id="modalImgExternal" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-bold text-amber-400 hover:text-amber-300 px-2 py-1 rounded bg-slate-800 border border-slate-700">
-            <i class="fa-solid fa-up-right-from-square"></i> Buka Asli
+            <i class="fa-solid fa-up-right-from-square"></i> <span id="modalImgExternalText">Buka Asli</span>
           </a>
           <button onclick="closePhotoModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
-      <img id="modalImg" src="" onerror="onPhotoModalError()" class="w-full rounded-xl max-h-[70vh] object-contain border border-slate-700">
-      <div id="modalImgError" class="hidden text-center py-8 px-4 text-xs text-slate-400 space-y-2 bg-slate-900/80 rounded-xl border border-slate-800">
+      <div id="modalImgLoading" class="hidden text-center py-10 px-4 text-xs text-slate-300 space-y-2 bg-slate-900/80 rounded-xl border border-slate-800">
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-amber-400"></i>
+        <p class="font-semibold">Memuat foto struk...</p>
+      </div>
+      <img id="modalImg" src="" onload="onPhotoModalLoad()" onerror="onPhotoModalError()" class="hidden w-full rounded-xl max-h-[70vh] object-contain border border-slate-700">
+      <div id="modalDriveWrap" class="hidden space-y-2">
+        <iframe id="modalImgIframe" src="" class="w-full h-[60vh] rounded-xl border border-slate-700 bg-slate-950" allow="autoplay"></iframe>
+        <p class="text-[11px] text-slate-400 text-center">Jika preview Google Drive meminta login, klik tombol <strong class="text-amber-400">Buka di Google Drive</strong> di kanan atas.</p>
+      </div>
+      <div id="modalImgError" class="hidden text-center py-8 px-4 text-xs text-slate-400 space-y-3 bg-slate-900/80 rounded-xl border border-slate-800">
         <i class="fa-solid fa-triangle-exclamation text-2xl text-amber-400"></i>
-        <p class="font-bold text-slate-200">Gambar lama tidak dapat dimuat (server penyimpanan lama kedaluwarsa).</p>
-        <p class="text-[11px]">Foto inputan baru sekarang otomatis tersimpan permanen di Cloudinary.</p>
+        <p id="modalImgErrorTitle" class="font-bold text-slate-200">Foto tidak dapat dimuat.</p>
+        <p id="modalImgErrorDesc" class="text-[11px]">Periksa koneksi internet Anda atau coba muat ulang.</p>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <button id="modalImgRetry" type="button" onclick="retryPhotoModal()" class="hidden px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+            <i class="fa-solid fa-rotate-right"></i> Coba Muat Ulang
+          </button>
+          <a id="modalImgErrorLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 font-bold text-xs">
+            <i class="fa-solid fa-up-right-from-square"></i> Buka Link Foto
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Camera Modal (Fallback getUserMedia jika kamera native HP/PC tidak muncul) -->
+  <div id="liveCameraModal" class="fixed inset-0 bg-slate-950/95 z-50 hidden flex items-center justify-center p-4" onclick="closeLiveCameraModal()">
+    <div class="relative max-w-md w-full glass-card p-4 rounded-2xl space-y-3" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-700">
+        <h4 class="font-bold text-white text-sm flex items-center gap-2">
+          <i class="fa-solid fa-camera text-amber-400"></i> Kamera Langsung (Struk Midtronics)
+        </h4>
+        <button type="button" onclick="closeLiveCameraModal()" class="text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="relative rounded-xl overflow-hidden bg-black border border-slate-700">
+        <video id="liveCameraVideo" autoplay playsinline muted class="w-full max-h-[60vh] object-cover"></video>
+        <div id="liveCameraError" class="hidden p-6 text-center text-xs text-red-300 space-y-2">
+          <i class="fa-solid fa-video-slash text-2xl text-red-400"></i>
+          <p id="liveCameraErrorMsg" class="font-semibold">Kamera tidak dapat diakses. Pastikan izin kamera di browser sudah diizinkan.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-center gap-2">
+        <button type="button" id="btnCaptureLiveCamera" onclick="captureLiveCameraPhoto()" class="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 active:scale-95 transition">
+          <i class="fa-solid fa-camera"></i> Jepret Foto Struk
+        </button>
+        <button type="button" onclick="closeLiveCameraModal()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl">
+          Batal
+        </button>
       </div>
     </div>
   </div>
@@ -2430,10 +2514,10 @@
     }
 
     async function loadRecords(force = false) {
-      // Auto-purge stale cache if version is older than v_dec_live_sync
-      if (localStorage.getItem('accucare_version') !== 'v_dec_live_sync') {
+      // Auto-purge stale cache if version is older than v_dec_photo_fix_v2
+      if (localStorage.getItem('accucare_version') !== 'v_dec_photo_fix_v2') {
         localStorage.removeItem('accucare_records');
-        localStorage.setItem('accucare_version', 'v_dec_live_sync');
+        localStorage.setItem('accucare_version', 'v_dec_photo_fix_v2');
       }
 
       let localRecords = [];
@@ -2534,44 +2618,162 @@
       } catch (e) {}
     }
 
+    function clearSelectedPhoto() {
+      compressedBase64 = '';
+      const camIn = document.getElementById('cameraInput');
+      const fileIn = document.getElementById('fileInput');
+      if (camIn) camIn.value = '';
+      if (fileIn) fileIn.value = '';
+      document.getElementById('imgPreview').src = '';
+      document.getElementById('uploadPlaceholder').classList.remove('hidden');
+      document.getElementById('uploadPreview').classList.add('hidden');
+      document.getElementById('uploadPreview').classList.remove('flex');
+    }
+
+    function applyCompressedPhotoPreview(dataUri, origSizeLabel) {
+      compressedBase64 = dataUri;
+      const compSizeKB = Math.round((compressedBase64.length * 3 / 4) / 1024);
+      document.getElementById('imgPreview').src = compressedBase64;
+      document.getElementById('compressStats').innerText = origSizeLabel ? `${origSizeLabel} → ${compSizeKB} KB` : `${compSizeKB} KB`;
+      document.getElementById('uploadPlaceholder').classList.add('hidden');
+      document.getElementById('uploadPreview').classList.remove('hidden');
+      document.getElementById('uploadPreview').classList.add('flex');
+    }
+
     function handleImageSelection(event) {
-      const file = event.target.files[0];
+      const inputEl = event.target;
+      const file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
 
       const origSizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      const reader = new FileReader();
+      const origLabel = file.size >= 1024 * 1024 ? `${origSizeMB} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
 
-      reader.onload = function(e) {
+      const processImage = (imgSrc, revokeAfter) => {
         const img = new Image();
         img.onload = function() {
-          const canvas = document.createElement('canvas');
-          let width = img.width;
-          let height = img.height;
+          try {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
 
-          const MAX_WIDTH = 1200;
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
+            const MAX_WIDTH = 1200;
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUri = canvas.toDataURL('image/jpeg', 0.72);
+            applyCompressedPhotoPreview(dataUri, origLabel);
+          } catch (err) {
+            showToast('Gagal mengompres foto: ' + err.message);
+          } finally {
+            if (revokeAfter) URL.revokeObjectURL(imgSrc);
+            if (inputEl) inputEl.value = '';
           }
-
-          canvas.width = width;
-          canvas.height = height;
-
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
-          const compSizeKB = Math.round((compressedBase64.length * 3 / 4) / 1024);
-
-          document.getElementById('imgPreview').src = compressedBase64;
-          document.getElementById('compressStats').innerText = `${origSizeMB} MB → ${compSizeKB} KB`;
-          document.getElementById('uploadPlaceholder').classList.add('hidden');
-          document.getElementById('uploadPreview').classList.remove('hidden');
-          document.getElementById('uploadPreview').classList.add('flex');
         };
-        img.src = e.target.result;
+        img.onerror = function() {
+          if (revokeAfter) URL.revokeObjectURL(imgSrc);
+          if (inputEl) inputEl.value = '';
+          showToast('Format foto tidak didukung, coba ambil foto ulang.');
+        };
+        img.src = imgSrc;
       };
-      reader.readAsDataURL(file);
+
+      if (window.URL && URL.createObjectURL) {
+        processImage(URL.createObjectURL(file), true);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => processImage(e.target.result, false);
+        reader.onerror = () => {
+          if (inputEl) inputEl.value = '';
+          showToast('Gagal membaca file foto.');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    let liveCameraStream = null;
+
+    async function openLiveCameraModal() {
+      const modal = document.getElementById('liveCameraModal');
+      const video = document.getElementById('liveCameraVideo');
+      const errBox = document.getElementById('liveCameraError');
+      const errMsg = document.getElementById('liveCameraErrorMsg');
+      const captureBtn = document.getElementById('btnCaptureLiveCamera');
+
+      if (errBox) errBox.classList.add('hidden');
+      if (video) video.classList.remove('hidden');
+      if (captureBtn) captureBtn.disabled = false;
+      if (modal) modal.classList.remove('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (video) video.classList.add('hidden');
+        if (errMsg) errMsg.innerText = 'Browser ini tidak mendukung Kamera Web. Gunakan tombol "Buka Kamera" atau "Pilih Galeri / File".';
+        if (errBox) errBox.classList.remove('hidden');
+        if (captureBtn) captureBtn.disabled = true;
+        return;
+      }
+
+      try {
+        stopLiveCameraStream();
+        liveCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        if (video) {
+          video.srcObject = liveCameraStream;
+          await video.play().catch(() => {});
+        }
+      } catch (err) {
+        if (video) video.classList.add('hidden');
+        if (errMsg) errMsg.innerText = 'Izin kamera ditolak atau kamera sedang dipakai aplikasi lain (' + (err.name || err.message) + '). Izinkan akses kamera di pengaturan browser Anda.';
+        if (errBox) errBox.classList.remove('hidden');
+        if (captureBtn) captureBtn.disabled = true;
+      }
+    }
+
+    function stopLiveCameraStream() {
+      if (liveCameraStream) {
+        liveCameraStream.getTracks().forEach(t => t.stop());
+        liveCameraStream = null;
+      }
+      const video = document.getElementById('liveCameraVideo');
+      if (video) video.srcObject = null;
+    }
+
+    function captureLiveCameraPhoto() {
+      const video = document.getElementById('liveCameraVideo');
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        showToast('Kamera belum siap, tunggu sebentar.');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      let width = video.videoWidth;
+      let height = video.videoHeight;
+      const MAX_WIDTH = 1200;
+      if (width > MAX_WIDTH) {
+        height = Math.round((height * MAX_WIDTH) / width);
+        width = MAX_WIDTH;
+      }
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(video, 0, 0, width, height);
+      const dataUri = canvas.toDataURL('image/jpeg', 0.78);
+      applyCompressedPhotoPreview(dataUri, 'Kamera Web');
+      closeLiveCameraModal();
+      showToast('Foto struk berhasil dijepret!');
+    }
+
+    function closeLiveCameraModal() {
+      stopLiveCameraStream();
+      const modal = document.getElementById('liveCameraModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     const CLOUDINARY_CLOUD_NAME = 'z7rwmbqn';
@@ -2680,10 +2882,7 @@
 
         // Reset Form
         document.getElementById('accuForm').reset();
-        compressedBase64 = '';
-        document.getElementById('uploadPlaceholder').classList.remove('hidden');
-        document.getElementById('uploadPreview').classList.add('hidden');
-        document.getElementById('uploadPreview').classList.remove('flex');
+        clearSelectedPhoto();
 
         await loadRecords();
         switchTab('search');
@@ -2745,8 +2944,9 @@
           badgeHasil = `<span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-md font-bold text-[10px]"><i class="fa-solid fa-circle-check"></i> Good Battery</span>`;
         }
 
-        let imgBtn = (item.photoUrl || item.img) ? `
-          <button onclick="openPhotoModal('${item.nopol}', '${item.photoUrl || item.img}')" class="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1">
+        const rawPhotoUrl = (item.photoUrl || item.img || '').trim();
+        let imgBtn = isValidPhotoUrl(rawPhotoUrl) ? `
+          <button onclick="openPhotoModalById('${String(item.id).replace(/'/g, '')}')" class="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1">
             <i class="fa-solid fa-image"></i> Lihat Foto
           </button>
         ` : `<span class="text-slate-600">-</span>`;
@@ -2876,7 +3076,10 @@
         else if (h.includes('charge') || h.includes('isi')) style = 'Recharge';
         else if (h.includes('ganti') || h.includes('replace') || h.includes('bad')) style = 'Replace';
 
-        const photo = r.photoUrl || r.img || '-';
+        const rawPhoto = (r.photoUrl || r.img || '').trim();
+        const photo = isValidPhotoUrl(rawPhoto)
+          ? (rawPhoto.startsWith('/') ? `${window.location.origin}${rawPhoto}` : (rawPhoto.startsWith('data:') ? 'Terlampir (Base64)' : rawPhoto))
+          : '-';
         xml += `
    <Row ss:Height="20">
     <Cell ss:StyleID="DataCell"><Data ss:Type="String">${escapeXml(r.timestamp || r.time || '-')}</Data></Cell>
@@ -3554,43 +3757,177 @@
     }
 
     // ==================== COMMON UTILITIES & MODALS ====================
+    function isValidPhotoUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return false;
+      return (
+        s.startsWith('http://') ||
+        s.startsWith('https://') ||
+        s.startsWith('data:image/') ||
+        s.startsWith('/api/accucare/accu/photo/') ||
+        s.startsWith('/uploads/') ||
+        s.startsWith('/docs/') ||
+        s.startsWith('/images/')
+      );
+    }
+
+    function extractGoogleDriveId(url) {
+      const s = String(url || '').trim();
+      let m = s.match(/drive\.google\.com\/open\?[^#]*id=([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      m = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      m = s.match(/drive\.google\.com\/uc\?[^#]*id=([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      m = s.match(/drive\.google\.com\/thumbnail\?[^#]*id=([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      return '';
+    }
+
+    let currentPhotoModalState = { nopol: '', rawUrl: '', driveId: '', attempt: 0, active: false };
+
+    function openPhotoModalById(id) {
+      const rec = dbData.find(d => String(d.id) === String(id));
+      if (!rec) return;
+      openPhotoModal(rec.nopol || '-', rec.photoUrl || rec.img || '');
+    }
+
     function openPhotoModal(nopol, imgUrl) {
+      const rawUrl = String(imgUrl || '').trim();
+      const driveId = extractGoogleDriveId(rawUrl);
+      currentPhotoModalState = { nopol, rawUrl, driveId, attempt: 0, active: true };
+
       document.getElementById('modalNopol').innerText = 'Struk Midtronics: ' + nopol;
-      let src = (imgUrl || '').trim();
-      if (src.includes('drive.google.com/open?id=')) {
-        const fileId = src.split('id=')[1].split('&')[0];
-        src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
-      } else if (src.includes('drive.google.com/file/d/')) {
-        const fileId = src.split('/file/d/')[1].split('/')[0];
-        src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
-      }
+
       const imgEl = document.getElementById('modalImg');
+      const loadEl = document.getElementById('modalImgLoading');
       const errEl = document.getElementById('modalImgError');
+      const driveWrap = document.getElementById('modalDriveWrap');
+      const iframeEl = document.getElementById('modalImgIframe');
       const extBtn = document.getElementById('modalImgExternal');
+      const extBtnText = document.getElementById('modalImgExternalText');
+
       if (errEl) errEl.classList.add('hidden');
-      if (imgEl) {
-        imgEl.classList.remove('hidden');
-        imgEl.src = src;
+      if (driveWrap) driveWrap.classList.add('hidden');
+      if (iframeEl) iframeEl.src = '';
+      if (imgEl) imgEl.classList.add('hidden');
+      if (loadEl) loadEl.classList.remove('hidden');
+
+      let src = rawUrl;
+      let externalHref = rawUrl;
+      if (driveId) {
+        src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
+        externalHref = `https://drive.google.com/file/d/${driveId}/view`;
       }
+
       if (extBtn) {
-        if (src.startsWith('http')) {
-          extBtn.href = src;
+        if (externalHref.startsWith('http') || externalHref.startsWith('/api/accucare/accu/photo/')) {
+          extBtn.href = externalHref;
+          if (extBtnText) extBtnText.innerText = driveId ? 'Buka di Google Drive' : 'Buka Asli';
           extBtn.classList.remove('hidden');
         } else {
           extBtn.classList.add('hidden');
         }
       }
+
       document.getElementById('photoModal').classList.remove('hidden');
+
+      if (!isValidPhotoUrl(rawUrl)) {
+        onPhotoModalError();
+        return;
+      }
+
+      if (imgEl) {
+        imgEl.src = src;
+      }
+    }
+
+    function onPhotoModalLoad() {
+      if (!currentPhotoModalState.active) return;
+      const imgEl = document.getElementById('modalImg');
+      const loadEl = document.getElementById('modalImgLoading');
+      const errEl = document.getElementById('modalImgError');
+      if (loadEl) loadEl.classList.add('hidden');
+      if (errEl) errEl.classList.add('hidden');
+      if (imgEl) imgEl.classList.remove('hidden');
     }
 
     function onPhotoModalError() {
+      if (!currentPhotoModalState.active) return;
       const imgEl = document.getElementById('modalImg');
+      const loadEl = document.getElementById('modalImgLoading');
       const errEl = document.getElementById('modalImgError');
+      const driveWrap = document.getElementById('modalDriveWrap');
+      const iframeEl = document.getElementById('modalImgIframe');
+      const errTitle = document.getElementById('modalImgErrorTitle');
+      const errDesc = document.getElementById('modalImgErrorDesc');
+      const retryBtn = document.getElementById('modalImgRetry');
+      const errLink = document.getElementById('modalImgErrorLink');
+
+      // Fallback chain untuk Google Drive: thumbnail -> lh3 -> iframe preview
+      if (currentPhotoModalState.driveId) {
+        currentPhotoModalState.attempt++;
+        if (currentPhotoModalState.attempt === 1 && imgEl) {
+          imgEl.src = `https://lh3.googleusercontent.com/d/${currentPhotoModalState.driveId}=w1200`;
+          return;
+        }
+        if (loadEl) loadEl.classList.add('hidden');
+        if (imgEl) imgEl.classList.add('hidden');
+        if (errEl) errEl.classList.add('hidden');
+        if (iframeEl) iframeEl.src = `https://drive.google.com/file/d/${currentPhotoModalState.driveId}/preview`;
+        if (driveWrap) driveWrap.classList.remove('hidden');
+        return;
+      }
+
+      if (loadEl) loadEl.classList.add('hidden');
       if (imgEl) imgEl.classList.add('hidden');
+      if (driveWrap) driveWrap.classList.add('hidden');
+
+      const raw = currentPhotoModalState.rawUrl || '';
+      const isLegacyExpired = raw.includes('bytebin.lucko.me') || raw.startsWith('/uploads/');
+
+      if (errTitle && errDesc) {
+        if (isLegacyExpired) {
+          errTitle.innerText = 'Foto lama (Okt 2026) tidak dapat dimuat.';
+          errDesc.innerText = 'Server penyimpanan sementara lama (Bytebin / tmp) sudah kedaluwarsa. Foto Nov–Des dan inputan baru tersimpan permanen.';
+        } else {
+          errTitle.innerText = 'Gagal memuat foto struk.';
+          errDesc.innerText = 'Koneksi internet mungkin sedang lambat atau terputus. Silakan coba muat ulang atau buka langsung.';
+        }
+      }
+      if (retryBtn) {
+        if (!isLegacyExpired && raw) retryBtn.classList.remove('hidden');
+        else retryBtn.classList.add('hidden');
+      }
+      if (errLink) {
+        if (!isLegacyExpired && (raw.startsWith('http') || raw.startsWith('/api/accucare/accu/photo/'))) {
+          errLink.href = raw;
+          errLink.classList.remove('hidden');
+        } else {
+          errLink.classList.add('hidden');
+        }
+      }
       if (errEl) errEl.classList.remove('hidden');
     }
 
+    function retryPhotoModal() {
+      if (!currentPhotoModalState.rawUrl) return;
+      const sep = currentPhotoModalState.rawUrl.includes('?') ? '&' : '?';
+      const retryUrl = currentPhotoModalState.rawUrl.startsWith('data:')
+        ? currentPhotoModalState.rawUrl
+        : `${currentPhotoModalState.rawUrl}${sep}r=${Date.now()}`;
+      openPhotoModal(currentPhotoModalState.nopol, retryUrl);
+    }
+
     function closePhotoModal() {
+      currentPhotoModalState.active = false;
+      const imgEl = document.getElementById('modalImg');
+      const iframeEl = document.getElementById('modalImgIframe');
+      if (imgEl) {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('hidden');
+      }
+      if (iframeEl) iframeEl.src = '';
       document.getElementById('photoModal').classList.add('hidden');
     }
 
